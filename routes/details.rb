@@ -19,7 +19,7 @@ get '/details/:id' do
 
 
   location = @aged_care.location
-  result = HTTParty.get("https://maps.googleapis.com/maps/api/geocode/json?address=#{location}&key=AIzaSyANtLu9KmXGf5z0QgIat959tt-7agUDm4g")
+  result = HTTParty.get("https://maps.googleapis.com/maps/api/geocode/json?address=#{location}&key="")
   position = result["results"].first["geometry"]["location"] 
   # hash contain lat and lon
   @lat = position['lat']
