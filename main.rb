@@ -25,6 +25,7 @@ get '/services' do
 end
 
 post '/services' do
+  redirect '/login' unless logged_in?
   agedcare = AgedCare.new
   agedcare.name = params[:name]
   agedcare.location = params[:location]
