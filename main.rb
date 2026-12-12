@@ -20,6 +20,7 @@ get '/agedcares' do
 end
 
 get '/services' do
+  redirect '/login' unless logged_in?
   @services = Service.all
   erb :services
 end
@@ -49,8 +50,9 @@ post '/services' do
 end
 
 get '/services/:id' do
+  redirect '/login' unless logged_in?
   @agedcares = AgedCare.find(params[:id])
-  erb :services_listing 
+  erb :services_listing
 end
 
 helpers do
