@@ -10,4 +10,15 @@ gem "activerecord"
 gem "bcrypt"
 gem "httparty"
 gem "dotenv"
-gem "rspec"
+
+group :development, :test do
+  gem "rubocop", require: false
+  gem "rubocop-rspec", require: false
+  gem "rubocop-performance", require: false
+end
+
+group :test do
+  gem "rspec"
+  gem "rack-test"
+  gem "webmock"
+end
