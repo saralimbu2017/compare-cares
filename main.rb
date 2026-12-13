@@ -29,10 +29,6 @@ get '/' do
 	erb :index, layout: :layout
 end
 
-get '/agedcares' do
-	erb :agedcares
-end
-
 get '/about' do
 	erb :about
 end
