@@ -37,7 +37,7 @@ INSERT INTO aged_cares(name, location, cost, rating)
 VALUES ('Shady Oaks Resthome', 'South Melbourne', 766547, 10);
 
 INSERT INTO aged_care_services(aged_care_id, service_id)
-VALUES (7, 1), (7, 2), (7, 3), (7, 7), (7, 5), (7, 6), (7, 7), (7, 8), (7, 9), (7, 10);
+VALUES (7, 1), (7, 2), (7, 3), (7, 4), (7, 5), (7, 6), (7, 7), (7, 8), (7, 9), (7, 10);
 
 INSERT INTO aged_cares(name, location, cost, rating) 
 VALUES ('Cherry Blossoms Aged Care', 'South Melbourne', 978776, 10);
@@ -45,11 +45,11 @@ VALUES ('Cherry Blossoms Aged Care', 'South Melbourne', 978776, 10);
 INSERT INTO aged_care_services(aged_care_id, service_id)
 VALUES (8, 1), (8, 2), (8, 3), (8, 4), (8, 5), (8, 6), (8, 7), (8, 8), (8, 9), (8, 10);
 
-INSERT INTO aged_cares(name, location, cost, rating) 
+INSERT INTO aged_cares(name, location, cost, rating)
 VALUES ('Pine Retirement Village', 'South Melbourne', 230870, 6);
 
 INSERT INTO aged_care_services(aged_care_id, service_id)
-VALUES (8, 1), (8, 2), (8, 3), (8, 4), (8, 5), (8, 6);
+VALUES (9, 1), (9, 2), (9, 3), (9, 4), (9, 5), (9, 6);
 
 INSERT INTO aged_cares(name, location, cost, rating) 
 VALUES ('Seaview Aged Care', 'South Melbourne', 765094, 8);
