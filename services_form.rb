@@ -30,7 +30,6 @@ end
   # also increase score by 1 to calculate and update rating and save
   # save them all
   # redirect to '/services/:id'
-end
 
 get '/services/:id' do
   @agedcares = AgedCare.find(params[:id])
