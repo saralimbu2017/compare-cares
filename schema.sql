@@ -45,8 +45,10 @@ INSERT INTO services(name) VALUES ('Library and Internet');
 
 -- bridging table for agedcare and services due to many to many relationship
 CREATE TABLE aged_care_services(
-  aged_care_id INTEGER,
-  service_id INTEGER
+  id           SERIAL PRIMARY KEY,
+  aged_care_id INTEGER NOT NULL,
+  service_id   INTEGER NOT NULL,
+  UNIQUE (aged_care_id, service_id)
 );
 
 -- adding constraints to the database
