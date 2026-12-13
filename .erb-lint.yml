@@ -1,0 +1,55 @@
+---
+EnableDefaultLinters: true
+
+linters:
+  Indentation:
+    enabled: true
+    style: tabs
+
+  ErbSafety:
+    enabled: true
+
+  Rubocop:
+    enabled: true
+    rubocop_config:
+      inherit_from: .rubocop.yml
+
+  SpaceAroundErbTag:
+    enabled: true
+
+# ERB/HTML formatting conventions:
+#
+# 1. Use tabs for indentation.
+#
+# 2. Each HTML element on its own line:
+#      <div>
+#        <p>text</p>
+#      </div>
+#
+# 3. Blank lines separate major block sections (e.g. between <div> groups),
+#    NOT between sibling inline elements within the same block:
+#
+#    CORRECT — no blank line between <p> and <form> in the same section:
+#      <div class="ui-login-container">
+#        <h1>Log In</h1>
+#        <p>New to Compare Care? <a href="/signup">Sign Up</a></p>
+#        <form action="/session" method="post">
+#          ...
+#        </form>
+#      </div>
+#
+#    INCORRECT — blank line between sibling elements:
+#      <div class="ui-login-container">
+#        <h1>Log In</h1>
+#
+#        <p>New to Compare Care? <a href="/signup">Sign Up</a></p>
+#
+#        <form action="/session" method="post">
+#          ...
+#        </form>
+#      </div>
+#
+# 4. Blank lines ARE appropriate between separate <div> blocks:
+#      <div class="form-group">...</div>
+#
+#      <div class="form-group">...</div>

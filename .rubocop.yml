@@ -1,0 +1,34 @@
+# ERB/HTML formatting rules are defined in .erb-lint.yml (enforced by erb-lint).
+# Run with: bundle exec erblint --lint-all
+
+AllCops:
+  NewCops: enable
+  SuggestExtensions: false
+  Exclude:
+    - "vendor/**/*"
+    - "**/*.erb"
+
+require:
+  - rubocop-rspec
+  - rubocop-performance
+
+Layout/IndentationStyle:
+  EnforcedStyle: tabs
+
+Layout/IndentationWidth:
+  Width: 1
+
+Layout/TabIndentation:
+  Enabled: true
+
+Style/StringLiterals:
+  EnforcedStyle: double_quotes
+
+Style/Documentation:
+  Enabled: false
+
+Metrics/BlockLength:
+  Enabled: false
+
+Metrics/MethodLength:
+  Max: 20
