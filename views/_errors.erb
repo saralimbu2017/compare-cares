@@ -1,0 +1,9 @@
+<% if @errors && @errors.any? %>
+	<div class="alert alert-danger" role="alert">
+		<ul class="mb-0">
+			<% @errors.each do |message| %>
+				<li><%= Rack::Utils.escape_html(message) %></li>
+			<% end %>
+		</ul>
+	</div>
+<% end %>

@@ -5,6 +5,7 @@ linters:
   Indentation:
     enabled: true
     style: tabs
+    indent_size: 1
 
   ErbSafety:
     enabled: true
@@ -19,37 +20,52 @@ linters:
 
 # ERB/HTML formatting conventions:
 #
-# 1. Use tabs for indentation.
+# 1. Tab indentation — each child element is indented one tab from its parent:
 #
-# 2. Each HTML element on its own line:
-#      <div>
-#        <p>text</p>
+#    CORRECT:
+#      <div class="container">
+#      	<div class="wrapper">
+#      		<p>text</p>
+#      		<form action="/" method="post">
+#      			<input type="text" name="q">
+#      			<button>Submit</button>
+#      		</form>
+#      	</div>
 #      </div>
 #
-# 3. Blank lines separate major block sections (e.g. between <div> groups),
-#    NOT between sibling inline elements within the same block:
+# 2. Each HTML element on its own line.
 #
-#    CORRECT — no blank line between <p> and <form> in the same section:
+# 3. No blank lines between sibling inline elements within the same parent:
+#
+#    CORRECT:
 #      <div class="ui-login-container">
-#        <h1>Log In</h1>
-#        <p>New to Compare Care? <a href="/signup">Sign Up</a></p>
-#        <form action="/session" method="post">
-#          ...
-#        </form>
+#      	<h1>Log In</h1>
+#      	<p>New to Compare Care? <a href="/signup">Sign Up</a></p>
+#      	<form action="/session" method="post">
+#      		...
+#      	</form>
 #      </div>
 #
-#    INCORRECT — blank line between sibling elements:
+#    INCORRECT — blank lines between siblings:
 #      <div class="ui-login-container">
-#        <h1>Log In</h1>
+#      	<h1>Log In</h1>
 #
-#        <p>New to Compare Care? <a href="/signup">Sign Up</a></p>
+#      	<p>New to Compare Care? <a href="/signup">Sign Up</a></p>
 #
-#        <form action="/session" method="post">
-#          ...
-#        </form>
+#      	<form action="/session" method="post">
+#      		...
+#      	</form>
 #      </div>
 #
-# 4. Blank lines ARE appropriate between separate <div> blocks:
-#      <div class="form-group">...</div>
+# 4. One blank line between sibling <div> block sections:
 #
-#      <div class="form-group">...</div>
+#    CORRECT:
+#      <div class="form-group">
+#      	<label>Email</label>
+#      	<input type="text" name="email">
+#      </div>
+#
+#      <div class="form-group">
+#      	<label>Password</label>
+#      	<input type="password" name="password">
+#      </div>
