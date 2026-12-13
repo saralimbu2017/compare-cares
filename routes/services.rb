@@ -35,6 +35,10 @@ end
 
 get '/services/:id' do
 	redirect '/login' unless logged_in?
-	@agedcares = AgedCare.find(params[:id])
-	erb :services_listing
+	begin
+		@aged_care = AgedCare.includes(:services).find(params[:id])
+	rescue ActiveRecord::RecordNotFound
+		halt 404
+	end
+	erb :services_listing, layout: :layout_services
 end
