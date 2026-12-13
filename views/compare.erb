@@ -43,17 +43,15 @@
                 <tr>
                   <td colspan="2"><b>Services:</b></td>
                 </tr>
-                <% @services_records = AgedCareService.where(aged_care_id: aged_care.id)%>
-                <% @services_records.each do |record|%>
-                  <%service = Service.find_by(id: record.service_id)%>
+                <% aged_care.services.each do |service| %>
                   <tr>
                     <td colspan="2">
                       <p>
                         <span class="circle-icon"><i class="far fa-check-circle"></i></span>
-                        <%= service.name%></p>
+                        <%= service.name %></p>
                     </td>
                   </tr>
-                <% end%>
+                <% end %>
               </table>
             </div>
             <%# <button class="detail-btn"><a href="/details/<%= aged_care.id">Details</a> </button> %>

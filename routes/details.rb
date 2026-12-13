@@ -14,8 +14,8 @@ get '/details/:id' do
   # p @aged_care_services
   # erb :details, :layout => :layout_details
 
-  @id = params[:id]
-  @aged_care = AgedCare.find(@id)
+  @aged_care = AgedCare.find(params[:id])
+  @services = @aged_care.services
 
 
   location = @aged_care.location

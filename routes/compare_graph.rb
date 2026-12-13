@@ -4,13 +4,8 @@ get '/compares' do
 end
 
 post '/compares' do
-  @aged_cares= [];
   @ids_selected = params["ids_selected"].split(',')
-  @ids_selected.each do |id|
-
-    @aged_cares << AgedCare.find(id.to_i)
-
-  end
+  @aged_cares = AgedCare.includes(:services).where(id: @ids_selected)
   erb :compare_graph, :layout => :layout_compare_graph
 
 end

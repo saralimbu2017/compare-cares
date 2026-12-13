@@ -62,13 +62,8 @@
       </div>
 
       <div class="services-list">
-        <%# <% @services_records = AgedCareService.where(aged_care_id: @aged_care.id)%> 
-         <% @services_records = AgedCareService.where(aged_care_id: @id)%>
-
-        <% @services_records.each do |record|%>
-        
-          <%service = Service.find_by(id: record.service_id)%>
-          <li><span class="circle-icon"><i class="far fa-check-circle"></i></span>  <%= service.name%> </li>  
+        <% @services.each do |service| %>
+          <li><span class="circle-icon"><i class="far fa-check-circle"></i></span>  <%= service.name %> </li>
         <% end %>
 
 
