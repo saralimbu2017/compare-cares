@@ -1,35 +1,27 @@
 <div class="container">
-  <div class="ui-listings-container">
-    <div class="btn">
-    <p>Location: <%= @location %></p>
-    <form action="/compares" method="post">
-      <input type="hidden" name="ids_selected" value="" class="agecare-ids">
-      <button class="compare-btn">COMPARE</button>
-    
-    </form>
-    
-    </div>
+	<div class="ui-listings-container">
+		<div class="btn">
+			<p>Location: <%= @location %></p>
+			<form action="/compares" method="post">
+				<input type="hidden" name="ids_selected" value="" class="agecare-ids">
+				<button class="compare-btn">COMPARE</button>
+			</form>
+		</div>
 
-    <div class="listings">
-
-    <%  @agecares.each do |agecare|%>
-      <div class="agecare" data-id="<%= agecare.id %>">
-        <img src="images/download.jpeg" alt="">
-        <p class="agecare-name"><%= agecare.name %></p>
-        <div class="agecare-info">
-          <p class="agecare-rating"> Ratings: <span> <%= agecare.rating %></span>/10</p>
-          <p class="agecare-cost">Cost: $ <span><%= agecare.cost %></span></p>
-        </div>
-      </div>
-    <% end %>
-      
-    </div> 
-
- </div>
+		<div class="listings">
+			<% @agecares.each do |agecare| %>
+				<div class="agecare" data-id="<%= agecare.id %>">
+					<img src="/images/download.jpeg" alt="">
+					<p class="agecare-name"><%= agecare.name %></p>
+					<div class="agecare-info">
+						<p class="agecare-rating">Ratings: <span><%= agecare.rating %></span>/10</p>
+						<p class="agecare-cost">Cost: $<span><%= agecare.cost %></span></p>
+					</div>
+				</div>
+			<% end %>
+		</div>
+	</div>
 </div>
 
 <script src="https://code.jquery.com/jquery-3.4.1.js"></script>
 <script src="/javascripts/listings.js"></script>
-<script>
-  
-</script>

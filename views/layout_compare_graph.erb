@@ -1,71 +1,63 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta http-equiv="X-UA-Compatible" content="ie=edge">
-  <title>compare care</title>
-  <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.3.1/css/bootstrap.min.css" integrity="sha384-ggOyR0iXCbMQv3Xipma34MD+dH/1fQ784/j6cY/iJTQUOhcWr7x9JvoRxT2MZw1T" crossorigin="anonymous">
-  <link rel="stylesheet" href="/stylesheets/main.css">
-  <link rel="stylesheet" href="/stylesheets/listings.css">
-  <link rel="stylesheet" href="/stylesheets/services.css">
-  <link rel="stylesheet" href="/stylesheets/login.css">
-  <link rel="stylesheet" href="/stylesheets/signup.css">
-  <link rel="stylesheet" href="/stylesheets/compare_graph.css">
-  <script src="../../../../dist/2.8.0/Chart.min.js" type="a5938837ba48fcf00fe4eaf5-text/javascript"></script>
-	<script src="../../utils.js" type="a5938837ba48fcf00fe4eaf5-text/javascript"></script>
+	<meta charset="UTF-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0">
+	<meta http-equiv="X-UA-Compatible" content="ie=edge">
+	<title>compare care</title>
+	<link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.3.1/css/bootstrap.min.css" integrity="sha384-ggOyR0iXCbMQv3Xipma34MD+dH/1fQ784/j6cY/iJTQUOhcWr7x9JvoRxT2MZw1T" crossorigin="anonymous">
+	<link rel="stylesheet" href="/stylesheets/main.css">
+	<link rel="stylesheet" href="/stylesheets/listings.css">
+	<link rel="stylesheet" href="/stylesheets/services.css">
+	<link rel="stylesheet" href="/stylesheets/login.css">
+	<link rel="stylesheet" href="/stylesheets/signup.css">
+	<link rel="stylesheet" href="/stylesheets/compare_graph.css">
+	<link rel="stylesheet" href="https://use.fontawesome.com/releases/v5.8.2/css/all.css" integrity="sha384-oS3vJWv+0UjzBfQzYUhtDYW+Pj2yciDJxpsK1OYPAYjqT085Qq/1cq5FLXAZQ7Ay" crossorigin="anonymous">
 	<style>
-	canvas {
-		-moz-user-select: none;
-		-webkit-user-select: none;
-		-ms-user-select: none;
-	}
+		canvas {
+			-moz-user-select: none;
+			-webkit-user-select: none;
+			-ms-user-select: none;
+		}
 	</style>
-  <link rel="stylesheet" href="https://use.fontawesome.com/releases/v5.8.2/css/all.css" integrity="sha384-oS3vJWv+0UjzBfQzYUhtDYW+Pj2yciDJxpsK1OYPAYjqT085Qq/1cq5FLXAZQ7Ay" crossorigin="anonymous">
-  <script src="https://code.jquery.com/jquery-1.10.2.js"></script>
 </head>
 <body>
-  <header class="ui-header">
-    <div class="ui-intro">
-      <div class="logo">
-        <span><img src="https://i.imgur.com/f9PAdqn.png?1" alt="logo"></span>
-      </div> 
+	<header class="ui-header">
+		<div class="ui-intro">
+			<div class="logo">
+				<span><img src="https://i.imgur.com/f9PAdqn.png?1" alt="logo"></span>
+			</div>
 
-    <% if logged_in?()%>
-    <div class="user-control">
-      User: <%= current_user().email %>
-      <form action="/session" method="post">
-        <input type="hidden"name="_method" value="delete">
-         <i class="fas fa-sign-out-alt"></i> <button>logout</button>
-      </form>
-    </div>
+			<% if logged_in?() %>
+				<div class="user-control">
+					User: <%= current_user().email %>
+					<form action="/session" method="post">
+						<input type="hidden" name="_method" value="delete">
+						<i class="fas fa-sign-out-alt"></i>
+						<button>logout</button>
+					</form>
+				</div>
+			<% else %>
+				<div class="user-control">
+					<a href="/signup"><i class="far fa-envelope"></i> Sign Up</a>
+					<a href="/login"><i class="fas fa-sign-in-alt"></i> Log In</a>
+				</div>
+			<% end %>
+		</div>
 
-    <% else %>
-      <div class="user-control">
-        <a href="/signup"><i class="far fa-envelope"></i> Sign Up</a>
-          <a href="/login"><i class="fas fa-sign-in-alt"></i> Log In</a>
-      </div>
+		<nav class="ui-menu">
+			<div class="home-menu"><a href="/">Home</a></div>
+			<div class="about-menu"><a href="/about">About</a></div>
+			<div class="contact-menu"><a href="/contact">Contact Us</a></div>
+		</nav>
+	</header>
 
-    <% end %>
-    </div>
-    <nav class="ui-menu">
-      
-       <div class="home-menu"> <a href="/">Home</a> </div> 
-       <div class="about-menu"> <a href="/about">About</a></div> 
-       <div class="contact-menu"><a href="/contact">Contact Us</a></div>
-    </nav>
-  </header>
+	<%= yield %>
 
-
-  
-
-     <%= yield %>
-  <footer></footer>
-  
+	<footer></footer>
+	<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/2.7.2/Chart.js"></script>
+	<script src="https://code.jquery.com/jquery-3.3.1.min.js"></script>
+	<script src="/javascripts/ratingChart.js"></script>
+	<script src="/javascripts/costChart.js"></script>
 </body>
-<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/2.7.2/Chart.js"></script>
-<script src="https://code.jquery.com/jquery-3.3.1.min.js"></script>
-<script src="/javascripts/ratingChart.js"></script>
-<%# <script src="/javascripts/costChart.js"></script> %>
-<script src="https://ajax.cloudflare.com/cdn-cgi/scripts/a2bd7673/cloudflare-static/rocket-loader.min.js" data-cf-settings="a5938837ba48fcf00fe4eaf5-|49" defer=""></script>
 </html>
