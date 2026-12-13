@@ -22,8 +22,6 @@ post '/services' do
   end
 end
 
-  
-
   # loop through all service- params and create a aged care service for each one
   # where the aged care id is from saved aged cares and services id comes from
   # the corresponding param value
@@ -37,7 +35,6 @@ get '/services/:id' do
   # view the saved aged care info
   
   erb :services_listing 
-
 end
 
 
