@@ -28,25 +28,30 @@ end
 
 post '/services' do
   redirect '/login' unless logged_in?
-  agedcare = AgedCare.new
-  agedcare.name = params[:name]
-  agedcare.location = params[:location]
-  agedcare.cost = params[:cost]
-  agedcare.user_id = current_user.id
-  agedcare.save
+
+  agedcare = AgedCare.new(
+    name: params[:name],
+    location: params[:location],
+    cost: params[:cost],
+    user_id: current_user.id
+  )
+
+  unless agedcare.save
+    status 422
+    @errors = agedcare.errors.full_messages
+    @services = Service.all
+    return erb :services, layout: :layout_services
+  end
 
   rating = 0
-  services = params["service"]
-  services.each do |name, id|
-    aged_care_service = AgedCareService.new
-    aged_care_service.aged_care_id = agedcare.id
-    aged_care_service.service_id = Service.find_by(name: name ).id
-    aged_care_service.save
-    rating = rating + 1
-  
+  (params['service'] || {}).each do |name, _id|
+    service = Service.find_by(name: name)
+    next unless service
+    AgedCareService.create!(aged_care: agedcare, service: service)
+    rating += 1
   end
-  agedcare.rating = rating
-  agedcare.save
+
+  agedcare.update!(rating: rating)
   redirect '/'
 end
 
@@ -83,13 +88,15 @@ get '/signup' do
 end
 
 post '/signup' do
-  user = User.new
-  user.email = params[:user_email]
-  user.password = params[:user_password]
-  user.save
-  session[:user_id] = user.id
-  redirect '/services'
-  #erb :signup
+  user = User.new(email: params[:user_email], password: params[:user_password])
+  if user.save
+    session[:user_id] = user.id
+    redirect '/services'
+  else
+    status 422
+    @errors = user.errors.full_messages
+    erb :signup, layout: :layout_listings
+  end
 end
 
 get '/login' do
@@ -97,15 +104,15 @@ get '/login' do
 end
 
 post '/session' do
-  user = User.find_by(email:params[:user_email])
+  user = User.find_by(email: params[:user_email].to_s.downcase.strip)
   if user && user.authenticate(params[:user_password])
     session[:user_id] = user.id
     redirect '/services'
   else
-    erb :login
+    status 401
+    @errors = ['Invalid email or password']
+    erb :login, layout: :layout_listings
   end
-  # @services = Service.all
-  # erb :services
 end
 
 delete '/session' do
