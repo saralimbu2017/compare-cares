@@ -1,3 +1,4 @@
+require 'dotenv/load'
 require 'sinatra'
 # require 'pry'
 # require 'sinatra/reloader'
