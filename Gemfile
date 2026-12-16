@@ -7,6 +7,8 @@ gem "puma"
 gem "rackup"
 gem "pg"
 gem "activerecord"
+gem "sinatra-activerecord"   # database.yml + rake db:* tasks
+gem "rake"                   # runs those tasks, also in production for migrations
 gem "bcrypt"
 gem "httparty"
 gem "dotenv"

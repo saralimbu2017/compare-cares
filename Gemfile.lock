@@ -125,6 +125,7 @@ GEM
       loofah (~> 2.25, >= 2.25.3)
       nokogiri (>= 1.15.7, != 1.16.7, != 1.16.6, != 1.16.5, != 1.16.4, != 1.16.3, != 1.16.2, != 1.16.1, != 1.16.0.rc1, != 1.16.0)
     rainbow (3.1.1)
+    rake (13.4.2)
     regexp_parser (2.13.4)
     rexml (3.4.7)
     rspec (3.13.2)
@@ -172,6 +173,9 @@ GEM
       rack-protection (= 4.2.2)
       rack-session (>= 2.0.0, < 3)
       tilt (~> 2.0)
+    sinatra-activerecord (2.0.28)
+      activerecord (>= 4.1)
+      sinatra (>= 1.0)
     smart_properties (1.17.0)
     thor (1.5.0)
     tilt (2.10.0)
@@ -204,11 +208,13 @@ DEPENDENCIES
   puma
   rack-test
   rackup
+  rake
   rspec
   rubocop
   rubocop-performance
   rubocop-rspec
   sinatra (~> 4.2)
+  sinatra-activerecord
   webmock
 
 RUBY VERSION
