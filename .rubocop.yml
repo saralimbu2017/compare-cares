@@ -8,7 +8,7 @@ AllCops:
     - "vendor/**/*"
     - "**/*.erb"
 
-require:
+plugins:
   - rubocop-rspec
   - rubocop-performance
 
