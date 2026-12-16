@@ -4,9 +4,22 @@ require "rack/test"
 require "webmock/rspec"
 require_relative "../main"
 
-# Rebuild the test database from schema.sql once per run. schema.sql also
-# inserts the fixed list of services, which the tests rely on.
-ActiveRecord::Base.connection.execute(File.read(File.expand_path("../schema.sql", __dir__)))
+# The test database (compare_cares_test) is built by the migrations in
+# db/migrate. Stop with a clear message if it is missing or out of date.
+SETUP_HINT = <<~MSG.freeze
+  The test database is missing or not migrated. Create it with:
+    PowerShell: $env:RACK_ENV="test"; bundle exec rake db:create db:migrate; Remove-Item Env:RACK_ENV
+    Bash:       RACK_ENV=test bundle exec rake db:create db:migrate
+MSG
+
+begin
+  abort(SETUP_HINT) if ActiveRecord::Base.connection_pool.migration_context.needs_migration?
+rescue ActiveRecord::NoDatabaseError
+  abort(SETUP_HINT)
+end
+
+# The fixed list of services is reference data the tests rely on.
+Service.ensure_defaults!
 
 module AppHelpers
   include Rack::Test::Methods

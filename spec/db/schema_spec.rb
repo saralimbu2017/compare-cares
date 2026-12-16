@@ -1,0 +1,52 @@
+# Checks the rules the database itself enforces, independent of model
+# validations. insert_all skips validations, so these hit PostgreSQL directly.
+RSpec.describe "Database schema" do
+  let(:connection) { ActiveRecord::Base.connection }
+
+  it "rejects a facility without a name" do
+    expect { AgedCare.insert_all([{ name: nil, location: "North Melbourne" }]) }
+      .to raise_error(ActiveRecord::NotNullViolation)
+  end
+
+  it "rejects a facility without a location" do
+    expect { AgedCare.insert_all([{ name: "No Suburb Care", location: nil }]) }
+      .to raise_error(ActiveRecord::NotNullViolation)
+  end
+
+  it "rejects a negative cost" do
+    expect { AgedCare.insert_all([{ name: "Cheap Care", location: "Carlton", cost: -1 }]) }
+      .to raise_error(ActiveRecord::StatementInvalid, /aged_cares_cost_not_negative/)
+  end
+
+  it "rejects two users with the same email" do
+    create_user(email: "sara@example.com")
+    expect { User.insert_all([{ email: "sara@example.com", password_digest: "x" }]) }
+      .to raise_error(ActiveRecord::RecordNotUnique)
+  end
+
+  it "rejects a facility owned by a user that does not exist" do
+    expect { AgedCare.insert_all([{ name: "Ghost Care", location: "Carlton", user_id: 999_999 }]) }
+      .to raise_error(ActiveRecord::InvalidForeignKey)
+  end
+
+  it "removes a facility's service links when the facility is deleted" do
+    facility = create_aged_care(services: Service.where(name: %w[Food Gym]).to_a)
+    AgedCare.where(id: facility.id).delete_all # skips callbacks, so the foreign key does the work
+    expect(AgedCareService.where(aged_care_id: facility.id)).to be_empty
+  end
+
+  it "has an optional street_address on facilities" do
+    column = connection.columns(:aged_cares).find { |c| c.name == "street_address" }
+    expect(column).not_to be_nil
+    expect(column.null).to be(true)
+  end
+
+  it "indexes LOWER(location) for suburb search" do
+    index = connection.indexes(:aged_cares).find { |i| i.name == "index_aged_cares_on_lower_location" }
+    expect(index&.columns).to eq("lower((location)::text)")
+  end
+
+  it "has the fixed list of services" do
+    expect(Service.order(:id).pluck(:name)).to eq(Service::NAMES)
+  end
+end
