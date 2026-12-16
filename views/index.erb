@@ -7,7 +7,11 @@
           Aged Care Comparison<br>
         </h1>
         <form class="search-form" action="/listings" method="post">
-          <input type="text"  name="location" class="search-input" placeholder="Enter suburb" name="suburb_name" size="55">
+          <select name="location" class="search-input">
+            <option value="">Enter suburb</option>
+            <option value="north melbourne">North Melbourne</option>
+            <option value="south melbourne">South Melbourne</option>
+          </select>
           <button class="search-btn">Search</button>
         </form>
       </article>
