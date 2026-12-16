@@ -23,3 +23,4 @@ group :test do
   gem "rack-test"
   gem "webmock"
 end
+gem "bundler-audit", ">= 0.9.3", groups: [:development, :test], require: false
