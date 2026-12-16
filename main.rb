@@ -1,6 +1,8 @@
 require 'dotenv/load'
 require 'sinatra'
-require_relative 'db_config'
+# Connects to the database in config/database.yml for the current RACK_ENV,
+# or to DATABASE_URL when it is set (production).
+require 'sinatra/activerecord'
 require_relative 'models/aged_care'
 require_relative 'models/aged_care_service'
 require_relative 'models/service'
