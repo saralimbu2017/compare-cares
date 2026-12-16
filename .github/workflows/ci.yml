@@ -38,5 +38,11 @@ jobs:
           ruby-version: "3.4"
           bundler-cache: true
 
+      - name: Set up test database
+        run: bundle exec rake db:create db:migrate
+
+      - name: Check db/schema.rb is up to date
+        run: git ls-files --error-unmatch db/schema.rb && git diff --exit-code db/schema.rb
+
       - name: Run tests
         run: bundle exec rspec
