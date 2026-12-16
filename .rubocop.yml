@@ -1,3 +1,5 @@
+inherit_from: .rubocop_todo.yml
+
 # ERB/HTML formatting rules are defined in .erb-lint.yml (enforced by erb-lint).
 # Run with: bundle exec erblint --lint-all
 
@@ -17,9 +19,6 @@ Layout/IndentationStyle:
 
 Layout/IndentationWidth:
   Width: 1
-
-Layout/TabIndentation:
-  Enabled: true
 
 Style/StringLiterals:
   EnforcedStyle: double_quotes
