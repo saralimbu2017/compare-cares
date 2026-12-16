@@ -31,7 +31,8 @@ users ──< aged_cares >──< aged_care_services >── services
 
 - A **user** can add many **aged cares**. Seeded facilities have no owner.
 - **Aged cares** and **services** are many-to-many, linked through `aged_care_services`.
-- The schema is in [`schema.sql`](schema.sql), and sample facilities are in [`seeds.sql`](seeds.sql).
+- The schema is built by migrations in [`db/migrate`](db/migrate); [`db/schema.rb`](db/schema.rb) is the current result. Sample facilities are in [`db/seeds.rb`](db/seeds.rb).
+- The database enforces the rules too: required columns are `NOT NULL`, every reference has a foreign key, emails are unique, costs can't be negative, and suburb search uses an index on `LOWER(location)`.
 
 ## Getting started
 
@@ -68,8 +69,14 @@ cp .env.example .env        # Windows PowerShell: Copy-Item .env.example .env
 ### 3. Create the database
 
 ```sh
-createdb -U postgres -h 127.0.0.1 compare_cares
-bundle exec rake db:setup      # loads schema.sql, then seeds.sql
+bundle exec rake db:create db:migrate db:seed # development database, with sample data
+RACK_ENV=test bundle exec rake db:create db:migrate # test database, used by rspec
+```
+
+In PowerShell, set the environment for the second command like this:
+
+```powershell
+$env:RACK_ENV="test"; bundle exec rake db:create db:migrate; Remove-Item Env:RACK_ENV
 ```
 
 > **Windows:** if `createdb` isn't recognised, add `C:\Program Files\PostgreSQL\<version>\bin` to your `Path`.
@@ -77,18 +84,37 @@ bundle exec rake db:setup      # loads schema.sql, then seeds.sql
 ### 4. Run the app
 
 ```sh
-bundle exec ruby main.rb
+bundle exec rackup
 ```
+
+### 5. Run the tests
+
+```sh
+bundle exec rspec
+```
+
+### 6. Changing the database
+
+```sh
+bundle exec rake db:create_migration NAME=add_phone_to_aged_cares
+bundle exec rake db:migrate # applies it and updates db/schema.rb
+bundle exec rake db:rollback # undoes the last migration
+```
+
+Commit the migration together with the updated db/schema.rb; CI fails if they don't match.
+
 ## Project structure
 
 ```
 main.rb              App setup, helpers, auth and "add facility" routes
-db_config.rb         Database connection (reads environment variables)
+config/database.yml       Database connection (reads environment variables)
+db/migrate/
 routes/              Listings, details, compare and chart routes
 models/              ActiveRecord models
 views/               ERB templates and layouts
 public/              CSS, JavaScript and images
-schema.sql, seeds.sql
+db/schema.rb, db/seeds.rb
+spec/
 ```
 Open <http://127.0.0.1:4567> and search for **North Melbourne** to see the sample data.
 
