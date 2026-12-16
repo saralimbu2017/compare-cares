@@ -20,7 +20,7 @@ RSpec.describe "Database schema" do
 
   it "rejects two users with the same email" do
     create_user(email: "sara@example.com")
-    expect { User.insert_all([{ email: "sara@example.com", password_digest: "x" }]) }
+    expect { User.insert_all!([{ email: "sara@example.com", password_digest: "x" }]) }
       .to raise_error(ActiveRecord::RecordNotUnique)
   end
 
