@@ -14,8 +14,11 @@ require_relative 'routes/compare_graph'
 require_relative 'routes/auth'
 require_relative 'routes/services'
 require 'httparty'
+require_relative 'helpers/money_helper'
 
 enable :sessions
+
+helpers MoneyHelper
 
 helpers do
 	def current_user
