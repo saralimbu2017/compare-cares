@@ -1,5 +1,6 @@
 require 'dotenv/load'
 require 'sinatra'
+require 'erubi'
 # Connects to the database in config/database.yml for the current RACK_ENV,
 # or to DATABASE_URL when it is set (production).
 require 'sinatra/activerecord'
@@ -16,7 +17,13 @@ require_relative 'routes/services'
 require 'httparty'
 require_relative 'helpers/money_helper'
 
+raise "SESSION_SECRET env var is not set" if production? && ENV["SESSION_SECRET"].to_s.strip.empty?
+
 enable :sessions
+set :session_secret, ENV.fetch("SESSION_SECRET", SecureRandom.hex(64))
+use Rack::Protection::AuthenticityToken unless test?
+set :method_override, true
+set :erb, escape_html: true
 
 helpers MoneyHelper
 
@@ -27,6 +34,10 @@ helpers do
 
 	def logged_in?
 		!current_user.nil?
+	end
+
+	def csrf_token
+		Rack::Protection::AuthenticityToken.token(session)
 	end
 end
 

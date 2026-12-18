@@ -4,18 +4,18 @@ RSpec.describe "Database schema" do
   let(:connection) { ActiveRecord::Base.connection }
 
   it "rejects a facility without a name" do
-    expect { AgedCare.insert_all([{ name: nil, location: "North Melbourne" }]) }
+    expect { AgedCare.insert_all([{ name: nil, location: "North Melbourne", cost_cents: 0 }]) }
       .to raise_error(ActiveRecord::NotNullViolation)
   end
 
   it "rejects a facility without a location" do
-    expect { AgedCare.insert_all([{ name: "No Suburb Care", location: nil }]) }
+    expect { AgedCare.insert_all([{ name: "No Suburb Care", location: nil, cost_cents: 0 }]) }
       .to raise_error(ActiveRecord::NotNullViolation)
   end
 
   it "rejects a negative cost" do
-    expect { AgedCare.insert_all([{ name: "Cheap Care", location: "Carlton", cost: -1 }]) }
-      .to raise_error(ActiveRecord::StatementInvalid, /aged_cares_cost_not_negative/)
+    expect { AgedCare.insert_all([{ name: "Cheap Care", location: "Carlton", cost_cents: -1 }]) }
+      .to raise_error(ActiveRecord::StatementInvalid, /aged_cares_cost_cents_not_negative/)
   end
 
   it "rejects two users with the same email" do
@@ -25,7 +25,7 @@ RSpec.describe "Database schema" do
   end
 
   it "rejects a facility owned by a user that does not exist" do
-    expect { AgedCare.insert_all([{ name: "Ghost Care", location: "Carlton", user_id: 999_999 }]) }
+    expect { AgedCare.insert_all([{ name: "Ghost Care", location: "Carlton", cost_cents: 0, user_id: 999_999 }]) }
       .to raise_error(ActiveRecord::InvalidForeignKey)
   end
 
@@ -49,4 +49,16 @@ RSpec.describe "Database schema" do
   it "has the fixed list of services" do
     expect(Service.order(:id).pluck(:name)).to eq(Service::NAMES)
   end
+
+  it "stores money as integer cents with a currency, never as a float" do
+  columns = connection.columns(:aged_cares).index_by(&:name)
+  expect(columns["cost_cents"]).to have_attributes(sql_type: "bigint", null: false)
+  expect(columns["currency"]).to have_attributes(default: "AUD", null: false)
+  expect(columns.values.map(&:type)).not_to include(:float)
+end
+
+it "rejects a currency that isn't a 3-letter code" do
+  expect { AgedCare.insert_all([{ name: "X", location: "Carlton", cost_cents: 1, currency: "dollars" }]) }
+    .to raise_error(ActiveRecord::StatementInvalid)
+end
 end

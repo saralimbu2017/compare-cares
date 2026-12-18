@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_16_113042) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_18_055830) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -24,16 +24,18 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_16_113042) do
   create_table "aged_cares", force: :cascade do |t|
     t.string "name", limit: 200, null: false
     t.string "location", limit: 200, null: false
-    t.float "cost"
     t.integer "rating", default: 0, null: false
     t.text "image"
     t.bigint "user_id"
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.string "street_address", limit: 200
+    t.bigint "cost_cents", null: false
+    t.string "currency", limit: 3, default: "AUD", null: false
     t.index "lower((location)::text)", name: "index_aged_cares_on_lower_location"
     t.index ["user_id"], name: "index_aged_cares_on_user_id"
-    t.check_constraint "cost IS NULL OR cost >= 0::double precision", name: "aged_cares_cost_not_negative"
+    t.check_constraint "cost_cents >= 0", name: "aged_cares_cost_cents_not_negative"
+    t.check_constraint "currency::text ~ '^[A-Z]{3}$'::text", name: "aged_cares_currency_iso_code"
   end
 
   create_table "services", force: :cascade do |t|

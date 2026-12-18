@@ -24,6 +24,7 @@
 					User: <%= current_user().email %>
 					<form action="/session" method="post">
 						<input type="hidden" name="_method" value="delete">
+						<input type="hidden" name="authenticity_token" value="<%= csrf_token %>">
 						<i class="fas fa-sign-out-alt"></i>
 						<button>logout</button>
 					</form>
@@ -45,7 +46,7 @@
 		</nav>
 	</header>
 
-	<%= yield %>
+	<%== yield %>
 
 	<footer></footer>
 	<script src="https://code.jquery.com/jquery-3.3.1.slim.min.js" integrity="sha384-q8i/X+965DzO0rT7abK41JStQIAqVgRVzpbzo5smXKp4YfRvH+8abtTE1Pi6jizo" crossorigin="anonymous"></script>

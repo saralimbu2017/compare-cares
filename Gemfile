@@ -12,6 +12,7 @@ gem "rake"                   # runs those tasks, also in production for migratio
 gem "bcrypt"
 gem "httparty"
 gem "dotenv"
+gem "erubi"
 
 group :development, :test do
   gem "rubocop", require: false
