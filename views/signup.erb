@@ -4,6 +4,7 @@
 		<h1>Sign Up</h1>
 		<p>Already have a Compare Care account? <a href="/login">Log in</a></p>
 		<form action="/signup" method="post">
+				<input type="hidden" name="authenticity_token" value="<%= csrf_token %>">
 			<div class="form-group">
 				<label for="user_email">Email</label>
 				<input type="text" placeholder="Email" name="user_email" class="form-control">

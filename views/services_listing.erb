@@ -44,6 +44,7 @@
 					<a href="/services/<%= @aged_care.id %>/edit" class="btn btn-warning ml-2">Edit</a>
 					<form action="/services/<%= @aged_care.id %>" method="post" style="display:inline;">
 						<input type="hidden" name="_method" value="delete" />
+						<input type="hidden" name="authenticity_token" value="<%= csrf_token %>">
 						<button class="btn btn-danger ml-2" type="submit">Delete</button>
 					</form>
 				<% end %>

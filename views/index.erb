@@ -7,6 +7,7 @@
           Aged Care Comparison<br>
         </h1>
         <form class="search-form" action="/listings" method="post">
+            <input type="hidden" name="authenticity_token" value="<%= csrf_token %>">
           <select name="location" class="search-input">
             <option value="">Enter suburb</option>
             <option value="north melbourne">North Melbourne</option>

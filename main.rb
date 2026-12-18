@@ -18,6 +18,7 @@ require 'httparty'
 require_relative 'helpers/money_helper'
 
 enable :sessions
+use Rack::Protection::AuthenticityToken unless test?
 set :method_override, true
 set :erb, escape_html: true
 
@@ -30,6 +31,10 @@ helpers do
 
 	def logged_in?
 		!current_user.nil?
+	end
+
+	def csrf_token
+		Rack::Protection::AuthenticityToken.token(session)
 	end
 end
 
