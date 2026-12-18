@@ -10,7 +10,7 @@ post '/services' do
 	agedcare = AgedCare.new(
 		name: params[:name],
 		location: params[:location],
-		cost: params[:cost],
+		cost_cents: params[:cost].to_i,
 		user_id: current_user.id
 	)
 
