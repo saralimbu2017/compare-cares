@@ -10,7 +10,7 @@ post '/services' do
   agedcare = AgedCare.new
   agedcare.name = params[:name]
   agedcare.location = params[:location]
-  agedcare.cost = params[:cost]
+  agedcare._cents = params[:cost]
   agedcare.save
 
   services = params["service"]
