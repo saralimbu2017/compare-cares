@@ -10,7 +10,7 @@ post '/services' do
 	agedcare = AgedCare.new(
 		name: params[:name],
 		location: params[:location],
-		cost_cents: params[:cost].to_i,
+		cost_cents:  dollars_to_cents(params[:cost]),
 		user_id: current_user.id
 	)
 
@@ -64,7 +64,7 @@ patch '/services/:id' do
 	end
 	halt 403 unless @aged_care.user_id == current_user.id
 
-	unless @aged_care.update(name: params[:name], location: params[:location], cost_cents: params[:cost].to_i)
+	unless @aged_care.update(name: params[:name], location: params[:location], cost_cents: dollars_to_cents(params[:cost]))
 		status 422
 		@errors = @aged_care.errors.full_messages
 		@services = Service.all
