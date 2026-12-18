@@ -10,7 +10,7 @@ RSpec.describe Service do
 
 	it "can be associated with aged care facilities through aged_care_services" do
 		food = Service.find_by!(name: "Food")
-		aged_care = AgedCare.create!(name: "Test Home", location: "North Melbourne", cost_cents: 0)
+		aged_care = AgedCare.create!(name: "Test Home", location: "North Melbourne", cost_cents: 50_000)
 		aged_care.services << food
 
 		expect(aged_care.reload.services).to include(food)
@@ -19,8 +19,8 @@ RSpec.describe Service do
 
 	it "can be shared across multiple facilities" do
 		food = Service.find_by!(name: "Food")
-		home_a = AgedCare.create!(name: "Home A", location: "North Melbourne", cost_cents: 0)
-		home_b = AgedCare.create!(name: "Home B", location: "South Melbourne", cost_cents: 0)
+		home_a = AgedCare.create!(name: "Home A", location: "North Melbourne", cost_cents: 50_000)
+		home_b = AgedCare.create!(name: "Home B", location: "South Melbourne", cost_cents: 50_000)
 
 		home_a.services << food
 		home_b.services << food

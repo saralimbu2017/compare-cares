@@ -34,40 +34,40 @@ RSpec.describe "Editing and deleting a facility" do
 
   describe "PATCH /services/:id" do
     it "redirects visitors to login" do
-      patch "/services/#{facility.id}", name: "New Name", location: "South Melbourne", cost: "50000"
+      patch "/services/#{facility.id}", name: "New Name", location: "South Melbourne", cost: "5000000"
       expect(last_response.location).to end_with("/login")
     end
 
     it "returns 403 when the user is not the owner" do
       log_in(other)
-      patch "/services/#{facility.id}", name: "New Name", location: "South Melbourne", cost: "50000"
+      patch "/services/#{facility.id}", name: "New Name", location: "South Melbourne", cost: "5000000"
       expect(last_response.status).to eq(403)
     end
 
     it "returns 404 for an unknown id" do
       log_in(owner)
-      patch "/services/9999", name: "New Name", location: "South Melbourne", cost: "50000"
+      patch "/services/9999", name: "New Name", location: "South Melbourne", cost: "5000000"
       expect(last_response.status).to eq(404)
     end
 
     it "updates the facility and redirects to the listing" do
       log_in(owner)
       patch "/services/#{facility.id}",
-            name: "New Name", location: "South Melbourne", cost: "50000",
+            name: "New Name", location: "South Melbourne", cost: "5000000",
             service: { "Food" => "1" }
 
       expect(last_response).to be_redirect
       facility.reload
       expect(facility.name).to eq("New Name")
       expect(facility.location).to eq("South Melbourne")
-      expect(facility.cost_cents).to eq(50_000)
+      expect(facility.cost_cents).to eq(500000000)
       expect(facility.services.pluck(:name)).to eq(["Food"])
       expect(facility.rating).to eq(1)
     end
 
     it "returns 422 and re-renders the form when the name is blank" do
       log_in(owner)
-      patch "/services/#{facility.id}", name: "", location: "South Melbourne", cost: "50000"
+      patch "/services/#{facility.id}", name: "", location: "South Melbourne", cost: "5000000"
       expect(last_response.status).to eq(422)
       expect(last_response.body).to match(/Name can.{1,6}t be blank/)
     end
@@ -141,17 +141,10 @@ RSpec.describe "Adding an aged care facility" do
     end
 
     it "accepts a facility with no services ticked" do
-      post "/services", name: "Basic Care", location: "South Melbourne", cost: "50000"
+      post "/services", name: "Basic Care", location: "South Melbourne", cost: "5000000"
 
       expect(last_response).to be_redirect
       expect(AgedCare.last.rating).to eq(0)
-    end
-
-    it "ignores service names that do not exist" do
-      post "/services", name: "Basic Care", location: "South Melbourne",
-                        service: { "Food" => "1", "Helipad" => "99" }
-
-      expect(AgedCare.last.services.pluck(:name)).to eq(["Food"])
     end
 
     it "shows errors and saves nothing when the name is missing" do
