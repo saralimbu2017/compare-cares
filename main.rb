@@ -17,6 +17,7 @@ require 'httparty'
 require_relative 'helpers/money_helper'
 
 enable :sessions
+set :method_override, true
 
 helpers MoneyHelper
 

@@ -1,3 +1,108 @@
+RSpec.describe "Editing and deleting a facility" do
+  let(:owner) { create_user(email: "owner@example.com") }
+  let(:other) { create_user(email: "other@example.com") }
+  let!(:facility) do
+    AgedCare.create!(name: "Old Name", location: "North Melbourne",
+                     cost_cents: 100_000, user_id: owner.id)
+  end
+
+  describe "GET /services/:id/edit" do
+    it "redirects visitors to login" do
+      get "/services/#{facility.id}/edit"
+      expect(last_response.location).to end_with("/login")
+    end
+
+    it "returns 403 when the user is not the owner" do
+      log_in(other)
+      get "/services/#{facility.id}/edit"
+      expect(last_response.status).to eq(403)
+    end
+
+    it "returns 404 for an unknown id" do
+      log_in(owner)
+      get "/services/9999/edit"
+      expect(last_response.status).to eq(404)
+    end
+
+    it "renders the edit form pre-filled for the owner" do
+      log_in(owner)
+      get "/services/#{facility.id}/edit"
+      expect(last_response.status).to eq(200)
+      expect(last_response.body).to include("Old Name", "North Melbourne")
+    end
+  end
+
+  describe "PATCH /services/:id" do
+    it "redirects visitors to login" do
+      patch "/services/#{facility.id}", name: "New Name", location: "South Melbourne", cost: "50000"
+      expect(last_response.location).to end_with("/login")
+    end
+
+    it "returns 403 when the user is not the owner" do
+      log_in(other)
+      patch "/services/#{facility.id}", name: "New Name", location: "South Melbourne", cost: "50000"
+      expect(last_response.status).to eq(403)
+    end
+
+    it "returns 404 for an unknown id" do
+      log_in(owner)
+      patch "/services/9999", name: "New Name", location: "South Melbourne", cost: "50000"
+      expect(last_response.status).to eq(404)
+    end
+
+    it "updates the facility and redirects to the listing" do
+      log_in(owner)
+      patch "/services/#{facility.id}",
+            name: "New Name", location: "South Melbourne", cost: "50000",
+            service: { "Food" => "1" }
+
+      expect(last_response).to be_redirect
+      facility.reload
+      expect(facility.name).to eq("New Name")
+      expect(facility.location).to eq("South Melbourne")
+      expect(facility.cost_cents).to eq(50_000)
+      expect(facility.services.pluck(:name)).to eq(["Food"])
+      expect(facility.rating).to eq(1)
+    end
+
+    it "returns 422 and re-renders the form when the name is blank" do
+      log_in(owner)
+      patch "/services/#{facility.id}", name: "", location: "South Melbourne", cost: "50000"
+      expect(last_response.status).to eq(422)
+      expect(last_response.body).to match(/Name can.{1,6}t be blank/)
+    end
+  end
+
+  describe "DELETE /services/:id" do
+    it "redirects visitors to login" do
+      delete "/services/#{facility.id}"
+      expect(last_response.location).to end_with("/login")
+      expect(AgedCare.exists?(facility.id)).to be true
+    end
+
+    it "returns 403 when the user is not the owner" do
+      log_in(other)
+      delete "/services/#{facility.id}"
+      expect(last_response.status).to eq(403)
+      expect(AgedCare.exists?(facility.id)).to be true
+    end
+
+    it "returns 404 for an unknown id" do
+      log_in(owner)
+      delete "/services/9999"
+      expect(last_response.status).to eq(404)
+    end
+
+    it "deletes the facility and redirects to /" do
+      log_in(owner)
+      delete "/services/#{facility.id}"
+      expect(last_response).to be_redirect
+      expect(last_response.location).to end_with("/")
+      expect(AgedCare.exists?(facility.id)).to be false
+    end
+  end
+end
+
 RSpec.describe "Adding an aged care facility" do
   let(:user) { create_user }
 

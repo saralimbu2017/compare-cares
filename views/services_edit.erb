@@ -1,0 +1,40 @@
+<%= erb :_errors %>
+<div class="body-image">
+	<div class="container">
+		<div class="ui-services-container">
+			<form action="/services/<%= @aged_care.id %>" method="post">
+				<input type="hidden" name="_method" value="patch" />
+				<div class="aged-care-main">
+					<div class="form-group">
+						<label class="title" for="name">Name of Aged Care</label>
+						<input class="input-area form-control" type="text" name="name" value="<%= @aged_care.name %>" />
+					</div>
+
+					<div class="form-group">
+						<label class="title" for="location">Location</label>
+						<input class="input-area form-control" type="text" name="location" value="<%= @aged_care.location %>" />
+					</div>
+
+					<div class="form-group">
+						<label class="title" for="cost">Monthly Cost</label>
+						<input class="input-area form-control" type="number" name="cost" value="<%= @aged_care.cost_cents %>" />
+					</div>
+				</div>
+
+				<div class="services-list">
+					<legend>Select Aged Care Services</legend>
+					<% @services.each do |service| %>
+						<div>
+							<input type="checkbox" name="service[<%= service.name %>]" value="<%= service.id %>"
+								<%= @aged_care.services.include?(service) ? 'checked' : '' %> />
+							<label for="<%= service.name %>"><%= service.name %></label>
+						</div>
+					<% end %>
+				</div>
+
+				<button class="btn btn-primary" type="submit">Save changes</button>
+				<a href="/services/<%= @aged_care.id %>" class="btn btn-secondary ml-2">Cancel</a>
+			</form>
+		</div>
+	</div>
+</div>
