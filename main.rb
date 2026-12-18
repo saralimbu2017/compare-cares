@@ -1,5 +1,6 @@
 require 'dotenv/load'
 require 'sinatra'
+require 'erubi'
 # Connects to the database in config/database.yml for the current RACK_ENV,
 # or to DATABASE_URL when it is set (production).
 require 'sinatra/activerecord'
@@ -18,6 +19,7 @@ require_relative 'helpers/money_helper'
 
 enable :sessions
 set :method_override, true
+set :erb, escape_html: true
 
 helpers MoneyHelper
 
