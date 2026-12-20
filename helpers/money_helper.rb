@@ -15,6 +15,6 @@ module MoneyHelper
   def format_money(cents)
     dollars, remainder = cents.divmod(100)
     with_commas = dollars.to_s.gsub(/(\d)(?=(\d{3})+\z)/, '\1,')
-    format("$%s.%02d", with_commas, remainder)
+    format("$%<amount>s.%<cents>02d", amount: with_commas, cents: remainder)
   end
 end
