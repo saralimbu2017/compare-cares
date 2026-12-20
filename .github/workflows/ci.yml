@@ -53,4 +53,4 @@ jobs:
         run: bundle exec rubocop
       
       - name: check dependency security vulnerability
-        run: bundle exec bundler-audit check --update steps
+        run: bundle exec bundler-audit check --update
