@@ -18,8 +18,10 @@ jobs:
           POSTGRES_DB: compare_cares_test
         ports:
           - 5432:5432
+        #make the job wait until the database actually accepts connections,
+        #so the steps don't fail on database that's still loading
         options: >-
-          --health-cmd pg_isready
+          --health-cmd pg_isready 
           --health-interval 10s
           --health-timeout 5s
           --health-retries 5
@@ -46,3 +48,9 @@ jobs:
 
       - name: Run tests
         run: bundle exec rspec
+
+      - name: check linting
+        run: bundle exec rubocop
+      
+      - name: check dependency security vulnerability
+        run: bundle exec bundler-audit check --update

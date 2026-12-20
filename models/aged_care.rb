@@ -8,7 +8,7 @@ class AgedCare < ActiveRecord::Base
   CURRENCIES = %w[AUD].freeze
 
   validates :cost_cents, presence: { message: "must be a dollar amount, like 1234.56" },
-                        numericality: { only_integer: true, greater_than_or_equal_to: 0, allow_nil: true }
+                         numericality: { only_integer: true, greater_than_or_equal_to: 0, allow_nil: true }
   validates :currency, inclusion: { in: CURRENCIES }
 
   # Error messages say "Cost …", not "Cost cents …".

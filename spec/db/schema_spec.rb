@@ -51,14 +51,14 @@ RSpec.describe "Database schema" do
   end
 
   it "stores money as integer cents with a currency, never as a float" do
-  columns = connection.columns(:aged_cares).index_by(&:name)
-  expect(columns["cost_cents"]).to have_attributes(sql_type: "bigint", null: false)
-  expect(columns["currency"]).to have_attributes(default: "AUD", null: false)
-  expect(columns.values.map(&:type)).not_to include(:float)
-end
+    columns = connection.columns(:aged_cares).index_by(&:name)
+    expect(columns["cost_cents"]).to have_attributes(sql_type: "bigint", null: false)
+    expect(columns["currency"]).to have_attributes(default: "AUD", null: false)
+    expect(columns.values.map(&:type)).not_to include(:float)
+  end
 
-it "rejects a currency that isn't a 3-letter code" do
-  expect { AgedCare.insert_all([{ name: "X", location: "Carlton", cost_cents: 1, currency: "dollars" }]) }
-    .to raise_error(ActiveRecord::StatementInvalid)
-end
+  it "rejects a currency that isn't a 3-letter code" do
+    expect { AgedCare.insert_all([{ name: "X", location: "Carlton", cost_cents: 1, currency: "dollars" }]) }
+      .to raise_error(ActiveRecord::StatementInvalid)
+  end
 end

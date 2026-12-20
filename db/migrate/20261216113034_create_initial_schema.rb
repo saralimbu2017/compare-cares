@@ -32,6 +32,6 @@ class CreateInitialSchema < ActiveRecord::Migration[8.1]
       t.references :service, null: false, foreign_key: true
     end
     # Also serves lookups by aged_care_id, so no separate index is needed.
-    add_index :aged_care_services, %i[aged_care_id service_id], unique: true
+    add_index :aged_care_services, [:aged_care_id, :service_id], unique: true
   end
 end
