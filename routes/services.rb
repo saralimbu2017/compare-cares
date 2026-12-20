@@ -87,11 +87,11 @@ end
 delete '/services/:id' do
 	 redirect '/login' unless logged_in?
 	 begin
- 		 aged_care = AgedCare.find(params[:id])
+ 		 @aged_care = AgedCare.find(params[:id])
   rescue ActiveRecord::RecordNotFound
   		halt 404
  	end
-	 halt 403 unless aged_care.user_id == current_user.id
-	 aged_care.destroy
+	 halt 403 unless @aged_care.user_id == current_user.id
+	 @aged_care.destroy
 	 redirect '/'
 end
