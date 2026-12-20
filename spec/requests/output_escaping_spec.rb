@@ -35,7 +35,7 @@ RSpec.describe "XSS protection" do
     end
 
     it "escapes the name on the details page" do
-      original = ENV["GOOGLE_MAPS_API_KEY"]
+      original = ENV.fetch("GOOGLE_MAPS_API_KEY", nil)
       ENV["GOOGLE_MAPS_API_KEY"] = nil
       get "/details/#{xss_facility.id}"
       expect(last_response.body).not_to include(SCRIPT)

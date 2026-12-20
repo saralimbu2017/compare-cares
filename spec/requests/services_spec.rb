@@ -60,7 +60,7 @@ RSpec.describe "Editing and deleting a facility" do
       facility.reload
       expect(facility.name).to eq("New Name")
       expect(facility.location).to eq("South Melbourne")
-      expect(facility.cost_cents).to eq(500000000)
+      expect(facility.cost_cents).to eq(500_000_000)
       expect(facility.services.pluck(:name)).to eq(["Food"])
       expect(facility.rating).to eq(1)
     end
