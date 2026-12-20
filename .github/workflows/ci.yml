@@ -19,7 +19,8 @@ jobs:
         ports:
           - 5432:5432
         options: >-
-          --health-cmd pg_isready
+          --health-cmd pg_isready //make the job wait until the database actually accepts connections,
+           so the steps don't fail on database that's still loading
           --health-interval 10s
           --health-timeout 5s
           --health-retries 5
@@ -46,3 +47,9 @@ jobs:
 
       - name: Run tests
         run: bundle exec rspec
+
+      - name: check linting
+        run: bundle exec rubocop
+      
+      - name: check dependency security vulnerability
+        run: bundle exec bundler-audit check --update steps
