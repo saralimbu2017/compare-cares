@@ -25,7 +25,7 @@ module AppHelpers
   include Rack::Test::Methods
 
   def app
-    Sinatra::Application
+    CompareCares
   end
 
   def create_user(email: "sara@example.com", password: "password123")
