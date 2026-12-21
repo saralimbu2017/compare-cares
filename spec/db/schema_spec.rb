@@ -14,8 +14,8 @@ RSpec.describe "Database schema" do
   end
 
   it "rejects a negative cost" do
-    expect { AgedCare.insert_all([{ name: "Cheap Care", location: "Carlton", cost: -1 }]) }
-      .to raise_error(ActiveRecord::StatementInvalid, /aged_cares_cost_not_negative/)
+    expect { AgedCare.insert_all([{ name: "Cheap Care", location: "Carlton", cost_cents: -1 }]) }
+      .to raise_error(ActiveRecord::StatementInvalid, /aged_cares_cost_cents_not_negative/)
   end
 
   it "rejects two users with the same email" do
@@ -25,7 +25,7 @@ RSpec.describe "Database schema" do
   end
 
   it "rejects a facility owned by a user that does not exist" do
-    expect { AgedCare.insert_all([{ name: "Ghost Care", location: "Carlton", user_id: 999_999 }]) }
+    expect { AgedCare.insert_all([{ name: "Ghost Care", location: "Carlton", cost_cents: 0, user_id: 999_999 }]) }
       .to raise_error(ActiveRecord::InvalidForeignKey)
   end
 

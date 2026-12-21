@@ -36,8 +36,8 @@ module AppHelpers
     post "/session", user_email: user.email, user_password: password
   end
 
-  def create_aged_care(name: "Lillies Aged Care", location: "North Melbourne", cost: 100_000, services: [])
-    AgedCare.create!(name: name, location: location, cost: cost,
+  def create_aged_care(name: "Lillies Aged Care", location: "North Melbourne", cost_cents: 10_000_000, services: [])
+    AgedCare.create!(name: name, location: location, cost_cents: cost_cents,
                      rating: services.size, services: services)
   end
 end

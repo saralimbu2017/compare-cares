@@ -25,7 +25,7 @@ ActiveRecord::Base.transaction do
     facility = AgedCare.find_or_initialize_by(name: attrs[:name])
     facility.update!(
       location: attrs[:location],
-      cost: attrs[:cost],
+      cost_cents: attrs[:cost] * 100,
       services: services,
       rating: services.size
     )

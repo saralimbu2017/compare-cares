@@ -16,7 +16,8 @@
 
 					<div class="form-group">
 						<label class="title" for="cost">Monthly Cost</label>
-						<input class="input-area form-control" type="number" name="cost" value="" />
+						<input class="input-area form-control" type="number" name="cost" step="0.01" min="0"
+						       value="<%= params[:cost] %>" />
 					</div>
 				</div>
 

@@ -5,5 +5,6 @@ class AgedCare < ActiveRecord::Base
 
   validates :name, presence: true
   validates :location, presence: true
-  validates :cost, numericality: { greater_than_or_equal_to: 0 }, allow_nil: true
+  validates :cost_cents, numericality: { greater_than_or_equal_to: 0, only_integer: true }, allow_nil: true
+  validates :currency, format: { with: /\A[A-Z]{3}\z/ }, allow_nil: true
 end
