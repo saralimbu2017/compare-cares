@@ -13,8 +13,17 @@ module MoneyHelper
 
   # 123456 => "$1,234.56"
   def format_money(cents)
+    return "" if cents.nil?
+
     dollars, remainder = cents.divmod(100)
     with_commas = dollars.to_s.gsub(/(\d)(?=(\d{3})+\z)/, '\1,')
     format("$%<amount>s.%<cents>02d", amount: with_commas, cents: remainder)
+  end
+
+  # 123456 => "1234.56" — the value a cost input field should display.
+  def cents_to_input(cents)
+    return "" if cents.nil?
+
+    format("%.2f", cents / 100.0)
   end
 end

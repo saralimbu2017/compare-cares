@@ -4,6 +4,7 @@
 
 Service.ensure_defaults!
 
+# cost: monthly fee in whole dollars (stored as cost_cents = cost * 100).
 # services: how many of Service::NAMES (in order) the facility offers.
 # A facility's rating is the number of services it offers.
 FACILITIES = [
@@ -25,7 +26,7 @@ ActiveRecord::Base.transaction do
     facility = AgedCare.find_or_initialize_by(name: attrs[:name])
     facility.update!(
       location: attrs[:location],
-      cost: attrs[:cost],
+      cost_cents: attrs[:cost] * 100,
       services: services,
       rating: services.size
     )

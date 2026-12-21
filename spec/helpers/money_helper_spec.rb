@@ -14,5 +14,16 @@ RSpec.describe MoneyHelper do
   it "formats cents as dollars" do
     expect(described_class.format_money(123_456)).to eq("$1,234.56")
     expect(described_class.format_money(5)).to eq("$0.05")
+    expect(described_class.format_money(0)).to eq("$0.00")
+  end
+
+  it "returns empty string for nil" do
+    expect(described_class.format_money(nil)).to eq("")
+  end
+
+  it "converts cents to a decimal input string" do
+    expect(described_class.cents_to_input(123_456)).to eq("1234.56")
+    expect(described_class.cents_to_input(0)).to eq("0.00")
+    expect(described_class.cents_to_input(nil)).to eq("")
   end
 end

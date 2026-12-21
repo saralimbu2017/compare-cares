@@ -16,7 +16,7 @@
 					<p class="agecare-name"><%= agecare.name %></p>
 					<div class="agecare-info">
 						<p class="agecare-rating">Ratings: <span><%= agecare.rating %></span>/10</p>
-						<p class="agecare-cost">Cost: <span><%= format_money(agecare.cost_cents) %></span></p>
+						<p class="agecare-cost">Cost: <%= format_money(agecare.cost_cents) %></p>
 					</div>
 				</div>
 			<% end %>

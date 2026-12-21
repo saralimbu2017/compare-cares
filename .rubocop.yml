@@ -30,6 +30,12 @@ Metrics/AbcSize:
   Exclude:
     - "db/migrate/**/*"
 
+RSpec/ExampleLength:
+  Max: 15
+
+RSpec/MultipleExpectations:
+  Max: 6
+
 RSpec/DescribeClass:
   Exclude:
     - "spec/requests/**/*"   # these describe behaviour, not a class

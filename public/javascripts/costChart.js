@@ -5,13 +5,13 @@
       var aged_care_names = document.querySelectorAll('.aged_care_name');
       var names = []
       var costs=[]
-      aged_care_costs.forEach(aged_care_cost=> costs.push(Number(aged_care_cost.textContent)))
+      aged_care_costs.forEach(aged_care_cost=> costs.push(Number(aged_care_cost.dataset.costCents) / 100))
       aged_care_names.forEach(aged_care_name=> names.push(aged_care_name.textContent))
       var color = Chart.helpers.color;
 
       console.log("hello");
       var barChartData = {
-      
+
         labels: names ,
         datasets: [{
           label: 'Cost',

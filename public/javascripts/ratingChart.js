@@ -1,7 +1,7 @@
 
 var cancelIcon = document.querySelector(".ui-compare-wrapper");
 var canvasRating = document.getElementById("ratingChart").getContext('2d');
-var canvasCostChart = document.getElementById("costChart").getContext('2d'); 
+var canvasCostChart = document.getElementById("costChart").getContext('2d');
 var removeComponent = function(event) {
 
   var components = document.querySelectorAll(".component");
@@ -14,17 +14,12 @@ var removeComponent = function(event) {
     var dataSet=[]
     var costs=[]
     ratingDivs.forEach(ratingDiv=> dataSet.push(Number(ratingDiv.textContent)))
-    aged_care_costs.forEach(aged_care_cost=> costs.push(Number(aged_care_cost.textContent)))
+    aged_care_costs.forEach(aged_care_cost=> costs.push(Number(aged_care_cost.dataset.costCents) / 100))
     aged_care_names.forEach(aged_care_name=> names.push(aged_care_name.textContent))
-    // var color = Chart.helpers.color;
-    // console.log(names);
-    
-    // console.log(costs);
-    dataSet.push(1)
-    costs.push(50000)
+
     console.log(dataSet);
     var barChartData = {
-        
+
       labels: names ,
       datasets: [{
         label: 'Ratings',
@@ -34,7 +29,7 @@ var removeComponent = function(event) {
         }]
       }
       var costChartData = {
-    
+
         labels: names ,
         datasets: [{
           label: 'Cost',
@@ -44,10 +39,6 @@ var removeComponent = function(event) {
         }]
       }
 
-   
-
-
-
   var myBarChart = new Chart(canvasRating, {
     type: 'bar',
     data: barChartData,
@@ -56,9 +47,14 @@ var removeComponent = function(event) {
       legend: {
         position: 'top',
       },
-    title: {
-      display: true,
-      text: 'Ratings'
+      title: {
+        display: true,
+        text: 'Ratings'
+      },
+      scales: {
+        yAxes: [{
+          ticks: { suggestedMax: 10 }
+        }]
       }
     }
 });
@@ -71,14 +67,14 @@ var myCostBarChart = new Chart(canvasCostChart, {
     legend: {
       position: 'top',
     },
-  title: {
-    display: true,
-    text: 'Cost'
+    title: {
+      display: true,
+      text: 'Cost'
     }
   }
 });
 
-  } 
+  }
   if(components.length == 2) {
     var removeIcon = document.querySelector(".cancel-icon-span");
     console.log(removeIcon)
@@ -93,21 +89,19 @@ var aged_care_names = document.querySelectorAll('.aged_care_name');
 var names = []
 var ratings=[]
 var costs=[]
-aged_care_costs.forEach(aged_care_cost=> costs.push(Number(aged_care_cost.textContent)))
+aged_care_costs.forEach(aged_care_cost=> costs.push(Number(aged_care_cost.dataset.costCents) / 100))
 ratingDivs.forEach(ratingDiv=> ratings.push(Number(ratingDiv.textContent)))
 console.log(ratings);
 aged_care_names.forEach(aged_care_name=> names.push(aged_care_name.textContent))
-// var color = Chart.helpers.color;
-ratings.push(1)
-costs.push(100000)
+
   var costChartData = {
-    
+
     labels: names ,
     datasets: [{
       label: 'Cost',
       backgroundColor: 'rgb(122, 138, 30)',
       borderWidth: 1,
-      data:  costs
+      data:  costs
     }]
   }
   var myCostBarChart = new Chart(canvasCostChart, {
@@ -126,7 +120,7 @@ costs.push(100000)
 });
 
 var barChartData = {
-        
+
   labels: names ,
   datasets: [{
     label: 'Ratings',
@@ -145,16 +139,17 @@ var myBarChart = new Chart(canvasRating, {
     legend: {
       position: 'top',
     },
-  title: {
-    display: true,
-    text: 'Ratings'
+    title: {
+      display: true,
+      text: 'Ratings'
+    },
+    scales: {
+      yAxes: [{
+        ticks: { suggestedMax: 10 }
+      }]
     }
   }
 });
 
 
-  
-   
- 
 cancelIcon.addEventListener('click',removeComponent)
-
