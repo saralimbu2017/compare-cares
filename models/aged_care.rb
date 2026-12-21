@@ -5,6 +5,14 @@ class AgedCare < ActiveRecord::Base
 
   validates :name, presence: true
   validates :location, presence: true
-  validates :cost_cents, numericality: { greater_than_or_equal_to: 0, only_integer: true }, allow_nil: true
-  validates :currency, format: { with: /\A[A-Z]{3}\z/ }, allow_nil: true
+  CURRENCIES = %w[AUD].freeze
+
+  validates :cost_cents, presence: { message: "must be a dollar amount, like 1234.56" },
+                         numericality: { only_integer: true, greater_than_or_equal_to: 0, allow_nil: true }
+  validates :currency, inclusion: { in: CURRENCIES }
+
+  # Error messages say "Cost …", not "Cost cents …".
+  def self.human_attribute_name(attribute, options = {})
+    attribute.to_s == "cost_cents" ? "Cost" : super
+  end
 end

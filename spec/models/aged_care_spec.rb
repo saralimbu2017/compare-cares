@@ -20,6 +20,6 @@ RSpec.describe AgedCare do
   end
 
   it "can exist without an owner, like the seeded facilities" do
-    expect(AgedCare.new(name: "Seeded", location: "North Melbourne")).to be_valid
+    expect(AgedCare.new(name: "Seeded", location: "North Melbourne", cost_cents: 0)).to be_valid
   end
 end

@@ -23,6 +23,7 @@
 					User: <%= current_user().email %>
 					<form action="/session" method="post">
 						<input type="hidden" name="_method" value="delete">
+						<input type="hidden" name="authenticity_token" value="<%= csrf_token %>">
 						<button>logout</button>
 					</form>
 				</div>
@@ -41,7 +42,7 @@
 		</nav>
 	</header>
 
-	<%= yield %>
+	<%== yield %>
 
 	<footer></footer>
 	<script src="https://code.jquery.com/jquery-3.3.1.min.js"></script>

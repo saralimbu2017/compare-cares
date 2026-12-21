@@ -40,6 +40,14 @@
 			<div class="btn-group mt-3">
 				<a href="/services" class="btn btn-primary">Add another listing</a>
 				<a href="/listings" class="btn btn-secondary ml-2">Browse all listings</a>
+				<% if logged_in? && current_user.id == @aged_care.user_id %>
+					<a href="/services/<%= @aged_care.id %>/edit" class="btn btn-warning ml-2">Edit</a>
+					<form action="/services/<%= @aged_care.id %>" method="post" style="display:inline;">
+						<input type="hidden" name="_method" value="delete" />
+						<input type="hidden" name="authenticity_token" value="<%= csrf_token %>">
+						<button class="btn btn-danger ml-2" type="submit">Delete</button>
+					</form>
+				<% end %>
 			</div>
 		</div>
 	</div>
