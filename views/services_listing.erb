@@ -16,7 +16,7 @@
 
 				<div class="form-group">
 					<label class="title">Monthly Cost</label>
-					<p><%= @aged_care.cost_cents ? format_money(@aged_care.cost_cents) : "" %></p>
+					<p><%= format_money(@aged_care.cost_cents) %></p>
 				</div>
 
 				<div class="form-group">

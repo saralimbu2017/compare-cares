@@ -44,7 +44,7 @@
 			</div>
 
 			<div class="cost">
-				<label for="cost">Cost: <%= @aged_care.cost_cents ? format_money(@aged_care.cost_cents) : "" %> Monthly</label>
+				<label for="cost">Cost: <%= format_money(@aged_care.cost_cents) %> Monthly</label>
 			</div>
 
 			<div class="services">
