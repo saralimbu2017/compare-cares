@@ -1,6 +1,6 @@
 RSpec.describe AgedCareService do
-	let(:aged_care) { AgedCare.create!(name: "Test Home", location: "North Melbourne", cost_cents: 0) }
-	let(:service)   { Service.find_by!(name: "Food") }
+	 let(:aged_care) { AgedCare.create!(name: "Test Home", location: "North Melbourne", cost_cents: 0) }
+	 let(:service) { Service.find_by!(name: "Food") }
 
 	 it "belongs to an aged care and a service" do
  		 link = AgedCareService.create!(aged_care: aged_care, service: service)

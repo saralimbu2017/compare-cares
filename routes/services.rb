@@ -7,12 +7,12 @@ end
 post '/services' do
 	 redirect '/login' unless logged_in?
 
-	agedcare = AgedCare.new(
-		name: params[:name],
-		location: params[:location],
-		cost_cents: dollars_to_cents(params[:cost]),
-		user_id: current_user.id
-	)
+	 agedcare = AgedCare.new(
+ 		 name: params[:name],
+  		location: params[:location],
+  		cost_cents: dollars_to_cents(params[:cost]),
+  		user_id: current_user.id
+  )
 
 	 unless agedcare.save
  		 status 422
@@ -95,4 +95,3 @@ delete '/services/:id' do
 	 @aged_care.destroy
 	 redirect '/'
 end
-

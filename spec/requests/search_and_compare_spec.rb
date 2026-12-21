@@ -1,7 +1,7 @@
 RSpec.describe "Searching and comparing facilities" do
-  let!(:lillies) { create_aged_care(name: "Lillies Aged Care", location: "North Melbourne", cost_cents:100_000) }
-  let!(:roses)   { create_aged_care(name: "Roses Resthome", location: "North Melbourne", cost_cents:212_500) }
-  let!(:harbour) { create_aged_care(name: "Harbour View", location: "South Melbourne", cost_cents:150_000) }
+  let!(:lillies) { create_aged_care(name: "Lillies Aged Care", location: "North Melbourne", cost_cents: 100_000) }
+  let!(:roses)   { create_aged_care(name: "Roses Resthome", location: "North Melbourne", cost_cents: 212_500) }
+  let!(:harbour) { create_aged_care(name: "Harbour View", location: "South Melbourne", cost_cents: 150_000) }
 
   describe "POST /listings" do
     it "shows only facilities in the searched suburb" do
