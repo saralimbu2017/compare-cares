@@ -21,11 +21,13 @@ end
 # The fixed list of services is reference data the tests rely on.
 Service.ensure_defaults!
 
+RACK_APP = Rack::Builder.parse_file(File.expand_path("../config.ru", __dir__))
+
 module AppHelpers
   include Rack::Test::Methods
 
   def app
-    Sinatra::Application
+    RACK_APP
   end
 
   def create_user(email: "sara@example.com", password: "password123")
