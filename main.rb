@@ -14,6 +14,7 @@ require_relative 'routes/compare'
 require_relative 'routes/compare_graph'
 require_relative 'routes/auth'
 require_relative 'routes/services'
+require_relative 'api/v1'
 require 'httparty'
 require_relative 'helpers/money_helper'
 
