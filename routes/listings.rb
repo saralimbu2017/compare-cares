@@ -1,10 +1,16 @@
-get '/listings' do
-	 @agecares = []
-	 erb :listings, layout: :layout_listings
-end
+module Routes
+  module Listings
+    def self.registered(app)
+      app.get '/listings' do
+        @agecares = []
+        erb :listings, layout: :layout_listings
+      end
 
-post '/listings' do
-	 @location = params['location'].to_s.strip
-	 @agecares = AgedCare.where('LOWER(location) = LOWER(?)', @location)
-	 erb :listings, layout: :layout_listings
+      app.post '/listings' do
+        @location = params['location'].to_s.strip
+        @agecares = AgedCare.where('LOWER(location) = LOWER(?)', @location)
+        erb :listings, layout: :layout_listings
+      end
+    end
+  end
 end

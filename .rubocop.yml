@@ -25,10 +25,20 @@ Metrics/MethodLength:
   Max: 20
   Exclude:
     - "db/migrate/**/*"   # create_table blocks are long by nature
+    - "routes/**/*"       # self.registered(app) is a route container, not a method
 
 Metrics/AbcSize:
   Exclude:
     - "db/migrate/**/*"
+    - "routes/**/*"
+
+Metrics/CyclomaticComplexity:
+  Exclude:
+    - "routes/**/*"
+
+Metrics/PerceivedComplexity:
+  Exclude:
+    - "routes/**/*"
 
 RSpec/ExampleLength:
   Max: 15
