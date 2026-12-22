@@ -1,45 +1,47 @@
 require "spec_helper"
 
 RSpec.describe "API v1 suburbs" do
-  before do
-    create_aged_care(name: "Sunrise", location: "Richmond")
-    create_aged_care(name: "Sunshine", location: "Richmond")
-    create_aged_care(name: "Valley View", location: "Fitzroy")
-  end
-
   describe "GET /api/v1/suburbs" do
-    it "returns a JSON array of suburb name strings" do
-      get "/api/v1/suburbs"
+    it "returns partial matches, case-insensitive, in alphabetical order" do
+      create_aged_care(name: "A", location: "North Melbourne")
+      create_aged_care(name: "B", location: "Northcote")
+      create_aged_care(name: "C", location: "Richmond")
+      get "/api/v1/suburbs?q=nor"
       expect(last_response.status).to eq(200)
-      expect(last_response.content_type).to include("application/json")
       body = JSON.parse(last_response.body)
-      expect(body).to be_an(Array)
-      expect(body.first).to be_a(String)
+      expect(body["suburbs"]).to eq(["North Melbourne", "Northcote"])
     end
 
-    it "deduplicates suburbs" do
+    it "deduplicates mixed-case entries, preferring the capitalised spelling" do
+      create_aged_care(name: "A", location: "richmond")
+      create_aged_care(name: "B", location: "Richmond")
+      get "/api/v1/suburbs?q=rich"
+      body = JSON.parse(last_response.body)
+      expect(body["suburbs"]).to eq(["Richmond"])
+    end
+
+    it "returns at most 6 suburbs" do
+      %w[Atown Btown Ctown Dtown Etown Ftown Gtown].each_with_index do |loc, i|
+        create_aged_care(name: "Facility #{i}", location: loc)
+      end
+      get "/api/v1/suburbs?q=town"
+      body = JSON.parse(last_response.body)
+      expect(body["suburbs"].size).to eq(6)
+    end
+
+    it "returns an empty list when q is blank or missing" do
+      create_aged_care(name: "A", location: "Richmond")
+      get "/api/v1/suburbs?q="
+      expect(JSON.parse(last_response.body)["suburbs"]).to eq([])
       get "/api/v1/suburbs"
-      body = JSON.parse(last_response.body)
-      expect(body.count("Richmond")).to eq(1)
+      expect(JSON.parse(last_response.body)["suburbs"]).to eq([])
     end
 
-    it "filters by name with ILIKE" do
-      get "/api/v1/suburbs?name=rich"
+    it "treats % as a literal character, not a wildcard" do
+      create_aged_care(name: "A", location: "Richmond")
+      get "/api/v1/suburbs", q: "%"
       body = JSON.parse(last_response.body)
-      expect(body).to include("Richmond")
-      expect(body).not_to include("Fitzroy")
-    end
-
-    it "is case-insensitive on name filter" do
-      get "/api/v1/suburbs?name=RICHMOND"
-      body = JSON.parse(last_response.body)
-      expect(body).to include("Richmond")
-    end
-
-    it "returns all suburbs when name param is omitted" do
-      get "/api/v1/suburbs"
-      body = JSON.parse(last_response.body)
-      expect(body).to include("Richmond", "Fitzroy")
+      expect(body["suburbs"]).to eq([])
     end
   end
 end
