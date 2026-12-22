@@ -1,11 +1,11 @@
 require "spec_helper"
 
 RSpec.describe "API v1 facilities" do
-  let!(:facility) do
-    create_aged_care(name: "Sunrise Aged Care", location: "Richmond", cost_cents: 1_500_000)
-  end
-
   describe "GET /api/v1/facilities" do
+    before do
+      create_aged_care(name: "Sunrise Aged Care", location: "Richmond", cost_cents: 1_500_000)
+    end
+
     it "returns the suburb's facilities ordered by name, ignoring case" do
       create_aged_care(name: "Alpine Lodge", location: "richmond")
       get "/api/v1/facilities?suburb=Richmond"
