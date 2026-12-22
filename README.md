@@ -103,20 +103,39 @@ bundle exec rake db:rollback # undoes the last migration
 
 Commit the migration together with the updated db/schema.rb; CI fails if they don't match.
 
+## API
+
+The read-only JSON API lives at `/api/v1` and is described in [`docs/openapi.yaml`](docs/openapi.yaml).
+
+| Endpoint | Returns |
+|---|---|
+| `GET /api/v1/suburbs?q=nor` | Up to 6 suburb names that contain the query, alphabetical |
+| `GET /api/v1/facilities?suburb=North%20Melbourne` | All facilities in that suburb, ordered by name |
+| `GET /api/v1/facilities/:id` | One facility |
+
+All errors use the same JSON shape:
+
+```json
+{ "error": { "code": "not_found", "message": "Not found" } }
+```
+
 ## Project structure
 
 ```
-main.rb              App setup, helpers, auth and "add facility" routes
-config/database.yml       Database connection (reads environment variables)
-db/migrate/
+main.rb              App setup, helpers and static routes
+config/database.yml  Database connection (reads environment variables)
+api/v1.rb            Read-only JSON API (suburbs and facilities endpoints)
+serializers/         Converts ActiveRecord models to JSON-ready hashes
 routes/              Listings, details, compare and chart routes
 models/              ActiveRecord models
 views/               ERB templates and layouts
 public/              CSS, JavaScript and images
+docs/openapi.yaml    OpenAPI 3.1 description of the JSON API
+db/migrate/
 db/schema.rb, db/seeds.rb
 spec/
 ```
-Open <http://127.0.0.1:4567> and search for **North Melbourne** to see the sample data.
+Open <http://localhost:9292> and search for **North Melbourne** to see the sample data.
 
 <!--# Access the web app
 https://compare-cares.herokuapp.com/

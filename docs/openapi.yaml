@@ -1,0 +1,114 @@
+openapi: 3.1.0
+info:
+  title: Compare Cares API
+  version: 1.0.0
+  description: Read-only JSON API for the Compare Cares web app.
+servers:
+  - url: /api/v1
+security: [] # public data, no login
+
+paths:
+  /suburbs:
+    get:
+      operationId: searchSuburbs
+      summary: Suggest suburbs that have facilities
+      parameters:
+        - name: q
+          in: query
+          description: Any part of the suburb name, in any case. Blank returns an empty list.
+          schema: { type: string }
+          example: nor
+      responses:
+        "200":
+          description: Up to 6 suburbs in alphabetical order
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [suburbs]
+                properties:
+                  suburbs:
+                    type: array
+                    maxItems: 6
+                    items: { type: string }
+
+  /facilities:
+    get:
+      operationId: listFacilities
+      summary: List the facilities in a suburb
+      parameters:
+        - name: suburb
+          in: query
+          required: true
+          description: Full suburb name, in any case
+          schema: { type: string }
+          example: North Melbourne
+      responses:
+        "200":
+          description: Facilities ordered by name (empty if there are none)
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [facilities]
+                properties:
+                  facilities:
+                    type: array
+                    items: { $ref: "#/components/schemas/Facility" }
+        "400": { $ref: "#/components/responses/Error" }
+
+  /facilities/{id}:
+    get:
+      operationId: getFacility
+      summary: Get one facility
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        "200":
+          description: The facility
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Facility" }
+        "404": { $ref: "#/components/responses/Error" }
+
+components:
+  responses:
+    Error:
+      description: The request failed. error.code says why.
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Error" }
+
+  schemas:
+    Facility:
+      type: object
+      required: [id, name, suburb, street_address, image_url, rating, cost_cents, currency, services]
+      properties:
+        id: { type: integer }
+        name: { type: string }
+        suburb: { type: string }
+        street_address: { type: [string, "null"] }
+        image_url: { type: [string, "null"] }
+        rating:
+          type: integer
+          description: Number of services offered, 0 to 10
+        cost_cents:
+          type: integer
+          description: Whole cents, so 48450000 means $484,500
+        currency: { type: string, enum: [AUD] }
+        services:
+          type: array
+          items: { type: string }
+    Error:
+      type: object
+      required: [error]
+      properties:
+        error:
+          type: object
+          required: [code, message]
+          properties:
+            code: { type: string, enum: [missing_parameter, not_found, server_error] }
+            message: { type: string }

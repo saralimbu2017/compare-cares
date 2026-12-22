@@ -32,6 +32,17 @@ RSpec.describe "API v1 facilities" do
   end
 
   describe "GET /api/v1/facilities/:id" do
+    it "returns 200 with the facility and its services" do
+      food = Service.find_by!(name: "Food")
+      facility = create_aged_care(name: "Sunrise Aged Care", location: "Richmond", services: [food])
+      get "/api/v1/facilities/#{facility.id}"
+      expect(last_response.status).to eq(200)
+      body = JSON.parse(last_response.body)
+      expect(body["id"]).to eq(facility.id)
+      expect(body["name"]).to eq("Sunrise Aged Care")
+      expect(body["services"]).to eq(["Food"])
+    end
+
     it "returns JSON 404 for unknown and malformed ids" do
       ["/api/v1/facilities/999999", "/api/v1/facilities/abc", "/api/v1/facilities/1abc"].each do |path|
         get path
