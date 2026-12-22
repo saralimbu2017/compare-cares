@@ -50,3 +50,4 @@ RSpec/DescribeClass:
   Exclude:
     - "spec/requests/**/*"   # these describe behaviour, not a class
     - "spec/db/**/*"
+    - "spec/api/**/*"
