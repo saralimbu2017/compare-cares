@@ -41,7 +41,9 @@ describe("SuburbCombobox", () => {
 
   it("renders a combobox labelled Suburb", () => {
     renderCombobox();
-    expect(screen.getByRole("combobox", { name: /suburb/i })).toBeInTheDocument();
+    expect(
+      screen.getByRole("combobox", { name: /suburb/i }),
+    ).toBeInTheDocument();
   });
 
   it("shows suburbs after typing", async () => {
@@ -52,7 +54,9 @@ describe("SuburbCombobox", () => {
         screen.getByRole("option", { name: "North Melbourne" }),
       ).toBeInTheDocument(),
     );
-    expect(screen.getByRole("option", { name: "Northcote" })).toBeInTheDocument();
+    expect(
+      screen.getByRole("option", { name: "Northcote" }),
+    ).toBeInTheDocument();
   });
 
   it("shows a loading indicator while fetching", async () => {
@@ -69,9 +73,7 @@ describe("SuburbCombobox", () => {
 
   it("shows the no-match message with exact wording", async () => {
     server.use(
-      http.get("*/api/v1/suburbs", () =>
-        HttpResponse.json({ suburbs: [] }),
-      ),
+      http.get("*/api/v1/suburbs", () => HttpResponse.json({ suburbs: [] })),
     );
     renderCombobox();
     await user.type(screen.getByRole("combobox"), "xyz");

@@ -42,9 +42,9 @@ describe("SiteHeader", () => {
 
     it("does not mark Home as current on any other path", () => {
       renderHeader("/search");
-      expect(
-        screen.getByRole("link", { name: "Home" }),
-      ).not.toHaveAttribute("aria-current");
+      expect(screen.getByRole("link", { name: "Home" })).not.toHaveAttribute(
+        "aria-current",
+      );
     });
   });
 
