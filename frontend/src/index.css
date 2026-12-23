@@ -1,1 +1,20 @@
 @import "tailwindcss";
+@import "@fontsource-variable/inter";
+@import "@fontsource-variable/lexend";
+
+@theme {
+  --color-navy: #1f2a5c; /* buttons, headings, bars */
+  --color-green: #2f6b4f; /* brand, eyebrow text */
+  --color-sage: #f4f8f5; /* section and chip backgrounds */
+  --color-ink: #1a1f2b; /* body text */
+  --color-muted: #4b5563; /* secondary text */
+  --color-line: #e5e9e6; /* borders */
+  --color-focus: #c2701a; /* focus ring */
+  --font-sans: "Inter Variable", system-ui, sans-serif;
+  --font-display: "Lexend Variable", "Inter Variable", sans-serif;
+}
+
+:focus-visible {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 2px;
+}

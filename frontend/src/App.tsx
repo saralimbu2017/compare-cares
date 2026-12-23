@@ -8,7 +8,10 @@ export default function App() {
     <QueryClientProvider client={queryClient}>
       <BrowserRouter basename="/app">
         <Routes>
-          <Route path="*" element={<h1>Compare Cares</h1>} />
+          <Route
+            path="*"
+            element={<h1 className="font-display text-navy">Compare Cares</h1>}
+          />
         </Routes>
       </BrowserRouter>
     </QueryClientProvider>
