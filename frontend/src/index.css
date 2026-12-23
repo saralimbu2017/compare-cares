@@ -4,12 +4,23 @@
 
 @theme {
   --color-navy: #1f2a5c; /* buttons, headings, bars */
+  --color-navy-dark: #161f47; /* hovered navy button */
   --color-green: #2f6b4f; /* brand, eyebrow text */
   --color-sage: #f4f8f5; /* section and chip backgrounds */
   --color-ink: #1a1f2b; /* body text */
   --color-muted: #4b5563; /* secondary text */
   --color-line: #e5e9e6; /* borders */
   --color-focus: #c2701a; /* focus ring */
+  --color-mist: #eef1ef; /* quiet button, bar track, tab track */
+  --color-mist-dark: #dfe5e1; /* hovered quiet button */
+  --color-disabled: #8a93a3; /* disabled button text */
+  --color-disabled-line: #d5dae1; /* disabled button border */
+  --color-mint: #eaf3ed; /* summary box, highlighted suggestion */
+  --color-mint-strong: #dcebe1; /* photo placeholder */
+  --color-forest: #1f4d38; /* text on mint */
+  --color-cloud: #f7f8fa; /* fact tiles */
+  --color-field: #7b8780; /* input border */
+  --color-star: #e0912f; /* star icon only */
   --font-sans: "Inter Variable", system-ui, sans-serif;
   --font-display: "Lexend Variable", "Inter Variable", sans-serif;
 }
