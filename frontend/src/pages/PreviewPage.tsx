@@ -1,6 +1,9 @@
-import { Button } from "../components/button/Button";
-import { IconButton } from "../components/button/IconButton";
-import { LinkButton } from "../components/button/LinkButton";
+import {
+  Button,
+  CompareToggle,
+  IconButton,
+  LinkButton,
+} from "../components/button";
 import { SiteHeader } from "../components/site-header";
 import { SuburbCombobox } from "../components/suburb-combobox";
 
@@ -110,6 +113,35 @@ export function PreviewPage() {
               onSelect={(s) => console.log("selected:", s)}
             />
           </div>
+        </Section>
+
+        <Section title="CompareToggle">
+          <Row>
+            <CompareToggle
+              facilityName="Lotus Retirement Home"
+              isSelected={false}
+              isFull={false}
+              onToggle={() => console.log("toggle")}
+            />
+            <CompareToggle
+              facilityName="Roses Resthome"
+              isSelected={true}
+              isFull={false}
+              onToggle={() => console.log("toggle")}
+            />
+            <CompareToggle
+              facilityName="Sunrise Lodge"
+              isSelected={false}
+              isFull={true}
+              onToggle={() => console.log("toggle")}
+            />
+            <CompareToggle
+              facilityName="Lotus Retirement Home"
+              isSelected={true}
+              isFull={true}
+              onToggle={() => console.log("toggle")}
+            />
+          </Row>
         </Section>
 
         <Section title="IconButton">
