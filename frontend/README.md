@@ -4,14 +4,14 @@ React + TypeScript frontend for the Compare Cares application, scaffolded on thi
 
 ## Stack
 
-| Tool | Purpose |
-|---|---|
-| [Vite](https://vite.dev) | Build tool and dev server |
-| [React 19](https://react.dev) | UI framework |
-| [React Router v7](https://reactrouter.com) | Client-side routing (basename `/app`) |
-| [TanStack Query](https://tanstack.com/query) | Server state / data fetching |
-| [Tailwind CSS v4](https://tailwindcss.com) | Styling |
-| TypeScript | Type safety across the app and API boundary |
+| Tool                                         | Purpose                                     |
+| -------------------------------------------- | ------------------------------------------- |
+| [Vite](https://vite.dev)                     | Build tool and dev server                   |
+| [React 19](https://react.dev)                | UI framework                                |
+| [React Router v8](https://reactrouter.com)   | Client-side routing (basename `/app`)       |
+| [TanStack Query](https://tanstack.com/query) | Server state / data fetching                |
+| [Tailwind CSS v4](https://tailwindcss.com)   | Styling                                     |
+| TypeScript                                   | Type safety across the app and API boundary |
 
 ## Development
 

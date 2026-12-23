@@ -39,6 +39,7 @@ users ──< aged_cares >──< aged_care_services >── services
 ### Prerequisites
 
 - **Ruby 3.4**: on Windows, use [RubyInstaller](https://rubyinstaller.org/) (with Devkit). On macOS or Linux, use `rbenv`, `asdf` or `mise`.
+- **Node**: 24 or newer.
 - **Bundler**: `gem install bundler`
 - **PostgreSQL** 14 or newer: [postgresql.org/download](https://www.postgresql.org/download/). Remember the password you set for the `postgres` user.
 
@@ -126,6 +127,7 @@ main.rb              App setup, helpers and static routes
 config/database.yml  Database connection (reads environment variables)
 api/v1.rb            Read-only JSON API (suburbs and facilities endpoints)
 serializers/         Converts ActiveRecord models to JSON-ready hashes
+frontend/            frontend application of the project
 routes/              Listings, details, compare and chart routes
 models/              ActiveRecord models
 views/               ERB templates and layouts
@@ -136,6 +138,8 @@ db/schema.rb, db/seeds.rb
 spec/
 ```
 Open <http://localhost:9292> and search for **North Melbourne** to see the sample data.
+
+Open compare-cares/frontend/README.md to setup and maintain frontend of the application.
 
 <!--# Access the web app
 https://compare-cares.herokuapp.com/
