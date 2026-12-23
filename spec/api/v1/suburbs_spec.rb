@@ -1,5 +1,4 @@
 require "spec_helper"
-require_relative "../../../main"
 
 RSpec.describe "API v1 suburbs" do
   describe "GET /api/v1/suburbs" do
