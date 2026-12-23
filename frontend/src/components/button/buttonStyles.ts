@@ -4,7 +4,7 @@ export type ButtonSize = "md" | "lg" | "xl";
 export type ButtonWidth = "auto" | "full" | "full-on-mobile";
 
 const base =
-  "inline-flex items-center justify-center gap-2 rounded-md font-sans font-semibold transition-colors";
+  "inline-flex cursor-pointer items-center justify-center gap-2 rounded-[10px] font-sans font-semibold transition-colors";
 
 export const variantClasses: Record<ButtonVariant, string> = {
   primary:

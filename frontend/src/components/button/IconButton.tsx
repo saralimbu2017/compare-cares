@@ -21,7 +21,7 @@ export function IconButton({
       type={type}
       aria-label={label}
       className={[
-        "inline-flex h-11 w-11 items-center justify-center rounded-md font-sans transition-colors",
+        "inline-flex h-11 w-11 cursor-pointer items-center justify-center rounded-[10px] font-sans transition-colors",
         variantClasses[variant],
         className,
       ]
