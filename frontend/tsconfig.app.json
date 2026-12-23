@@ -23,7 +23,7 @@
     "noFallthroughCasesInSwitch": true,
 
     "strict": true,
-    "noUncheckedIndexedAccess": false
+    "noUncheckedIndexedAccess": true
   },
   "include": ["src"]
 }
