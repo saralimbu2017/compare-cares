@@ -58,7 +58,7 @@ export function SuburbCombobox({ onSelect }: SuburbComboboxProps) {
             </p>
           )}
           <ListBox className="max-h-60 overflow-y-auto py-1">
-            {(item) => (
+            {(item: Record<string, string>) => (
               <ListBoxItem
                 id={item.id}
                 className="cursor-pointer px-3 py-2 text-sm text-ink outline-none hover:bg-mist focus:bg-mist selected:bg-mist-dark"
