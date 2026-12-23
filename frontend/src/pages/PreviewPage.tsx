@@ -28,123 +28,141 @@ export function PreviewPage() {
     <>
       <SiteHeader currentPath="/preview" />
       <main id="main" className="mx-auto max-w-3xl space-y-10 p-8">
-      <h1 className="font-display text-2xl font-bold text-navy">
-        Component Preview
-      </h1>
+        <h1 className="font-display text-2xl font-bold text-navy">
+          Component Preview
+        </h1>
 
-      <Section title="Button — variants">
-        <Row>
-          <Button variant="primary">Primary</Button>
-          <Button variant="secondary">Secondary</Button>
-          <Button variant="outline">Outline</Button>
-          <span className="rounded-md bg-navy p-2">
-            <Button variant="inverse">Inverse</Button>
-          </span>
-          <Button variant="text">Text</Button>
-        </Row>
-      </Section>
+        <Section title="Button — variants">
+          <Row>
+            <Button variant="primary">Primary</Button>
+            <Button variant="secondary">Secondary</Button>
+            <Button variant="outline">Outline</Button>
+            <span className="rounded-md bg-navy p-2">
+              <Button variant="inverse">Inverse</Button>
+            </span>
+            <Button variant="text">Text</Button>
+          </Row>
+        </Section>
 
-      <Section title="Button — disabled">
-        <Row>
-          <Button variant="primary" disabled>
-            Primary
-          </Button>
-          <Button variant="secondary" disabled>
-            Secondary
-          </Button>
-          <Button variant="outline" disabled>
-            Outline
-          </Button>
-          <Button variant="text" disabled>
-            Text
-          </Button>
-        </Row>
-      </Section>
+        <Section title="Button — disabled">
+          <Row>
+            <Button variant="primary" disabled>
+              Primary
+            </Button>
+            <Button variant="secondary" disabled>
+              Secondary
+            </Button>
+            <Button variant="outline" disabled>
+              Outline
+            </Button>
+            <Button variant="text" disabled>
+              Text
+            </Button>
+          </Row>
+        </Section>
 
-      <Section title="Button — sizes">
-        <Row>
-          <Button size="md">Medium (44 px)</Button>
-          <Button size="lg">Large (48 px)</Button>
-          <Button size="xl">XL (52 px)</Button>
-        </Row>
-      </Section>
+        <Section title="Button — sizes">
+          <Row>
+            <Button size="md">Medium (44 px)</Button>
+            <Button size="lg">Large (48 px)</Button>
+            <Button size="xl">XL (52 px)</Button>
+          </Row>
+        </Section>
 
-      <Section title="Button — widths">
-        <div className="space-y-2">
-          <Button width="full">Full width</Button>
-          <Button width="full-on-mobile">Full on mobile, auto on md+</Button>
-        </div>
-      </Section>
+        <Section title="Button — widths">
+          <div className="space-y-2">
+            <Button width="full">Full width</Button>
+            <Button width="full-on-mobile">Full on mobile, auto on md+</Button>
+          </div>
+        </Section>
 
-      <Section title="LinkButton">
-        <Row>
-          <LinkButton to="/preview">Route link (to=)</LinkButton>
-          <LinkButton href="/about" variant="secondary">
-            External link (href=)
-          </LinkButton>
-          <LinkButton href="/login" variant="outline">
-            Outline
-          </LinkButton>
-        </Row>
-      </Section>
+        <Section title="LinkButton">
+          <Row>
+            <LinkButton to="/preview">Route link (to=)</LinkButton>
+            <LinkButton href="/about" variant="secondary">
+              External link (href=)
+            </LinkButton>
+            <LinkButton href="/login" variant="outline">
+              Outline
+            </LinkButton>
+          </Row>
+        </Section>
 
-      <Section title="SuburbCombobox">
-        <div className="max-w-sm">
-          <SuburbCombobox onSelect={(s) => console.log("selected:", s)} />
-        </div>
-      </Section>
+        <Section title="SuburbCombobox — empty">
+          <div className="max-w-sm">
+            <SuburbCombobox onSelect={(s) => console.log("selected:", s)} />
+          </div>
+        </Section>
 
-      <Section title="IconButton">
-        <Row>
-          <IconButton label="Close" variant="outline">
-            <svg
-              aria-hidden="true"
-              width="20"
-              height="20"
-              viewBox="0 0 20 20"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
-            >
-              <line x1="4" y1="4" x2="16" y2="16" />
-              <line x1="16" y1="4" x2="4" y2="16" />
-            </svg>
-          </IconButton>
-          <IconButton label="Search" variant="primary">
-            <svg
-              aria-hidden="true"
-              width="20"
-              height="20"
-              viewBox="0 0 20 20"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
-              strokeLinejoin="round"
-            >
-              <circle cx="8.5" cy="8.5" r="5.5" />
-              <line x1="13" y1="13" x2="18" y2="18" />
-            </svg>
-          </IconButton>
-          <IconButton label="Menu" disabled>
-            <svg
-              aria-hidden="true"
-              width="20"
-              height="20"
-              viewBox="0 0 20 20"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth="2"
-              strokeLinecap="round"
-            >
-              <line x1="3" y1="6" x2="17" y2="6" />
-              <line x1="3" y1="10" x2="17" y2="10" />
-              <line x1="3" y1="14" x2="17" y2="14" />
-            </svg>
-          </IconButton>
-        </Row>
-      </Section>
+        <Section title="SuburbCombobox — with defaultValue">
+          <div className="max-w-sm">
+            <SuburbCombobox
+              defaultValue="Carlton"
+              onSelect={(s) => console.log("selected:", s)}
+            />
+          </div>
+        </Section>
+
+        <Section title="SuburbCombobox — with errorMessage">
+          <div className="max-w-sm">
+            <SuburbCombobox
+              errorMessage="Please select a suburb from the list."
+              onSelect={(s) => console.log("selected:", s)}
+            />
+          </div>
+        </Section>
+
+        <Section title="IconButton">
+          <Row>
+            <IconButton label="Close" variant="outline">
+              <svg
+                aria-hidden="true"
+                width="20"
+                height="20"
+                viewBox="0 0 20 20"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+              >
+                <line x1="4" y1="4" x2="16" y2="16" />
+                <line x1="16" y1="4" x2="4" y2="16" />
+              </svg>
+            </IconButton>
+            <IconButton label="Search" variant="primary">
+              <svg
+                aria-hidden="true"
+                width="20"
+                height="20"
+                viewBox="0 0 20 20"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              >
+                <circle cx="8.5" cy="8.5" r="5.5" />
+                <line x1="13" y1="13" x2="18" y2="18" />
+              </svg>
+            </IconButton>
+            <IconButton label="Menu" disabled>
+              <svg
+                aria-hidden="true"
+                width="20"
+                height="20"
+                viewBox="0 0 20 20"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="2"
+                strokeLinecap="round"
+              >
+                <line x1="3" y1="6" x2="17" y2="6" />
+                <line x1="3" y1="10" x2="17" y2="10" />
+                <line x1="3" y1="14" x2="17" y2="14" />
+              </svg>
+            </IconButton>
+          </Row>
+        </Section>
       </main>
     </>
   );
