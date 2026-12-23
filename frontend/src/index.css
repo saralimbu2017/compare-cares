@@ -21,6 +21,7 @@
   --color-cloud: #f7f8fa; /* fact tiles */
   --color-field: #7b8780; /* input border */
   --color-star: #e0912f; /* star icon only */
+  --color-danger: #b42318; /* error messages */
   --font-sans: "Inter Variable", system-ui, sans-serif;
   --font-display: "Lexend Variable", "Inter Variable", sans-serif;
 }
