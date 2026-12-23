@@ -1,6 +1,6 @@
 # Compare Cares — Frontend
 
-React + TypeScript frontend for the Compare Cares application, scaffolded on this branch and served by the Sinatra backend at `/app/`.
+React + TypeScript frontend for the Compare Cares application, and served by the Sinatra backend at `/app/`.
 
 ## Stack
 
@@ -40,7 +40,7 @@ The app is available at `http://localhost:5173/app/`. API calls are proxied to `
 - `getFacility(id)` — `GET /api/v1/facilities/:id`
 - `searchSuburbs(query)` — `GET /api/v1/suburbs?q=…`
 
-TypeScript types (`src/api/schema.d.ts`) are generated from `docs/openapi.yaml` and kept in sync by `spec/api/openapi_spec.rb`, which fails the test suite if the API drifts from the spec.
+TypeScript types (`src/api/schema.d.ts`) are generated from `docs/openapi.yaml`, which fails the test suite if the API drifts from the spec.
 
 ## Building for production
 

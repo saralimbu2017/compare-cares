@@ -139,7 +139,7 @@ spec/
 ```
 Open <http://localhost:9292> and search for **North Melbourne** to see the sample data.
 
-Open compare-cares/frontend/README.md to setup and maintain frontend of the application.
+To set up and run the React app, see [frontend/README.md](frontend/README.md).
 
 <!--# Access the web app
 https://compare-cares.herokuapp.com/
