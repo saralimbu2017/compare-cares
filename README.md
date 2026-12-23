@@ -19,8 +19,9 @@ It's built with Ruby, Sinatra and PostgreSQL, and uses ActiveRecord as its ORM.
 | Language | Ruby 3.4 |
 | Web | Sinatra 4, Puma, Rack 3 |
 | Data | PostgreSQL, ActiveRecord 8 |
-| Front end | ERB, CSS Flexbox, Bootstrap 4, jQuery, Chart.js |
-| Testing | RSpec, Rack::Test, WebMock |
+| Frontend (SPA) | React 19, TypeScript, Vite, Tailwind CSS v4, React Router v8, TanStack Query |
+| Testing (backend) | RSpec, Rack::Test, WebMock |
+| Testing (frontend) | Vitest, Testing Library, MSW |
 | CI | GitHub Actions (runs the test suite against PostgreSQL on every push)
 
 ## Data model
