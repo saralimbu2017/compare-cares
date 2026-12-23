@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { render, screen, fireEvent } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { BrowserRouter } from "react-router";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -29,8 +29,18 @@ describe("Button", () => {
     const onClick = vi.fn();
     render(<Button onClick={onClick}>Save</Button>);
     await user.tab();
-    await user.keyboard("{Space}");
+    await user.keyboard("[Space]");
     expect(onClick).toHaveBeenCalledOnce();
+  });
+
+  it("ignores Space released on it when the press started elsewhere", () => {
+    const onClick = vi.fn();
+    render(<Button onClick={onClick}>Save</Button>);
+    fireEvent.keyUp(screen.getByRole("button", { name: "Save" }), {
+      key: " ",
+      code: "Space",
+    });
+    expect(onClick).not.toHaveBeenCalled();
   });
 
   it("does not call onClick when disabled", async () => {
