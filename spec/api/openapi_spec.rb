@@ -1,5 +1,6 @@
 require "spec_helper"
 require "yaml"
+require_relative "../../main"
 
 # Fails when the API's routes or Facility fields stop matching docs/openapi.yaml.
 # The React app's TypeScript types are generated from that file.
