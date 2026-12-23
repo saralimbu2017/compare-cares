@@ -19,7 +19,7 @@ describe("Button", () => {
     const user = userEvent.setup();
     const onClick = vi.fn();
     render(<Button onClick={onClick}>Save</Button>);
-    screen.getByRole("button", { name: "Save" }).focus();
+    await user.tab(); // let userEvent track focus so keyboard events land correctly
     await user.keyboard("{Enter}");
     expect(onClick).toHaveBeenCalledOnce();
   });
@@ -28,7 +28,7 @@ describe("Button", () => {
     const user = userEvent.setup();
     const onClick = vi.fn();
     render(<Button onClick={onClick}>Save</Button>);
-    screen.getByRole("button", { name: "Save" }).focus();
+    await user.tab();
     await user.keyboard("{Space}");
     expect(onClick).toHaveBeenCalledOnce();
   });
