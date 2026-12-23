@@ -1,6 +1,8 @@
 import { Button } from "../components/button/Button";
 import { IconButton } from "../components/button/IconButton";
 import { LinkButton } from "../components/button/LinkButton";
+import { SiteHeader } from "../components/site-header";
+import { SuburbCombobox } from "../components/suburb-combobox";
 
 function Section({
   title,
@@ -23,7 +25,9 @@ function Row({ children }: { children: React.ReactNode }) {
 
 export function PreviewPage() {
   return (
-    <main id="main" className="mx-auto max-w-3xl space-y-10 p-8">
+    <>
+      <SiteHeader currentPath="/preview" />
+      <main id="main" className="mx-auto max-w-3xl space-y-10 p-8">
       <h1 className="font-display text-2xl font-bold text-navy">
         Component Preview
       </h1>
@@ -84,6 +88,12 @@ export function PreviewPage() {
         </Row>
       </Section>
 
+      <Section title="SuburbCombobox">
+        <div className="max-w-sm">
+          <SuburbCombobox onSelect={(s) => console.log("selected:", s)} />
+        </div>
+      </Section>
+
       <Section title="IconButton">
         <Row>
           <IconButton label="Close" variant="outline">
@@ -135,6 +145,7 @@ export function PreviewPage() {
           </IconButton>
         </Row>
       </Section>
-    </main>
+      </main>
+    </>
   );
 }
