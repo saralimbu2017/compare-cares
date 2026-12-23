@@ -1,73 +1,58 @@
-# React + TypeScript + Vite
+# Compare Cares — Frontend
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+React + TypeScript frontend for the Compare Cares application, scaffolded on this branch and served by the Sinatra backend at `/app/`.
 
-Currently, two official plugins are available:
+## Stack
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+| Tool | Purpose |
+|---|---|
+| [Vite](https://vite.dev) | Build tool and dev server |
+| [React 19](https://react.dev) | UI framework |
+| [React Router v7](https://reactrouter.com) | Client-side routing (basename `/app`) |
+| [TanStack Query](https://tanstack.com/query) | Server state / data fetching |
+| [Tailwind CSS v4](https://tailwindcss.com) | Styling |
+| TypeScript | Type safety across the app and API boundary |
 
-## React Compiler
+## Development
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+The frontend dev server proxies `/api` requests to the Sinatra backend, so both need to be running.
 
-## Expanding the ESLint configuration
+**1. Start the backend** (from the repo root):
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
-
-```js
-export default defineConfig([
-  globalIgnores(["dist"]),
-  {
-    files: ["**/*.{ts,tsx}"],
-    extends: [
-      // Other configs...
-
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
-
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ["./tsconfig.node.json", "./tsconfig.app.json"],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-]);
+```bash
+bundle exec rackup
 ```
 
-You can also install [eslint-plugin-react-x](https://npmx.dev/package/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://npmx.dev/package/eslint-plugin-react-dom) for React-specific lint rules:
+**2. Start the Vite dev server** (from this directory):
 
-```js
-// eslint.config.js
-import reactX from "eslint-plugin-react-x";
-import reactDom from "eslint-plugin-react-dom";
+```bash
+npm install
+npm run dev
+```
 
-export default defineConfig([
-  globalIgnores(["dist"]),
-  {
-    files: ["**/*.{ts,tsx}"],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs["recommended-typescript"],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ["./tsconfig.node.json", "./tsconfig.app.json"],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-]);
+The app is available at `http://localhost:5173/app/`. API calls are proxied to `http://localhost:9292`.
+
+## API client
+
+`src/api/client.ts` exposes three typed functions that call the JSON API:
+
+- `listFacilities(suburb)` — `GET /api/v1/facilities?suburb=…`
+- `getFacility(id)` — `GET /api/v1/facilities/:id`
+- `searchSuburbs(query)` — `GET /api/v1/suburbs?q=…`
+
+TypeScript types (`src/api/schema.d.ts`) are generated from `docs/openapi.yaml` and kept in sync by `spec/api/openapi_spec.rb`, which fails the test suite if the API drifts from the spec.
+
+## Building for production
+
+```bash
+npm run build
+```
+
+Output goes to `frontend/dist/`. The Sinatra app reads `frontend/dist/index.html` and serves it at `/app/` and any nested path (e.g. `/app/results`), so React Router can handle client-side navigation.
+
+## Linting and formatting
+
+```bash
+npm run lint      # ESLint
+npx prettier . --check   # Prettier
 ```
