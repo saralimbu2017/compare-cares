@@ -5,6 +5,7 @@ import {
   LinkButton,
 } from "../components/button";
 import { CompareBars } from "../components/compare-bars";
+import { CompareSummary } from "../components/compare-summary";
 import { FacilityCard } from "../components/facility-card";
 import { SiteHeader } from "../components/site-header";
 import { SuburbCombobox } from "../components/suburb-combobox";
@@ -311,6 +312,63 @@ export function PreviewPage() {
               ]}
             />
           </div>
+        </Section>
+
+        <Section title="CompareSummary — 0 homes">
+          <CompareSummary facilities={[]} />
+        </Section>
+
+        <Section title="CompareSummary — 1 home">
+          <CompareSummary facilities={[previewFacility]} />
+        </Section>
+
+        <Section title="CompareSummary — 2 homes">
+          <CompareSummary
+            facilities={[
+              previewFacility,
+              {
+                id: 2,
+                name: "Roses Resthome",
+                suburb: "North Melbourne",
+                street_address: "5 Rose Lane",
+                image_url: null,
+                rating: 6,
+                cost_cents: 55_000_000,
+                currency: "AUD",
+                services: ["Food", "Gym"],
+              },
+            ]}
+          />
+        </Section>
+
+        <Section title="CompareSummary — 3 homes (with a tie)">
+          <CompareSummary
+            facilities={[
+              previewFacility,
+              {
+                id: 2,
+                name: "Roses Resthome",
+                suburb: "North Melbourne",
+                street_address: "5 Rose Lane",
+                image_url: null,
+                rating: 9,
+                cost_cents: 55_000_000,
+                currency: "AUD",
+                services: ["Food", "Gym"],
+              },
+              {
+                id: 3,
+                name: "Sunrise Lodge",
+                suburb: "North Melbourne",
+                street_address: null,
+                image_url: null,
+                rating: 7,
+                cost_cents: 48_450_000,
+                currency: "AUD",
+                services: ["Food"],
+              },
+            ]}
+          />
         </Section>
 
         <Section title="IconButton">
