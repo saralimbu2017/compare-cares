@@ -1,0 +1,1 @@
+export { ResultsTabs } from "./ResultsTabs";

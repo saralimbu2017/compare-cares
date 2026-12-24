@@ -1,8 +1,10 @@
 import type { Facility } from "../../api/client";
 import { Button } from "../button/Button";
 import { CompareToggle } from "../button/CompareToggle";
-import { HouseIcon, StarIcon } from "../icons";
+import { StarIcon } from "../icons";
 import { formatMoney } from "../../lib/formatMoney";
+import { FacilityAddress } from "./FacilityAddress";
+import { FacilityPhoto } from "./FacilityPhoto";
 
 interface FacilityCardProps {
   facility: Facility;
@@ -10,42 +12,6 @@ interface FacilityCardProps {
   isCompareFull: boolean;
   onToggleCompare: () => void;
   onViewDetails: () => void;
-}
-
-function FacilityPhoto({
-  imageUrl,
-  name,
-  className,
-}: {
-  imageUrl: string | null;
-  name: string;
-  className?: string;
-}) {
-  if (imageUrl === null) {
-    return (
-      <div
-        className={`flex flex-col items-center justify-center gap-1 bg-mint-strong ${className ?? ""}`}
-      >
-        <HouseIcon aria-hidden="true" className="size-6 text-forest" />
-        <span className="text-xs text-forest">No photo yet</span>
-      </div>
-    );
-  }
-  return (
-    <img
-      src={imageUrl}
-      alt={name}
-      className={`object-cover ${className ?? ""}`}
-    />
-  );
-}
-
-function FacilityAddress({ facility }: { facility: Facility }) {
-  const text =
-    facility.street_address !== null
-      ? `${facility.street_address}, ${facility.suburb}`
-      : facility.suburb;
-  return <p className="text-sm text-muted">{text}</p>;
 }
 
 export function FacilityCard({
@@ -68,11 +34,7 @@ export function FacilityCard({
       {/* ── Phone layout: photo left, metadata right ── */}
       <div className="flex gap-3 p-3 md:hidden">
         <div className="size-22 shrink-0 overflow-hidden rounded-lg">
-          <FacilityPhoto
-            imageUrl={image_url}
-            name={name}
-            className="h-full w-full"
-          />
+          <FacilityPhoto imageUrl={image_url} name={name} className="h-full w-full" />
         </div>
         <div className="min-w-0 flex-1">
           <h3 className="font-display font-semibold text-ink">{name}</h3>
@@ -94,16 +56,10 @@ export function FacilityCard({
       {/* ── Desktop layout (md+): photo top, then content ── */}
       <div className="hidden md:block">
         <div className="aspect-[16/10] overflow-hidden">
-          <FacilityPhoto
-            imageUrl={image_url}
-            name={name}
-            className="h-full w-full"
-          />
+          <FacilityPhoto imageUrl={image_url} name={name} className="h-full w-full" />
         </div>
         <div className="p-4">
-          <h3 className="font-display text-lg font-semibold text-ink">
-            {name}
-          </h3>
+          <h3 className="font-display text-lg font-semibold text-ink">{name}</h3>
           <FacilityAddress facility={facility} />
           <div className="mt-3 flex gap-2">
             <div className="flex-1 rounded-lg bg-cloud p-2">
@@ -115,9 +71,7 @@ export function FacilityCard({
             </div>
             <div className="flex-1 rounded-lg bg-cloud p-2">
               <p className="text-xs text-muted">Cost</p>
-              <p className="font-semibold tabular-nums">
-                {formatMoney(cost_cents)}
-              </p>
+              <p className="font-semibold tabular-nums">{formatMoney(cost_cents)}</p>
             </div>
           </div>
           {services.length > 0 && (
@@ -131,9 +85,7 @@ export function FacilityCard({
                 </span>
               ))}
               {extraServices > 0 && (
-                <span className="text-xs text-muted">
-                  +{extraServices} more
-                </span>
+                <span className="text-xs text-muted">+{extraServices} more</span>
               )}
             </div>
           )}
