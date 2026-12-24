@@ -1,9 +1,14 @@
 require "sinatra/base"
 require "json"
+require_relative "../config/session_settings"
+require_relative "../helpers/auth_helpers"
 require_relative "../serializers/facility_serializer"
 
 module Api
   class V1 < Sinatra::Base
+    register SessionSettings
+    helpers AuthHelpers
+
     set :show_exceptions, false
     set :raise_errors, false
 
