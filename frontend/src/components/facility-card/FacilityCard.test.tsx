@@ -13,7 +13,15 @@ const base: Facility = {
   rating: 9,
   cost_cents: 48_450_000,
   currency: "AUD",
-  services: ["Physio Therapy", "Food", "Gym", "Movie Theatre", "Swimming Pool", "Outings", "Library"],
+  services: [
+    "Physio Therapy",
+    "Food",
+    "Gym",
+    "Movie Theatre",
+    "Swimming Pool",
+    "Outings",
+    "Library",
+  ],
 };
 
 const defaults = {
@@ -85,19 +93,25 @@ describe("FacilityCard", () => {
     expect(screen.getAllByText("No photo yet")).not.toHaveLength(0);
   });
 
-  it("shows an image with descriptive alt text when image_url is provided", () => {
+  it("shows an image with the facility name as alt text when image_url is provided", () => {
     render(<FacilityCard facility={base} {...defaults} />);
     expect(
-      screen.getAllByRole("img", { name: "Photo of Lotus Retirement Home" }),
+      screen.getAllByRole("img", { name: "Lotus Retirement Home" }),
     ).not.toHaveLength(0);
   });
 
   it("calls onToggleCompare when the compare button is clicked", async () => {
     const user = userEvent.setup();
     const onToggleCompare = vi.fn();
-    render(<FacilityCard facility={base} {...defaults} onToggleCompare={onToggleCompare} />);
+    render(
+      <FacilityCard
+        facility={base}
+        {...defaults}
+        onToggleCompare={onToggleCompare}
+      />,
+    );
     await user.click(
-      screen.getAllByRole("button", { name: "+ Compare Lotus Retirement Home" })[0],
+      screen.getByRole("button", { name: "+ Compare Lotus Retirement Home" }),
     );
     expect(onToggleCompare).toHaveBeenCalledOnce();
   });
@@ -105,8 +119,14 @@ describe("FacilityCard", () => {
   it("calls onViewDetails when the view details button is clicked", async () => {
     const user = userEvent.setup();
     const onViewDetails = vi.fn();
-    render(<FacilityCard facility={base} {...defaults} onViewDetails={onViewDetails} />);
-    await user.click(screen.getAllByRole("button", { name: /view details/i })[0]);
+    render(
+      <FacilityCard
+        facility={base}
+        {...defaults}
+        onViewDetails={onViewDetails}
+      />,
+    );
+    await user.click(screen.getByRole("button", { name: /view details/i }));
     expect(onViewDetails).toHaveBeenCalledOnce();
   });
 

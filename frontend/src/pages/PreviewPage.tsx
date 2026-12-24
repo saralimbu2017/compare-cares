@@ -4,8 +4,10 @@ import {
   IconButton,
   LinkButton,
 } from "../components/button";
+import { FacilityCard } from "../components/facility-card";
 import { SiteHeader } from "../components/site-header";
 import { SuburbCombobox } from "../components/suburb-combobox";
+import type { Facility } from "../api/client";
 
 function Section({
   title,
@@ -25,6 +27,26 @@ function Section({
 function Row({ children }: { children: React.ReactNode }) {
   return <div className="flex flex-wrap items-center gap-3">{children}</div>;
 }
+
+const previewFacility: Facility = {
+  id: 1,
+  name: "Lotus Retirement Home",
+  suburb: "North Melbourne",
+  street_address: "14 Elm Street",
+  image_url: null,
+  rating: 9,
+  cost_cents: 48_450_000,
+  currency: "AUD",
+  services: [
+    "Physio Therapy",
+    "Food",
+    "Gym",
+    "Movie Theatre",
+    "Swimming Pool",
+    "Outings",
+    "Library",
+  ],
+};
 
 export function PreviewPage() {
   return (
@@ -142,6 +164,108 @@ export function PreviewPage() {
               onToggle={() => console.log("toggle")}
             />
           </Row>
+        </Section>
+
+        <Section title="FacilityCard — normal (phone + desktop)">
+          <div className="max-w-sm">
+            <FacilityCard
+              facility={previewFacility}
+              isSelected={false}
+              isCompareFull={false}
+              onToggleCompare={() => console.log("toggle")}
+              onViewDetails={() => console.log("view details")}
+            />
+          </div>
+        </Section>
+
+        <Section title="FacilityCard — selected">
+          <div className="max-w-sm">
+            <FacilityCard
+              facility={previewFacility}
+              isSelected={true}
+              isCompareFull={false}
+              onToggleCompare={() => console.log("toggle")}
+              onViewDetails={() => console.log("view details")}
+            />
+          </div>
+        </Section>
+
+        <Section title="FacilityCard — compare full (not selected)">
+          <div className="max-w-sm">
+            <FacilityCard
+              facility={previewFacility}
+              isSelected={false}
+              isCompareFull={true}
+              onToggleCompare={() => console.log("toggle")}
+              onViewDetails={() => console.log("view details")}
+            />
+          </div>
+        </Section>
+
+        <Section title="FacilityCard — no photo">
+          <div className="max-w-sm">
+            <FacilityCard
+              facility={{ ...previewFacility, image_url: null }}
+              isSelected={false}
+              isCompareFull={false}
+              onToggleCompare={() => console.log("toggle")}
+              onViewDetails={() => console.log("view details")}
+            />
+          </div>
+        </Section>
+
+        <Section title="FacilityCard — no address">
+          <div className="max-w-sm">
+            <FacilityCard
+              facility={{ ...previewFacility, street_address: null }}
+              isSelected={false}
+              isCompareFull={false}
+              onToggleCompare={() => console.log("toggle")}
+              onViewDetails={() => console.log("view details")}
+            />
+          </div>
+        </Section>
+
+        <Section title="FacilityCard — 3 services (no '+N more')">
+          <div className="max-w-sm">
+            <FacilityCard
+              facility={{
+                ...previewFacility,
+                services: ["Food", "Gym", "Library"],
+              }}
+              isSelected={false}
+              isCompareFull={false}
+              onToggleCompare={() => console.log("toggle")}
+              onViewDetails={() => console.log("view details")}
+            />
+          </div>
+        </Section>
+
+        <Section title="FacilityCard — no services">
+          <div className="max-w-sm">
+            <FacilityCard
+              facility={{ ...previewFacility, services: [] }}
+              isSelected={false}
+              isCompareFull={false}
+              onToggleCompare={() => console.log("toggle")}
+              onViewDetails={() => console.log("view details")}
+            />
+          </div>
+        </Section>
+
+        <Section title="FacilityCard — very long name">
+          <div className="max-w-sm">
+            <FacilityCard
+              facility={{
+                ...previewFacility,
+                name: "The Grandview Luxury Aged Care and Retirement Residence of North Melbourne",
+              }}
+              isSelected={false}
+              isCompareFull={false}
+              onToggleCompare={() => console.log("toggle")}
+              onViewDetails={() => console.log("view details")}
+            />
+          </div>
         </Section>
 
         <Section title="IconButton">
