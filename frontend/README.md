@@ -34,11 +34,17 @@ The app is available at `http://localhost:5173/app/`. API calls are proxied to `
 
 ## API client
 
-`src/api/client.ts` exposes three typed functions that call the JSON API:
+`src/api/client.ts` exposes typed functions that call the JSON API:
 
 - `listFacilities(suburb)` — `GET /api/v1/facilities?suburb=…`
 - `getFacility(id)` — `GET /api/v1/facilities/:id`
 - `searchSuburbs(query)` — `GET /api/v1/suburbs?q=…`
+- `getCurrentUser()` — `GET /api/v1/me`
+- `logIn(credentials)` — `POST /api/v1/session`
+- `logOut()` — `DELETE /api/v1/session`
+- `signUp(credentials)` — `POST /api/v1/users`
+
+`logIn`, `logOut` and `signUp` fetch a CSRF token and send it for you.
 
 TypeScript types (`src/api/schema.d.ts`) are generated from `docs/openapi.yaml`, which fails the test suite if the API drifts from the spec.
 
