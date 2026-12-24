@@ -1,6 +1,11 @@
 import { describe, expect, it } from "vitest";
 import type { Facility } from "../../api/client";
-import { costScaleCents, highestRated, lowestCost, mostServices } from "./compareStats";
+import {
+  costScaleCents,
+  highestRated,
+  lowestCost,
+  mostServices,
+} from "./compareStats";
 
 const lotus: Facility = {
   id: 1,

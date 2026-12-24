@@ -84,7 +84,12 @@ describe("CompareBars", () => {
 
   it("shows cost labels formatted as money", () => {
     const items = [
-      { id: 1, name: "Lotus Retirement Home", value: 48_450_000, label: "$484,500" },
+      {
+        id: 1,
+        name: "Lotus Retirement Home",
+        value: 48_450_000,
+        label: "$484,500",
+      },
       { id: 2, name: "Roses Resthome", value: 55_000_000, label: "$550,000" },
     ];
     render(

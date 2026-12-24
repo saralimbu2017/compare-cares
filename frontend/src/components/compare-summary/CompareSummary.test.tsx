@@ -53,13 +53,17 @@ describe("CompareSummary", () => {
   it("shows the highest-rated home for 2 facilities", () => {
     render(<CompareSummary facilities={[lotus, roses]} />);
     expect(screen.getByText(/highest rated/i)).toBeInTheDocument();
-    expect(screen.getByText(/Lotus Retirement Home.*9\/10/)).toBeInTheDocument();
+    expect(
+      screen.getByText(/Lotus Retirement Home.*9\/10/),
+    ).toBeInTheDocument();
   });
 
   it("shows the lowest-cost home for 2 facilities", () => {
     render(<CompareSummary facilities={[lotus, roses]} />);
     expect(screen.getByText(/lowest cost/i)).toBeInTheDocument();
-    expect(screen.getByText(/Lotus Retirement Home.*\$484,500/)).toBeInTheDocument();
+    expect(
+      screen.getByText(/Lotus Retirement Home.*\$484,500/),
+    ).toBeInTheDocument();
   });
 
   it("shows the most-services home for 2 facilities", () => {
