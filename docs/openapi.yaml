@@ -2,10 +2,13 @@ openapi: 3.1.0
 info:
   title: Compare Cares API
   version: 1.0.0
-  description: Read-only JSON API for the Compare Cares web app.
+  description: >-
+    JSON API for the Compare Cares web app. Logging in sets the rack.session
+    cookie. Every POST and DELETE needs an X-CSRF-Token header, with the
+    csrf_token from GET /me or from the last login or sign-up.
 servers:
   - url: /api/v1
-security: [] # public data, no login
+security: [] # no route needs a login yet
 
 paths:
   /suburbs:
@@ -74,8 +77,69 @@ paths:
               schema: { $ref: "#/components/schemas/Facility" }
         "404": { $ref: "#/components/responses/Error" }
 
+  /me:
+    get:
+      operationId: getMe
+      summary: Get the logged-in user (null for visitors) and a CSRF token
+      responses:
+        "200": { $ref: "#/components/responses/Session" }
+
+  /session:
+    post:
+      operationId: logIn
+      summary: Log in. Use the csrf_token in the response from now on.
+      parameters:
+        - $ref: "#/components/parameters/CsrfToken"
+      requestBody: { $ref: "#/components/requestBodies/Credentials" }
+      responses:
+        "200": { $ref: "#/components/responses/Session" }
+        "400": { $ref: "#/components/responses/Error" }
+        "401": { $ref: "#/components/responses/Error" }
+        "403": { $ref: "#/components/responses/Error" }
+    delete:
+      operationId: logOut
+      summary: Log out. Call GET /me afterwards for a new csrf_token.
+      parameters:
+        - $ref: "#/components/parameters/CsrfToken"
+      responses:
+        "204":
+          description: Logged out
+        "403": { $ref: "#/components/responses/Error" }
+
+  /users:
+    post:
+      operationId: signUp
+      summary: Create an account and log in. Use the csrf_token in the response from now on.
+      parameters:
+        - $ref: "#/components/parameters/CsrfToken"
+      requestBody: { $ref: "#/components/requestBodies/Credentials" }
+      responses:
+        "201": { $ref: "#/components/responses/Session" }
+        "400": { $ref: "#/components/responses/Error" }
+        "403": { $ref: "#/components/responses/Error" }
+        "422": { $ref: "#/components/responses/Error" }
+
 components:
+  parameters:
+    CsrfToken:
+      name: X-CSRF-Token
+      in: header
+      required: true
+      schema: { type: string }
+
+  requestBodies:
+    Credentials:
+      required: true
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Credentials" }
+
   responses:
+    Session:
+      description: The current session
+      content:
+        application/json:
+          schema: { $ref: "#/components/schemas/Session" }
     Error:
       description: The request failed. error.code says why.
       content:
@@ -83,6 +147,27 @@ components:
           schema: { $ref: "#/components/schemas/Error" }
 
   schemas:
+    Credentials:
+      type: object
+      required: [email, password]
+      properties:
+        email: { type: string }
+        password: { type: string, description: At least 8 characters for a new account }
+    User:
+      type: object
+      required: [id, email]
+      properties:
+        id: { type: integer }
+        email: { type: string }
+    Session:
+      type: object
+      required: [user, csrf_token]
+      properties:
+        user:
+          oneOf:
+            - $ref: "#/components/schemas/User"
+            - type: "null"
+        csrf_token: { type: string }
     Facility:
       type: object
       required: [id, name, suburb, street_address, image_url, rating, cost_cents, currency, services]
@@ -110,5 +195,14 @@ components:
           type: object
           required: [code, message]
           properties:
-            code: { type: string, enum: [missing_parameter, not_found, server_error] }
+            code:
+              type: string
+              enum:
+                - missing_parameter
+                - invalid_json
+                - invalid_credentials
+                - invalid_csrf_token
+                - not_found
+                - validation_failed
+                - server_error
             message: { type: string }
