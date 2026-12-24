@@ -79,6 +79,18 @@ function DetailsPanelPreview() {
         >
           Open panel (cost above avg)
         </Button>
+        <Button
+          variant="text"
+          onClick={() =>
+            setFacility({
+              ...previewFacility,
+              rating: 9,
+              cost_cents: 65_000_000,
+            })
+          }
+        >
+          Open panel (both above avg)
+        </Button>
       </Row>
       <DetailsPanel
         facility={facility}

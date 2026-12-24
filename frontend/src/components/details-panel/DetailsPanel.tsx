@@ -2,11 +2,12 @@ import { useEffect, useInsertionEffect, useRef } from "react";
 import { Dialog, Heading, Modal, ModalOverlay } from "react-aria-components";
 import type { Facility } from "../../api/client";
 import { formatMoney } from "../../lib/formatMoney";
-import { CompareToggle } from "../button/CompareToggle";
-import { IconButton } from "../button/IconButton";
+import { Button, CompareToggle, IconButton } from "../button";
 import { FacilityAddress } from "../facility-card/FacilityAddress";
 import { FacilityPhoto } from "../facility-card/FacilityPhoto";
 import { CloseIcon } from "../icons";
+import { CompareBars } from "../compare-bars";
+import { groupServices } from "./serviceGroups";
 
 interface AreaAverage {
   rating: number;
@@ -22,10 +23,10 @@ interface DetailsPanelProps {
   onClose: () => void;
 }
 
-function costComparison(costCents: number, averageCents: number): string {
-  if (costCents > averageCents) return "above the area average";
-  if (costCents < averageCents) return "below the area average";
-  return "same as the area average";
+function comparison(value: number, average: number, suburb: string): string {
+  if (value > average) return `Above the ${suburb} average`;
+  if (value < average) return `Below the ${suburb} average`;
+  return `Same as the ${suburb} average`;
 }
 
 export function DetailsPanel({
@@ -62,10 +63,10 @@ export function DetailsPanel({
       onOpenChange={(open) => {
         if (!open) onClose();
       }}
-      className="react-aria-ModalOverlay fixed inset-0 z-50 flex items-end justify-center bg-black/40 sm:items-center"
+      className="react-aria-ModalOverlay fixed inset-0 z-50 flex items-end justify-center bg-black/40 md:items-stretch md:justify-end"
     >
-      <Modal className="w-full max-w-lg overflow-hidden rounded-t-2xl bg-white sm:rounded-2xl">
-        <Dialog className="flex max-h-[90dvh] flex-col outline-none">
+      <Modal className="w-full overflow-hidden rounded-t-2xl bg-white md:h-full md:max-h-none md:w-[480px] md:rounded-l-2xl md:rounded-r-none">
+        <Dialog className="flex max-h-[88dvh] flex-col outline-none md:max-h-full md:h-full">
           {facility !== null && (
             <>
               <div className="flex shrink-0 items-start justify-between gap-2 border-b border-line p-4">
@@ -76,7 +77,11 @@ export function DetailsPanel({
                 >
                   {facility.name}
                 </Heading>
-                <IconButton label="Close" onClick={onClose} variant="text">
+                <IconButton
+                  label="Close details"
+                  onClick={onClose}
+                  variant="text"
+                >
                   <CloseIcon aria-hidden="true" />
                 </IconButton>
               </div>
@@ -91,7 +96,7 @@ export function DetailsPanel({
                 <div className="mt-2">
                   <FacilityAddress facility={facility} />
                 </div>
-                <div className="mt-4 grid grid-cols-2 gap-3">
+                <div className="mt-4 grid grid-cols-3 gap-3">
                   <div className="rounded-lg bg-cloud p-3">
                     <p className="text-xs text-muted">Rating</p>
                     <p className="font-semibold tabular-nums">
@@ -103,38 +108,118 @@ export function DetailsPanel({
                     <p className="font-semibold tabular-nums">
                       {formatMoney(facility.cost_cents)}
                     </p>
-                    <p className="text-xs text-muted">
-                      {costComparison(
-                        facility.cost_cents,
-                        areaAverage.costCents,
-                      )}
+                  </div>
+                  <div className="rounded-lg bg-cloud p-3">
+                    <p className="text-xs text-muted">Services</p>
+                    <p className="font-semibold tabular-nums">
+                      {facility.services.length}
                     </p>
                   </div>
                 </div>
                 {facility.services.length > 0 && (
                   <div className="mt-4">
-                    <h3 className="mb-2 font-semibold text-ink">Services</h3>
-                    <div className="flex flex-wrap gap-1.5">
-                      {facility.services.map((s) => (
-                        <span
-                          key={s}
-                          className="rounded-full bg-sage px-2.5 py-0.5 text-sm font-medium text-forest"
-                        >
-                          {s}
-                        </span>
-                      ))}
-                    </div>
+                    <h3 className="mb-3 font-semibold text-ink">Services</h3>
+                    {Array.from(groupServices(facility.services)).map(
+                      ([group, services]) => (
+                        <div key={group} className="mb-3">
+                          <p className="mb-1.5 text-xs font-semibold text-muted">
+                            {group}
+                          </p>
+                          <div className="flex flex-wrap gap-1.5">
+                            {services.map((s) => (
+                              <span
+                                key={s}
+                                className="rounded-full bg-sage px-2.5 py-0.5 text-sm font-medium text-forest"
+                              >
+                                {s}
+                              </span>
+                            ))}
+                          </div>
+                        </div>
+                      ),
+                    )}
                   </div>
                 )}
+                <div className="mt-6">
+                  <h3 className="mb-3 font-semibold text-ink">
+                    How it compares in {facility.suburb}
+                  </h3>
+                  <div className="space-y-5">
+                    <div>
+                      <CompareBars
+                        title="Rating"
+                        scaleLabel="Scale 0–10"
+                        max={10}
+                        items={[
+                          {
+                            id: facility.id,
+                            name: facility.name,
+                            value: facility.rating,
+                            label: `${facility.rating}/10`,
+                          },
+                          {
+                            id: 0,
+                            name: `${facility.suburb} average`,
+                            value: areaAverage.rating,
+                            label: `${areaAverage.rating}/10`,
+                          },
+                        ]}
+                      />
+                      <p className="mt-1 text-sm text-muted">
+                        {comparison(
+                          facility.rating,
+                          areaAverage.rating,
+                          facility.suburb,
+                        )}
+                      </p>
+                    </div>
+                    <div>
+                      <CompareBars
+                        title="Cost"
+                        scaleLabel={`Scale $0–${formatMoney(Math.max(facility.cost_cents, areaAverage.costCents))}`}
+                        max={Math.max(
+                          facility.cost_cents,
+                          areaAverage.costCents,
+                        )}
+                        items={[
+                          {
+                            id: facility.id,
+                            name: facility.name,
+                            value: facility.cost_cents,
+                            label: formatMoney(facility.cost_cents),
+                          },
+                          {
+                            id: 0,
+                            name: `${facility.suburb} average`,
+                            value: areaAverage.costCents,
+                            label: formatMoney(areaAverage.costCents),
+                          },
+                        ]}
+                      />
+                      <p className="mt-1 text-sm text-muted">
+                        {comparison(
+                          facility.cost_cents,
+                          areaAverage.costCents,
+                          facility.suburb,
+                        )}
+                      </p>
+                    </div>
+                  </div>
+                </div>
               </div>
               <div className="shrink-0 border-t border-line p-4">
-                <CompareToggle
-                  facilityName={facility.name}
-                  isSelected={isSelected}
-                  isFull={isCompareFull}
-                  onToggle={onToggleCompare}
-                  width="full"
-                />
+                <div className="flex items-center gap-3">
+                  <CompareToggle
+                    facilityName={facility.name}
+                    isSelected={isSelected}
+                    isFull={isCompareFull}
+                    onToggle={onToggleCompare}
+                    width="full"
+                  />
+                  <Button variant="outline" onClick={onClose}>
+                    Close
+                  </Button>
+                </div>
               </div>
             </>
           )}

@@ -93,10 +93,10 @@ describe("FacilityCard", () => {
     expect(screen.getAllByText("No photo yet")).not.toHaveLength(0);
   });
 
-  it("shows an image with the facility name as alt text when image_url is provided", () => {
+  it("shows an image with 'Photo of <name>' as alt text when image_url is provided", () => {
     render(<FacilityCard facility={base} {...defaults} />);
     expect(
-      screen.getAllByRole("img", { name: "Lotus Retirement Home" }),
+      screen.getAllByRole("img", { name: "Photo of Lotus Retirement Home" }),
     ).not.toHaveLength(0);
   });
 

@@ -29,6 +29,45 @@ describe("SiteHeader", () => {
         "/",
       );
     });
+
+    it("renders a 'How it works' link to /#how-it-works", () => {
+      renderHeader("/");
+      expect(
+        screen.getByRole("link", { name: /how it works/i }),
+      ).toHaveAttribute("href", "/#how-it-works");
+    });
+
+    it("renders an 'About' link to /about", () => {
+      renderHeader("/");
+      expect(screen.getByRole("link", { name: /about/i })).toHaveAttribute(
+        "href",
+        "/about",
+      );
+    });
+
+    it("renders a 'Contact us' link to /contact", () => {
+      renderHeader("/");
+      expect(screen.getByRole("link", { name: /contact us/i })).toHaveAttribute(
+        "href",
+        "/contact",
+      );
+    });
+
+    it("renders a 'Log in' link to /login", () => {
+      renderHeader("/");
+      expect(screen.getByRole("link", { name: /log in/i })).toHaveAttribute(
+        "href",
+        "/login",
+      );
+    });
+
+    it("renders a 'Sign up' link to /signup", () => {
+      renderHeader("/");
+      expect(screen.getByRole("link", { name: /sign up/i })).toHaveAttribute(
+        "href",
+        "/signup",
+      );
+    });
   });
 
   describe("aria-current", () => {

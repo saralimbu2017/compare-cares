@@ -193,4 +193,33 @@ describe("SuburbCombobox", () => {
     expect(input).toHaveAttribute("aria-invalid", "true");
     expect(screen.getByText("Please select a suburb")).toBeInTheDocument();
   });
+
+  it("shows the 'Matching suburbs' heading only when there are matches", async () => {
+    renderCombobox();
+    expect(screen.queryByText(/matching suburbs/i)).not.toBeInTheDocument();
+    await user.type(screen.getByRole("combobox"), "No");
+    await waitFor(() =>
+      expect(
+        screen.getByRole("option", { name: "North Melbourne" }),
+      ).toBeInTheDocument(),
+    );
+    expect(screen.getByText(/matching suburbs/i)).toBeInTheDocument();
+  });
+
+  it("does not trigger a new API request after a suburb has been selected", async () => {
+    let requestCount = 0;
+    server.use(
+      http.get("*/api/v1/suburbs", () => {
+        requestCount++;
+        return HttpResponse.json({ suburbs: ["North Melbourne"] });
+      }),
+    );
+    renderCombobox();
+    await user.type(screen.getByRole("combobox"), "No");
+    await waitFor(() => expect(requestCount).toBeGreaterThan(0));
+    const beforeCount = requestCount;
+    await user.click(screen.getByRole("option", { name: "North Melbourne" }));
+    await new Promise((r) => setTimeout(r, 400));
+    expect(requestCount).toBe(beforeCount);
+  });
 });

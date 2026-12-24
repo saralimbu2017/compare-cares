@@ -15,12 +15,16 @@ const defaults = {
 describe("ResultsTabs", () => {
   it("shows the facility count in the Facilities tab label", () => {
     render(<ResultsTabs {...defaults} facilityCount={7} />);
-    expect(screen.getByRole("tab", { name: /facilities \(7\)/i })).toBeInTheDocument();
+    expect(
+      screen.getByRole("tab", { name: /facilities \(7\)/i }),
+    ).toBeInTheDocument();
   });
 
   it("shows compare count and max in the Compare tab label", () => {
     render(<ResultsTabs {...defaults} compareCount={2} />);
-    expect(screen.getByRole("tab", { name: /compare \(2\/3\)/i })).toBeInTheDocument();
+    expect(
+      screen.getByRole("tab", { name: /compare \(2\/3\)/i }),
+    ).toBeInTheDocument();
   });
 
   it("shows the facilities panel when the facilities tab is selected", () => {
@@ -44,7 +48,13 @@ describe("ResultsTabs", () => {
   it("calls onTabChange with 'facilities' when the Facilities tab is clicked", async () => {
     const user = userEvent.setup();
     const onTabChange = vi.fn();
-    render(<ResultsTabs {...defaults} selectedTab="compare" onTabChange={onTabChange} />);
+    render(
+      <ResultsTabs
+        {...defaults}
+        selectedTab="compare"
+        onTabChange={onTabChange}
+      />,
+    );
     await user.click(screen.getByRole("tab", { name: /facilities/i }));
     expect(onTabChange).toHaveBeenCalledWith("facilities");
   });
@@ -52,7 +62,13 @@ describe("ResultsTabs", () => {
   it("calls onTabChange via the right arrow key", async () => {
     const user = userEvent.setup();
     const onTabChange = vi.fn();
-    render(<ResultsTabs {...defaults} selectedTab="facilities" onTabChange={onTabChange} />);
+    render(
+      <ResultsTabs
+        {...defaults}
+        selectedTab="facilities"
+        onTabChange={onTabChange}
+      />,
+    );
     await user.click(screen.getByRole("tab", { name: /facilities/i }));
     await user.keyboard("{ArrowRight}");
     expect(onTabChange).toHaveBeenCalledWith("compare");
@@ -60,7 +76,9 @@ describe("ResultsTabs", () => {
 
   it("shows the prompt to add homes when 0 are in compare", () => {
     render(<ResultsTabs {...defaults} compareCount={0} />);
-    expect(screen.getByRole("status")).toHaveTextContent(/tap.*compare.*on up to 3 homes/i);
+    expect(screen.getByRole("status")).toHaveTextContent(
+      /tap.*compare.*on up to 3 homes/i,
+    );
   });
 
   it("shows '1 home added' message when 1 is in compare", () => {
@@ -72,23 +90,31 @@ describe("ResultsTabs", () => {
     render(
       <ResultsTabs {...defaults} compareCount={2} selectedTab="facilities" />,
     );
-    expect(screen.getByRole("status")).toHaveTextContent(/2 homes added.*compare tab/i);
+    expect(screen.getByRole("status")).toHaveTextContent(
+      /2 homes added.*compare tab/i,
+    );
   });
 
   it("shows the 'open the compare tab' message with 3 homes on the facilities tab", () => {
     render(
       <ResultsTabs {...defaults} compareCount={3} selectedTab="facilities" />,
     );
-    expect(screen.getByRole("status")).toHaveTextContent(/3 homes added.*compare tab/i);
+    expect(screen.getByRole("status")).toHaveTextContent(
+      /3 homes added.*compare tab/i,
+    );
   });
 
   it("shows 'comparing N homes' when on the compare tab with 2 homes", () => {
-    render(<ResultsTabs {...defaults} compareCount={2} selectedTab="compare" />);
+    render(
+      <ResultsTabs {...defaults} compareCount={2} selectedTab="compare" />,
+    );
     expect(screen.getByRole("status")).toHaveTextContent(/comparing 2 homes/i);
   });
 
   it("shows 'comparing 3 homes' on the compare tab with 3 homes", () => {
-    render(<ResultsTabs {...defaults} compareCount={3} selectedTab="compare" />);
+    render(
+      <ResultsTabs {...defaults} compareCount={3} selectedTab="compare" />,
+    );
     expect(screen.getByRole("status")).toHaveTextContent(/comparing 3 homes/i);
   });
 });

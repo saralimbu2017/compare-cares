@@ -34,7 +34,11 @@ export function FacilityCard({
       {/* ── Phone layout: photo left, metadata right ── */}
       <div className="flex gap-3 p-3 md:hidden">
         <div className="size-22 shrink-0 overflow-hidden rounded-lg">
-          <FacilityPhoto imageUrl={image_url} name={name} className="h-full w-full" />
+          <FacilityPhoto
+            imageUrl={image_url}
+            name={name}
+            className="h-full w-full"
+          />
         </div>
         <div className="min-w-0 flex-1">
           <h3 className="font-display font-semibold text-ink">{name}</h3>
@@ -56,10 +60,16 @@ export function FacilityCard({
       {/* ── Desktop layout (md+): photo top, then content ── */}
       <div className="hidden md:block">
         <div className="aspect-[16/10] overflow-hidden">
-          <FacilityPhoto imageUrl={image_url} name={name} className="h-full w-full" />
+          <FacilityPhoto
+            imageUrl={image_url}
+            name={name}
+            className="h-full w-full"
+          />
         </div>
         <div className="p-4">
-          <h3 className="font-display text-lg font-semibold text-ink">{name}</h3>
+          <h3 className="font-display text-lg font-semibold text-ink">
+            {name}
+          </h3>
           <FacilityAddress facility={facility} />
           <div className="mt-3 flex gap-2">
             <div className="flex-1 rounded-lg bg-cloud p-2">
@@ -71,7 +81,9 @@ export function FacilityCard({
             </div>
             <div className="flex-1 rounded-lg bg-cloud p-2">
               <p className="text-xs text-muted">Cost</p>
-              <p className="font-semibold tabular-nums">{formatMoney(cost_cents)}</p>
+              <p className="font-semibold tabular-nums">
+                {formatMoney(cost_cents)}
+              </p>
             </div>
           </div>
           {services.length > 0 && (
@@ -85,7 +97,9 @@ export function FacilityCard({
                 </span>
               ))}
               {extraServices > 0 && (
-                <span className="text-xs text-muted">+{extraServices} more</span>
+                <span className="text-xs text-muted">
+                  +{extraServices} more
+                </span>
               )}
             </div>
           )}
