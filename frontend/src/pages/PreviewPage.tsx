@@ -1,3 +1,4 @@
+import { useState } from "react";
 import {
   Button,
   CompareToggle,
@@ -6,7 +7,9 @@ import {
 } from "../components/button";
 import { CompareBars } from "../components/compare-bars";
 import { CompareSummary } from "../components/compare-summary";
+import { DetailsPanel } from "../components/details-panel";
 import { FacilityCard } from "../components/facility-card";
+import { ResultsTabs } from "../components/results-tabs";
 import { SiteHeader } from "../components/site-header";
 import { SuburbCombobox } from "../components/suburb-combobox";
 import type { Facility } from "../api/client";
@@ -49,6 +52,45 @@ const previewFacility: Facility = {
     "Library",
   ],
 };
+
+const previewAreaAverage = { rating: 7, costCents: 50_000_000 };
+
+function DetailsPanelPreview() {
+  const [facility, setFacility] = useState<Facility | null>(null);
+  return (
+    <Section title="DetailsPanel">
+      <Row>
+        <Button onClick={() => setFacility(previewFacility)}>
+          Open panel (cost below avg)
+        </Button>
+        <Button
+          variant="outline"
+          onClick={() =>
+            setFacility({ ...previewFacility, cost_cents: 50_000_000 })
+          }
+        >
+          Open panel (cost same as avg)
+        </Button>
+        <Button
+          variant="secondary"
+          onClick={() =>
+            setFacility({ ...previewFacility, cost_cents: 65_000_000 })
+          }
+        >
+          Open panel (cost above avg)
+        </Button>
+      </Row>
+      <DetailsPanel
+        facility={facility}
+        areaAverage={previewAreaAverage}
+        isSelected={false}
+        isCompareFull={false}
+        onToggleCompare={() => console.log("toggle compare")}
+        onClose={() => setFacility(null)}
+      />
+    </Section>
+  );
+}
 
 export function PreviewPage() {
   return (
@@ -370,6 +412,59 @@ export function PreviewPage() {
             ]}
           />
         </Section>
+
+        <Section title="ResultsTabs — 0 in compare">
+          <ResultsTabs
+            facilityCount={12}
+            compareCount={0}
+            selectedTab="facilities"
+            onTabChange={(t) => console.log("tab:", t)}
+            facilitiesPanel={
+              <p className="p-4 text-sm text-muted">
+                Facilities list goes here
+              </p>
+            }
+            comparePanel={
+              <p className="p-4 text-sm text-muted">Compare panel goes here</p>
+            }
+          />
+        </Section>
+
+        <Section title="ResultsTabs — 2 in compare, on facilities tab">
+          <ResultsTabs
+            facilityCount={12}
+            compareCount={2}
+            selectedTab="facilities"
+            onTabChange={(t) => console.log("tab:", t)}
+            facilitiesPanel={
+              <p className="p-4 text-sm text-muted">
+                Facilities list goes here
+              </p>
+            }
+            comparePanel={
+              <p className="p-4 text-sm text-muted">Compare panel goes here</p>
+            }
+          />
+        </Section>
+
+        <Section title="ResultsTabs — 3 in compare, on compare tab">
+          <ResultsTabs
+            facilityCount={12}
+            compareCount={3}
+            selectedTab="compare"
+            onTabChange={(t) => console.log("tab:", t)}
+            facilitiesPanel={
+              <p className="p-4 text-sm text-muted">
+                Facilities list goes here
+              </p>
+            }
+            comparePanel={
+              <p className="p-4 text-sm text-muted">Compare panel goes here</p>
+            }
+          />
+        </Section>
+
+        <DetailsPanelPreview />
 
         <Section title="IconButton">
           <Row>
