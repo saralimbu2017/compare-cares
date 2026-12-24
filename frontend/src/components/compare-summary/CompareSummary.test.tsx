@@ -87,6 +87,20 @@ describe("CompareSummary", () => {
     ).toBeInTheDocument();
   });
 
+  it("joins three tied names as 'A, B and C' not 'A and B and C'", () => {
+    const all9 = [
+      { ...lotus, rating: 9 },
+      { ...roses, rating: 9 },
+      { ...sunrise, rating: 9 },
+    ];
+    render(<CompareSummary facilities={all9} />);
+    expect(
+      screen.getByText(
+        /Lotus Retirement Home, Roses Resthome and Sunrise Lodge.*9\/10/,
+      ),
+    ).toBeInTheDocument();
+  });
+
   it("renders a CompareBars section for rating", () => {
     render(<CompareSummary facilities={[lotus, roses]} />);
     expect(screen.getByText("Rating")).toBeInTheDocument();

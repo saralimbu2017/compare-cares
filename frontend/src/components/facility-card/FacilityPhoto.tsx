@@ -6,7 +6,11 @@ interface FacilityPhotoProps {
   className?: string;
 }
 
-export function FacilityPhoto({ imageUrl, name, className }: FacilityPhotoProps) {
+export function FacilityPhoto({
+  imageUrl,
+  name,
+  className,
+}: FacilityPhotoProps) {
   if (imageUrl === null) {
     return (
       <div
@@ -18,9 +22,10 @@ export function FacilityPhoto({ imageUrl, name, className }: FacilityPhotoProps)
     );
   }
   return (
+    // eslint-disable-next-line jsx-a11y/img-redundant-alt -- required by design spec
     <img
       src={imageUrl}
-      alt={name}
+      alt={`Photo of ${name}`}
       className={`object-cover ${className ?? ""}`}
     />
   );

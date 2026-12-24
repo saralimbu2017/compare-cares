@@ -18,15 +18,22 @@ interface WinnerRowProps {
   value: string;
 }
 
+function joinNames(names: string[]): string {
+  if (names.length === 0) return "";
+  if (names.length === 1) return names[0] ?? "";
+  if (names.length === 2) return `${names[0] ?? ""} and ${names[1] ?? ""}`;
+  const last = names[names.length - 1] ?? "";
+  return `${names.slice(0, -1).join(", ")} and ${last}`;
+}
+
 function WinnerRow({ label, names, value }: WinnerRowProps) {
-  const nameStr = names.join(" and ");
   return (
     <div>
       <p className="text-xs font-semibold uppercase tracking-wide text-forest">
         {label}
       </p>
       <p className="text-sm text-forest">
-        {nameStr} ({value})
+        {joinNames(names)} ({value})
       </p>
     </div>
   );
@@ -51,23 +58,25 @@ export function CompareSummary({ facilities }: CompareSummaryProps) {
   const serviceWord = services.value === 1 ? "service" : "services";
 
   return (
-    <div className="space-y-6 rounded-xl bg-mint p-4">
-      <div className="space-y-3">
-        <WinnerRow
-          label="Highest rated"
-          names={rated.names}
-          value={`${rated.value}/10`}
-        />
-        <WinnerRow
-          label="Lowest cost"
-          names={cost.names}
-          value={formatMoney(cost.value)}
-        />
-        <WinnerRow
-          label="Most services"
-          names={services.names}
-          value={`${services.value} ${serviceWord}`}
-        />
+    <div className="space-y-6">
+      <div className="rounded-xl bg-mint p-4">
+        <div className="space-y-3">
+          <WinnerRow
+            label="Highest rated"
+            names={rated.names}
+            value={`${rated.value}/10`}
+          />
+          <WinnerRow
+            label="Lowest cost"
+            names={cost.names}
+            value={formatMoney(cost.value)}
+          />
+          <WinnerRow
+            label="Most services"
+            names={services.names}
+            value={`${services.value} ${serviceWord}`}
+          />
+        </div>
       </div>
 
       <div className="space-y-5">

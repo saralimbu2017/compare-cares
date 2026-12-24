@@ -51,13 +51,13 @@ export function ResultsTabs({
       >
         <Tab
           id="facilities"
-          className="rounded-full px-4 py-2 text-center text-sm font-medium text-navy data-[selected]:bg-white data-[selected]:shadow-sm"
+          className="flex min-h-11 items-center justify-center rounded-full px-4 text-center text-sm font-medium text-navy data-[selected]:bg-white data-[selected]:shadow-sm"
         >
           Facilities ({facilityCount})
         </Tab>
         <Tab
           id="compare"
-          className="rounded-full px-4 py-2 text-center text-sm font-medium text-navy data-[selected]:bg-white data-[selected]:shadow-sm"
+          className="flex min-h-11 items-center justify-center rounded-full px-4 text-center text-sm font-medium text-navy data-[selected]:bg-white data-[selected]:shadow-sm"
         >
           Compare ({compareCount}/{MAX_COMPARE})
         </Tab>
