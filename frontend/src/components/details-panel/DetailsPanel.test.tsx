@@ -43,6 +43,14 @@ describe("DetailsPanel", () => {
     expect(onClose).toHaveBeenCalledOnce();
   });
 
+  it("calls onClose when the 'Close details' icon button is clicked", async () => {
+    const user = userEvent.setup();
+    const onClose = vi.fn();
+    render(<DetailsPanel {...makeProps({ onClose })} />);
+    await user.click(screen.getByRole("button", { name: "Close details" }));
+    expect(onClose).toHaveBeenCalledOnce();
+  });
+
   it("calls onClose when Escape is pressed", async () => {
     const user = userEvent.setup();
     const onClose = vi.fn();
@@ -104,10 +112,41 @@ describe("DetailsPanel", () => {
 
   it("displays services under a heading", () => {
     render(<DetailsPanel {...makeProps()} />);
-    expect(screen.getByRole("heading", { name: /services/i })).toBeInTheDocument();
+    expect(
+      screen.getByRole("heading", { name: /services/i }),
+    ).toBeInTheDocument();
   });
 
-  it("shows 'above the area average' when cost exceeds the area average", () => {
+  it("groups services under Care, Living, Lifestyle, or Other headings", () => {
+    const facility = {
+      ...lotus,
+      services: ["Podiatry", "Food", "Gym", "Acupuncture"],
+    };
+    render(<DetailsPanel {...makeProps({ facility })} />);
+    expect(screen.getByText("Care")).toBeInTheDocument();
+    expect(screen.getByText("Living")).toBeInTheDocument();
+    expect(screen.getByText("Lifestyle")).toBeInTheDocument();
+    expect(screen.getByText("Other")).toBeInTheDocument();
+  });
+
+  it("shows the services count in a third summary tile", () => {
+    render(<DetailsPanel {...makeProps()} />);
+    // "Services" appears as both tile label and section heading
+    expect(screen.getAllByText("Services").length).toBeGreaterThan(0);
+    // The count appears as a bare number (lotus.rating shows as "2/10", so "2" alone is unique)
+    expect(screen.getByText(String(lotus.services.length))).toBeInTheDocument();
+  });
+
+  it("shows a 'How it compares in {suburb}' section heading", () => {
+    render(<DetailsPanel {...makeProps()} />);
+    expect(
+      screen.getByRole("heading", {
+        name: new RegExp(`how it compares in ${lotus.suburb}`, "i"),
+      }),
+    ).toBeInTheDocument();
+  });
+
+  it("shows 'above the North Melbourne average' when cost exceeds the area average", () => {
     render(
       <DetailsPanel
         {...makeProps({
@@ -116,22 +155,27 @@ describe("DetailsPanel", () => {
         })}
       />,
     );
-    expect(screen.getByText(/above the area average/i)).toBeInTheDocument();
+    expect(
+      screen.getByText(/above the North Melbourne average/i),
+    ).toBeInTheDocument();
   });
 
-  it("shows 'below the area average' when cost is less than the area average", () => {
+  it("shows 'below the North Melbourne average' when cost is less than the area average", () => {
     render(
       <DetailsPanel
         {...makeProps({
           facility: { ...lotus, cost_cents: 30_000_000 },
-          areaAverage: { rating: 5, costCents: 50_000_000 },
+          // rating=1 makes lotus.rating(2) > average, so only the cost line reads "below"
+          areaAverage: { rating: 1, costCents: 50_000_000 },
         })}
       />,
     );
-    expect(screen.getByText(/below the area average/i)).toBeInTheDocument();
+    expect(
+      screen.getByText(/below the North Melbourne average/i),
+    ).toBeInTheDocument();
   });
 
-  it("shows 'same as the area average' when cost equals the area average", () => {
+  it("shows 'same as the North Melbourne average' when cost equals the area average", () => {
     render(
       <DetailsPanel
         {...makeProps({
@@ -140,6 +184,8 @@ describe("DetailsPanel", () => {
         })}
       />,
     );
-    expect(screen.getByText(/same as the area average/i)).toBeInTheDocument();
+    expect(
+      screen.getByText(/same as the North Melbourne average/i),
+    ).toBeInTheDocument();
   });
 });
