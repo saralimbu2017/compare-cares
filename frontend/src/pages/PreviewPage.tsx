@@ -4,6 +4,7 @@ import {
   IconButton,
   LinkButton,
 } from "../components/button";
+import { CompareBars } from "../components/compare-bars";
 import { FacilityCard } from "../components/facility-card";
 import { SiteHeader } from "../components/site-header";
 import { SuburbCombobox } from "../components/suburb-combobox";
@@ -264,6 +265,50 @@ export function PreviewPage() {
               isCompareFull={false}
               onToggleCompare={() => console.log("toggle")}
               onViewDetails={() => console.log("view details")}
+            />
+          </div>
+        </Section>
+
+        <Section title="CompareBars — 2 homes">
+          <div className="max-w-sm">
+            <CompareBars
+              title="Rating"
+              scaleLabel="Scale 0–10"
+              max={10}
+              items={[
+                {
+                  id: 1,
+                  name: "Lotus Retirement Home",
+                  value: 9,
+                  label: "9/10",
+                },
+                { id: 2, name: "Roses Resthome", value: 6, label: "6/10" },
+              ]}
+            />
+          </div>
+        </Section>
+
+        <Section title="CompareBars — 3 homes, cost">
+          <div className="max-w-sm">
+            <CompareBars
+              title="Cost"
+              scaleLabel="Scale $0–$600,000"
+              max={60_000_000}
+              items={[
+                {
+                  id: 1,
+                  name: "Lotus Retirement Home",
+                  value: 48_450_000,
+                  label: "$484,500",
+                },
+                {
+                  id: 2,
+                  name: "Roses Resthome",
+                  value: 55_000_000,
+                  label: "$550,000",
+                },
+                { id: 3, name: "Sunrise Lodge", value: 0, label: "$0" },
+              ]}
             />
           </div>
         </Section>
