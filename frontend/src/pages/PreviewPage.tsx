@@ -4,8 +4,12 @@ import {
   IconButton,
   LinkButton,
 } from "../components/button";
+import { CompareBars } from "../components/compare-bars";
+import { CompareSummary } from "../components/compare-summary";
+import { FacilityCard } from "../components/facility-card";
 import { SiteHeader } from "../components/site-header";
 import { SuburbCombobox } from "../components/suburb-combobox";
+import type { Facility } from "../api/client";
 
 function Section({
   title,
@@ -25,6 +29,26 @@ function Section({
 function Row({ children }: { children: React.ReactNode }) {
   return <div className="flex flex-wrap items-center gap-3">{children}</div>;
 }
+
+const previewFacility: Facility = {
+  id: 1,
+  name: "Lotus Retirement Home",
+  suburb: "North Melbourne",
+  street_address: "14 Elm Street",
+  image_url: null,
+  rating: 9,
+  cost_cents: 48_450_000,
+  currency: "AUD",
+  services: [
+    "Physio Therapy",
+    "Food",
+    "Gym",
+    "Movie Theatre",
+    "Swimming Pool",
+    "Outings",
+    "Library",
+  ],
+};
 
 export function PreviewPage() {
   return (
@@ -142,6 +166,209 @@ export function PreviewPage() {
               onToggle={() => console.log("toggle")}
             />
           </Row>
+        </Section>
+
+        <Section title="FacilityCard — normal (phone + desktop)">
+          <div className="max-w-sm">
+            <FacilityCard
+              facility={previewFacility}
+              isSelected={false}
+              isCompareFull={false}
+              onToggleCompare={() => console.log("toggle")}
+              onViewDetails={() => console.log("view details")}
+            />
+          </div>
+        </Section>
+
+        <Section title="FacilityCard — selected">
+          <div className="max-w-sm">
+            <FacilityCard
+              facility={previewFacility}
+              isSelected={true}
+              isCompareFull={false}
+              onToggleCompare={() => console.log("toggle")}
+              onViewDetails={() => console.log("view details")}
+            />
+          </div>
+        </Section>
+
+        <Section title="FacilityCard — compare full (not selected)">
+          <div className="max-w-sm">
+            <FacilityCard
+              facility={previewFacility}
+              isSelected={false}
+              isCompareFull={true}
+              onToggleCompare={() => console.log("toggle")}
+              onViewDetails={() => console.log("view details")}
+            />
+          </div>
+        </Section>
+
+        <Section title="FacilityCard — no photo">
+          <div className="max-w-sm">
+            <FacilityCard
+              facility={{ ...previewFacility, image_url: null }}
+              isSelected={false}
+              isCompareFull={false}
+              onToggleCompare={() => console.log("toggle")}
+              onViewDetails={() => console.log("view details")}
+            />
+          </div>
+        </Section>
+
+        <Section title="FacilityCard — no address">
+          <div className="max-w-sm">
+            <FacilityCard
+              facility={{ ...previewFacility, street_address: null }}
+              isSelected={false}
+              isCompareFull={false}
+              onToggleCompare={() => console.log("toggle")}
+              onViewDetails={() => console.log("view details")}
+            />
+          </div>
+        </Section>
+
+        <Section title="FacilityCard — 3 services (no '+N more')">
+          <div className="max-w-sm">
+            <FacilityCard
+              facility={{
+                ...previewFacility,
+                services: ["Food", "Gym", "Library"],
+              }}
+              isSelected={false}
+              isCompareFull={false}
+              onToggleCompare={() => console.log("toggle")}
+              onViewDetails={() => console.log("view details")}
+            />
+          </div>
+        </Section>
+
+        <Section title="FacilityCard — no services">
+          <div className="max-w-sm">
+            <FacilityCard
+              facility={{ ...previewFacility, services: [] }}
+              isSelected={false}
+              isCompareFull={false}
+              onToggleCompare={() => console.log("toggle")}
+              onViewDetails={() => console.log("view details")}
+            />
+          </div>
+        </Section>
+
+        <Section title="FacilityCard — very long name">
+          <div className="max-w-sm">
+            <FacilityCard
+              facility={{
+                ...previewFacility,
+                name: "The Grandview Luxury Aged Care and Retirement Residence of North Melbourne",
+              }}
+              isSelected={false}
+              isCompareFull={false}
+              onToggleCompare={() => console.log("toggle")}
+              onViewDetails={() => console.log("view details")}
+            />
+          </div>
+        </Section>
+
+        <Section title="CompareBars — 2 homes">
+          <div className="max-w-sm">
+            <CompareBars
+              title="Rating"
+              scaleLabel="Scale 0–10"
+              max={10}
+              items={[
+                {
+                  id: 1,
+                  name: "Lotus Retirement Home",
+                  value: 9,
+                  label: "9/10",
+                },
+                { id: 2, name: "Roses Resthome", value: 6, label: "6/10" },
+              ]}
+            />
+          </div>
+        </Section>
+
+        <Section title="CompareBars — 3 homes, cost">
+          <div className="max-w-sm">
+            <CompareBars
+              title="Cost"
+              scaleLabel="Scale $0–$600,000"
+              max={60_000_000}
+              items={[
+                {
+                  id: 1,
+                  name: "Lotus Retirement Home",
+                  value: 48_450_000,
+                  label: "$484,500",
+                },
+                {
+                  id: 2,
+                  name: "Roses Resthome",
+                  value: 55_000_000,
+                  label: "$550,000",
+                },
+                { id: 3, name: "Sunrise Lodge", value: 0, label: "$0" },
+              ]}
+            />
+          </div>
+        </Section>
+
+        <Section title="CompareSummary — 0 homes">
+          <CompareSummary facilities={[]} />
+        </Section>
+
+        <Section title="CompareSummary — 1 home">
+          <CompareSummary facilities={[previewFacility]} />
+        </Section>
+
+        <Section title="CompareSummary — 2 homes">
+          <CompareSummary
+            facilities={[
+              previewFacility,
+              {
+                id: 2,
+                name: "Roses Resthome",
+                suburb: "North Melbourne",
+                street_address: "5 Rose Lane",
+                image_url: null,
+                rating: 6,
+                cost_cents: 55_000_000,
+                currency: "AUD",
+                services: ["Food", "Gym"],
+              },
+            ]}
+          />
+        </Section>
+
+        <Section title="CompareSummary — 3 homes (with a tie)">
+          <CompareSummary
+            facilities={[
+              previewFacility,
+              {
+                id: 2,
+                name: "Roses Resthome",
+                suburb: "North Melbourne",
+                street_address: "5 Rose Lane",
+                image_url: null,
+                rating: 9,
+                cost_cents: 55_000_000,
+                currency: "AUD",
+                services: ["Food", "Gym"],
+              },
+              {
+                id: 3,
+                name: "Sunrise Lodge",
+                suburb: "North Melbourne",
+                street_address: null,
+                image_url: null,
+                rating: 7,
+                cost_cents: 48_450_000,
+                currency: "AUD",
+                services: ["Food"],
+              },
+            ]}
+          />
         </Section>
 
         <Section title="IconButton">
