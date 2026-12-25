@@ -22,10 +22,47 @@ beforeEach(() => {
 });
 
 describe("ResultsPage", () => {
+  describe("page title", () => {
+    it("sets the document title on phone", async () => {
+      renderApp("/results?suburb=North+Melbourne");
+      // Wait for the full layout (tabs) to confirm data has arrived and the
+      // <title> has been hoisted before reading document.title
+      await waitFor(() =>
+        expect(screen.getByRole("tablist")).toBeInTheDocument(),
+      );
+      expect(document.title).toBe(
+        "Aged care homes in North Melbourne | Compare Cares",
+      );
+    });
+
+    it("sets the document title on desktop", async () => {
+      mockMatchMedia(true);
+      renderApp("/results?suburb=North+Melbourne");
+      await waitFor(() =>
+        expect(screen.getByRole("heading", { level: 1 })).toBeInTheDocument(),
+      );
+      expect(document.title).toBe(
+        "Aged care homes in North Melbourne | Compare Cares",
+      );
+    });
+  });
+
   describe("loading state", () => {
     it("shows the loading status text before data arrives", () => {
       renderApp("/results?suburb=North+Melbourne");
       expect(screen.getByRole("status")).toHaveTextContent(/loading homes/i);
+    });
+
+    it("shows the site header while loading", () => {
+      renderApp("/results?suburb=North+Melbourne");
+      expect(
+        screen.getByRole("link", { name: /compare cares/i }),
+      ).toBeInTheDocument();
+    });
+
+    it("shows the site footer while loading", () => {
+      renderApp("/results?suburb=North+Melbourne");
+      expect(screen.getByRole("contentinfo")).toBeInTheDocument();
     });
   });
 
@@ -39,6 +76,30 @@ describe("ResultsPage", () => {
       expect(
         screen.getByRole("button", { name: /try again/i }),
       ).toBeInTheDocument();
+    });
+
+    it("shows the site header after a fetch error", async () => {
+      server.use(http.get("*/api/v1/facilities", () => HttpResponse.error()));
+      renderApp("/results?suburb=North+Melbourne");
+      await waitFor(() =>
+        expect(screen.getByText(/couldn't load homes/i)).toBeInTheDocument(),
+      );
+      expect(
+        screen.getByRole("link", { name: /compare cares/i }),
+      ).toBeInTheDocument();
+    });
+
+    it("shows the page heading after a fetch error", async () => {
+      server.use(http.get("*/api/v1/facilities", () => HttpResponse.error()));
+      renderApp("/results?suburb=North+Melbourne");
+      await waitFor(() =>
+        expect(
+          screen.getByRole("heading", {
+            name: /aged care homes in north melbourne/i,
+            level: 1,
+          }),
+        ).toBeInTheDocument(),
+      );
     });
   });
 
@@ -54,11 +115,53 @@ describe("ResultsPage", () => {
         expect(screen.getByText(/no facilities found/i)).toBeInTheDocument(),
       );
     });
+
+    it("shows the site header when no facilities are found", async () => {
+      server.use(
+        http.get("*/api/v1/facilities", () =>
+          HttpResponse.json({ facilities: [] }),
+        ),
+      );
+      renderApp("/results?suburb=North+Melbourne");
+      await waitFor(() =>
+        expect(screen.getByText(/no facilities found/i)).toBeInTheDocument(),
+      );
+      expect(
+        screen.getByRole("link", { name: /compare cares/i }),
+      ).toBeInTheDocument();
+    });
+
+    it("shows the page heading when no facilities are found", async () => {
+      server.use(
+        http.get("*/api/v1/facilities", () =>
+          HttpResponse.json({ facilities: [] }),
+        ),
+      );
+      renderApp("/results?suburb=North+Melbourne");
+      await waitFor(() =>
+        expect(
+          screen.getByRole("heading", {
+            name: /aged care homes in north melbourne/i,
+            level: 1,
+          }),
+        ).toBeInTheDocument(),
+      );
+    });
   });
 
   describe("redirect cases", () => {
     it("redirects to home when neither suburb nor facility is in the URL", () => {
       renderApp("/results");
+      expect(
+        screen.getByRole("heading", {
+          name: /find the right aged care home/i,
+          level: 1,
+        }),
+      ).toBeInTheDocument();
+    });
+
+    it("redirects to home when the suburb parameter is empty", () => {
+      renderApp("/results?suburb=");
       expect(
         screen.getByRole("heading", {
           name: /find the right aged care home/i,
@@ -86,6 +189,19 @@ describe("ResultsPage", () => {
         expect(screen.getByText(/can't find that page/i)).toBeInTheDocument(),
       );
     });
+
+    it("shows an error page instead of not-found when the facility lookup has a network error", async () => {
+      server.use(
+        http.get("*/api/v1/facilities/:id", () => HttpResponse.error()),
+      );
+      renderApp("/results?facility=1");
+      await waitFor(() =>
+        expect(screen.getByText(/couldn't load the page/i)).toBeInTheDocument(),
+      );
+      expect(
+        screen.queryByText(/can't find that page/i),
+      ).not.toBeInTheDocument();
+    });
   });
 
   describe("phone layout", () => {
@@ -95,6 +211,28 @@ describe("ResultsPage", () => {
           HttpResponse.json({ facilities: northMelbourneHomes }),
         ),
       );
+    });
+
+    it("shows the suburb as the page heading", async () => {
+      renderApp("/results?suburb=North+Melbourne");
+      await waitFor(() =>
+        expect(
+          screen.getByRole("heading", {
+            name: "North Melbourne",
+            level: 1,
+          }),
+        ).toBeInTheDocument(),
+      );
+    });
+
+    it("has a home icon link in the page header", async () => {
+      renderApp("/results?suburb=North+Melbourne");
+      await waitFor(() =>
+        expect(
+          screen.getByRole("article", { name: "Autumn Grove" }),
+        ).toBeInTheDocument(),
+      );
+      expect(screen.getByRole("link", { name: "Home" })).toBeInTheDocument();
     });
 
     it("shows facility names in the list", async () => {

@@ -1,19 +1,18 @@
-import { Link, useLocation } from "react-router";
-import { SiteFooter } from "../../components/site-footer";
-import { SiteHeader } from "../../components/site-header";
+import { LinkButton } from "../../components/button";
+import { ErrorShell } from "../results/ErrorShell";
 
 export function NotFoundPage() {
-  const { pathname } = useLocation();
   return (
-    <>
-      <title>Page not found | Compare Cares</title>
-      <SiteHeader currentPath={pathname} />
-      <main id="main">
-        <h1>We can't find that page</h1>
-        <p>The address may be wrong, or the page may have moved.</p>
-        <Link to="/">Go to the home page</Link>
-      </main>
-      <SiteFooter />
-    </>
+    <ErrorShell
+      title="Page not found | Compare Cares"
+      heading="We can't find that page"
+    >
+      <p className="text-muted">
+        The address may be wrong, or the page may have moved.
+      </p>
+      <div className="mt-6">
+        <LinkButton to="/">Go to the home page</LinkButton>
+      </div>
+    </ErrorShell>
   );
 }

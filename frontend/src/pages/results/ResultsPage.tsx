@@ -1,13 +1,15 @@
 import { useState } from "react";
-import { Link, Navigate, useSearchParams } from "react-router";
+import { Navigate, useSearchParams } from "react-router";
 import { useQuery } from "@tanstack/react-query";
 import type { Facility } from "../../api/client";
-import { getFacility } from "../../api/client";
+import { ApiError, getFacility } from "../../api/client";
 import { areaAverage } from "../../features/results/areaAverage";
 import { useFacilities } from "../../features/results/useFacilities";
 import { useCompareSelection } from "../../features/compare/useCompareSelection";
 import { useDetailsPanel } from "../../features/results/useDetailsPanel";
 import { useIsDesktop } from "../../lib/useIsDesktop";
+import { Button } from "../../components/button/Button";
+import { LinkButton } from "../../components/button/LinkButton";
 import { ComparePanel } from "../../features/compare/ComparePanel";
 import { DetailsPanel } from "../../components/details-panel/DetailsPanel";
 import { FacilityCard } from "../../components/facility-card/FacilityCard";
@@ -15,11 +17,13 @@ import { FacilityCardSkeleton } from "../../components/facility-card/FacilityCar
 import { ResultsTabs } from "../../components/results-tabs/ResultsTabs";
 import { SiteFooter } from "../../components/site-footer/SiteFooter";
 import { SiteHeader } from "../../components/site-header/SiteHeader";
+import { ErrorShell } from "./ErrorShell";
+import { PhoneResultsHeader } from "./PhoneResultsHeader";
 import { NotFoundPage } from "../not-found/NotFoundPage";
 
 export function ResultsPage() {
   const [params] = useSearchParams();
-  const suburb = params.get("suburb");
+  const suburb = params.get("suburb") || null;
   const rawFacilityId = Number(params.get("facility")) || null;
   const isDesktop = useIsDesktop();
   const [tab, setTab] = useState<"facilities" | "compare">("facilities");
@@ -46,64 +50,94 @@ export function ResultsPage() {
       return <Navigate to="/" replace />;
     }
     if (singleFacilityQuery.isError) {
-      return <NotFoundPage />;
+      if (
+        singleFacilityQuery.error instanceof ApiError &&
+        singleFacilityQuery.error.status === 404
+      ) {
+        return <NotFoundPage />;
+      }
+      return (
+        <ErrorShell
+          title="Something went wrong | Compare Cares"
+          heading="Something went wrong"
+        >
+          <p className="text-muted">
+            We couldn't load the page. Please try again.
+          </p>
+          <div className="mt-6">
+            <Button onClick={() => void singleFacilityQuery.refetch()}>
+              Try again
+            </Button>
+          </div>
+        </ErrorShell>
+      );
     }
     if (singleFacilityQuery.data) {
       const next = new URLSearchParams(params);
       next.set("suburb", singleFacilityQuery.data.suburb);
       return <Navigate to={`/results?${next.toString()}`} replace />;
     }
-    return null;
+    return (
+      <p className="sr-only" role="status">
+        Loading…
+      </p>
+    );
   }
 
   if (facilitiesQuery.isPending) {
     return (
-      <main id="main" className="mx-auto max-w-[1200px] px-4 py-6 lg:px-6">
-        <p className="sr-only" role="status">
-          Loading homes…
-        </p>
-        <ul
-          className="grid grid-cols-1 gap-4 lg:grid-cols-2"
-          aria-label="Facilities"
-        >
-          {Array.from({ length: 4 }, (_, i) => (
-            <li key={i}>
-              <FacilityCardSkeleton />
-            </li>
-          ))}
-        </ul>
-      </main>
+      <>
+        <title>{`Aged care homes in ${suburb} | Compare Cares`}</title>
+        <SiteHeader currentPath="/results" />
+        <main id="main" className="mx-auto max-w-[1200px] px-4 py-6 lg:px-6">
+          <p className="sr-only" role="status">
+            Loading homes…
+          </p>
+          <ul
+            className="grid grid-cols-1 gap-4 lg:grid-cols-2"
+            aria-label="Facilities"
+          >
+            {Array.from({ length: 4 }, (_, i) => (
+              <li key={i}>
+                <FacilityCardSkeleton />
+              </li>
+            ))}
+          </ul>
+        </main>
+        <SiteFooter />
+      </>
     );
   }
 
   if (facilitiesQuery.isError) {
     return (
-      <main
-        id="main"
-        className="flex min-h-96 flex-col items-center justify-center gap-4 px-4"
+      <ErrorShell
+        title={`Aged care homes in ${suburb} | Compare Cares`}
+        heading={`Aged care homes in ${suburb}`}
       >
-        <p>We couldn't load homes. Please try again.</p>
-        <button
-          onClick={() => void facilitiesQuery.refetch()}
-          className="rounded-lg bg-navy px-4 py-2 text-sm font-semibold text-white hover:bg-navy-dark"
-        >
-          Try again
-        </button>
-      </main>
+        <p className="text-muted">We couldn't load homes. Please try again.</p>
+        <div className="mt-6">
+          <Button onClick={() => void facilitiesQuery.refetch()}>
+            Try again
+          </Button>
+        </div>
+      </ErrorShell>
     );
   }
 
+  const displaySuburb = facilities[0]?.suburb ?? suburb;
+
   if (facilities.length === 0) {
     return (
-      <main
-        id="main"
-        className="flex min-h-96 flex-col items-center justify-center gap-4 px-4 text-center"
+      <ErrorShell
+        title={`Aged care homes in ${suburb} | Compare Cares`}
+        heading={`Aged care homes in ${suburb}`}
       >
-        <p>No facilities found in {suburb}.</p>
-        <Link to="/" className="text-sm font-medium text-navy underline">
-          Search another suburb
-        </Link>
-      </main>
+        <p className="text-muted">No facilities found in {suburb}.</p>
+        <div className="mt-6">
+          <LinkButton to="/">Search another suburb</LinkButton>
+        </div>
+      </ErrorShell>
     );
   }
 
@@ -129,11 +163,11 @@ export function ResultsPage() {
   if (isDesktop) {
     return (
       <>
-        <title>Aged care homes in {suburb} | Compare Cares</title>
+        <title>{`Aged care homes in ${displaySuburb} | Compare Cares`}</title>
         <SiteHeader currentPath="/results" />
         <main id="main" className="mx-auto max-w-[1200px] px-4 py-6 lg:px-6">
           <h1 className="mb-6 font-display text-2xl font-bold text-ink">
-            Aged care homes in {suburb}
+            Aged care homes in {displaySuburb}
           </h1>
           <div className="flex gap-8">
             <ul
@@ -170,30 +204,18 @@ export function ResultsPage() {
 
   return (
     <>
-      <title>Aged care homes in {suburb} | Compare Cares</title>
+      <title>{`Aged care homes in ${displaySuburb} | Compare Cares`}</title>
       <main id="main">
         <ResultsTabs
           facilityCount={facilities.length}
           compareCount={compareIds.length}
           selectedTab={tab}
           onTabChange={setTab}
-          header={
-            <div className="flex items-center gap-3 border-b border-line px-4 py-3">
-              <Link
-                to="/"
-                className="flex min-h-11 items-center text-sm font-medium text-navy"
-              >
-                ← Home
-              </Link>
-              <h1 className="font-display text-lg font-bold text-ink">
-                {suburb}
-              </h1>
-            </div>
-          }
+          header={<PhoneResultsHeader suburb={displaySuburb} />}
           facilitiesPanel={
             <ul className="space-y-3 px-4" aria-label="Facilities">
               {facilities.map((f) => (
-                <li key={f.id}>
+                <li key={f.id} className="scroll-mt-28">
                   <FacilityCard
                     facility={f}
                     isSelected={compareIds.includes(f.id)}
@@ -211,12 +233,14 @@ export function ResultsPage() {
                 facilities={compareFacilities}
                 onRemove={(id) => toggleCompare(id)}
               />
-              <button
-                className="mt-4 w-full rounded-lg border-2 border-dashed border-cloud py-3 text-sm font-medium text-muted hover:border-navy hover:text-navy"
+              <Button
+                variant="secondary"
+                width="full"
+                className="mt-4"
                 onClick={() => setTab("facilities")}
               >
                 + Add or change homes
-              </button>
+              </Button>
             </div>
           }
         />
