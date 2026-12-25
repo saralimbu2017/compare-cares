@@ -1,0 +1,6 @@
+# Normalize line endings to LF in the repo; check out as-is on all platforms.
+* text=auto eol=lf
+
+# Windows batch files must use CRLF or they break.
+*.bat text eol=crlf
+*.cmd text eol=crlf
