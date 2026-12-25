@@ -81,7 +81,9 @@ describe("LoginPage", () => {
     await user.type(await screen.findByLabelText("Email"), "wrong@example.com");
     await user.type(screen.getByLabelText("Password"), "wrongpassword");
     await user.click(screen.getByRole("button", { name: "Log in" }));
-    expect(await screen.findByText("Invalid email or password")).toBeInTheDocument();
+    expect(
+      await screen.findByText("Invalid email or password"),
+    ).toBeInTheDocument();
   });
 
   it("shows a session-expired message on a 403", async () => {
@@ -163,10 +165,7 @@ describe("LoginPage", () => {
       ),
     );
     renderApp("/login");
-    await user.type(
-      await screen.findByLabelText("Email"),
-      "admin@example.com",
-    );
+    await user.type(await screen.findByLabelText("Email"), "admin@example.com");
     await user.type(screen.getByLabelText("Password"), "password123");
     await user.click(screen.getByRole("button", { name: "Log in" }));
     await waitFor(() =>

@@ -110,3 +110,8 @@ export async function reviewHome(
   const response = await send("PATCH", `/admin/homes/${id}`, { status });
   return (await response.json()) as HomeListing;
 }
+
+export async function listMyHomes(): Promise<HomeListing[]> {
+  const body = await getJson<{ homes: HomeListing[] }>("/my-homes");
+  return body.homes;
+}

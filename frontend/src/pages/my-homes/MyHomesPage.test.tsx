@@ -20,13 +20,17 @@ function renderAsHomeUser() {
 describe("MyHomesPage", () => {
   it("sets the page title", async () => {
     renderAsHomeUser();
-    expect(await screen.findByRole("heading", { name: "My home" })).toBeInTheDocument();
+    expect(
+      await screen.findByRole("heading", { name: "My home" }),
+    ).toBeInTheDocument();
     expect(document.title).toBe("My home | Compare Cares");
   });
 
   it("shows the My home heading", async () => {
     renderAsHomeUser();
-    expect(await screen.findByRole("heading", { name: "My home" })).toBeInTheDocument();
+    expect(
+      await screen.findByRole("heading", { name: "My home" }),
+    ).toBeInTheDocument();
   });
 
   it("redirects a visitor to the login page", async () => {
@@ -49,6 +53,8 @@ describe("MyHomesPage", () => {
       ),
     );
     renderApp("/my-homes");
-    expect(await screen.findByText("Lotus Retirement Home")).toBeInTheDocument();
+    expect(
+      await screen.findByText("Lotus Retirement Home"),
+    ).toBeInTheDocument();
   });
 });

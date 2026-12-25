@@ -27,13 +27,19 @@ describe("AccountLinks", () => {
   it("shows nothing while the user is loading", () => {
     server.use(http.get("*/api/v1/me", () => new Promise(() => {})));
     renderAccountLinks();
-    expect(screen.queryByRole("link", { name: "Log in" })).not.toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: "Log out" })).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("link", { name: "Log in" }),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: "Log out" }),
+    ).not.toBeInTheDocument();
   });
 
   it("shows Log in and Sign up for a visitor", async () => {
     renderAccountLinks();
-    expect(await screen.findByRole("link", { name: "Log in" })).toBeInTheDocument();
+    expect(
+      await screen.findByRole("link", { name: "Log in" }),
+    ).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Sign up" })).toBeInTheDocument();
   });
 
@@ -61,7 +67,9 @@ describe("AccountLinks", () => {
       ),
     );
     renderAccountLinks();
-    expect(await screen.findByRole("link", { name: "My home" })).toBeInTheDocument();
+    expect(
+      await screen.findByRole("link", { name: "My home" }),
+    ).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Log out" })).toBeInTheDocument();
   });
 
@@ -75,7 +83,9 @@ describe("AccountLinks", () => {
       ),
     );
     renderAccountLinks();
-    expect(await screen.findByRole("link", { name: "Approve homes" })).toBeInTheDocument();
+    expect(
+      await screen.findByRole("link", { name: "Approve homes" }),
+    ).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Log out" })).toBeInTheDocument();
   });
 
@@ -100,6 +110,8 @@ describe("AccountLinks", () => {
     );
     await user.click(screen.getByRole("button", { name: "Log out" }));
 
-    expect(await screen.findByRole("link", { name: "Log in" })).toBeInTheDocument();
+    expect(
+      await screen.findByRole("link", { name: "Log in" }),
+    ).toBeInTheDocument();
   });
 });
