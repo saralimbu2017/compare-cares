@@ -58,10 +58,11 @@ export function SuburbSearchForm() {
       </label>
       <div className="mt-1 flex flex-col gap-3 md:flex-row md:items-start md:gap-4">
         <div className="flex flex-col gap-1 md:flex-1">
-          <div
-            className={`flex h-[52px] items-center gap-2 rounded-[10px] border bg-white px-3 focus-within:ring-2 focus-within:ring-focus/20 ${error ? "border-danger" : "border-field"}`}
-          >
-            <MapPinIcon aria-hidden="true" className="shrink-0 text-muted" />
+          <div className="relative">
+            <MapPinIcon
+              aria-hidden="true"
+              className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-muted"
+            />
             <select
               id={selectId}
               name="suburb"
@@ -70,7 +71,7 @@ export function SuburbSearchForm() {
               aria-invalid={error ? "true" : undefined}
               aria-describedby={error ? errorId : undefined}
               onChange={() => setError(null)}
-              className="min-w-0 flex-1 appearance-none bg-transparent text-base text-ink outline-none"
+              className={`h-13 w-full cursor-pointer appearance-none rounded-[10px] border bg-white pl-9 pr-10 text-base text-ink focus:outline-none focus:ring-2 focus:ring-focus/20 ${error ? "border-danger" : "border-field"}`}
             >
               <option value="" disabled>
                 Choose a suburb
@@ -91,7 +92,7 @@ export function SuburbSearchForm() {
               strokeWidth="2"
               strokeLinecap="round"
               strokeLinejoin="round"
-              className="pointer-events-none shrink-0 text-muted"
+              className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-muted"
             >
               <path d="M4 6l4 4 4-4" />
             </svg>
