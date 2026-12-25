@@ -39,9 +39,7 @@ describe("ResultsPage", () => {
       mockMatchMedia(true);
       renderApp("/results?suburb=North+Melbourne");
       await waitFor(() =>
-        expect(
-          screen.getByRole("heading", { level: 1 }),
-        ).toBeInTheDocument(),
+        expect(screen.getByRole("heading", { level: 1 })).toBeInTheDocument(),
       );
       expect(document.title).toBe(
         "Aged care homes in North Melbourne | Compare Cares",
@@ -198,9 +196,7 @@ describe("ResultsPage", () => {
       );
       renderApp("/results?facility=1");
       await waitFor(() =>
-        expect(
-          screen.getByText(/couldn't load the page/i),
-        ).toBeInTheDocument(),
+        expect(screen.getByText(/couldn't load the page/i)).toBeInTheDocument(),
       );
       expect(
         screen.queryByText(/can't find that page/i),
