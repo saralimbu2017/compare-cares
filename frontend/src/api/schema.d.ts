@@ -181,10 +181,17 @@ export interface components {
             submitted_at: string;
             contact_email: string | null;
         };
+        Review: {
+            id: number;
+            author_name: string;
+            body: string;
+            /** Format: date-time */
+            created_at: string;
+        };
         Error: {
             error: {
                 /** @enum {string} */
-                code: "missing_parameter" | "invalid_json" | "invalid_credentials" | "invalid_csrf_token" | "not_found" | "not_logged_in" | "not_allowed" | "validation_failed" | "server_error";
+                code: "missing_parameter" | "invalid_json" | "invalid_credentials" | "invalid_csrf_token" | "not_found" | "not_logged_in" | "not_allowed" | "validation_failed" | "already_reviewed" | "server_error";
                 message: string;
             };
         };

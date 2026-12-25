@@ -256,6 +256,14 @@ components:
               format: date-time
             contact_email:
               type: [string, "null"]
+    Review:
+      type: object
+      required: [id, author_name, body, created_at]
+      properties:
+        id: { type: integer }
+        author_name: { type: string }
+        body: { type: string }
+        created_at: { type: string, format: date-time }
     Error:
       type: object
       required: [error]
@@ -275,5 +283,6 @@ components:
                 - not_logged_in
                 - not_allowed
                 - validation_failed
+                - already_reviewed
                 - server_error
             message: { type: string }

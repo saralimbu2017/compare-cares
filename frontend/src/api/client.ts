@@ -4,6 +4,7 @@ export type Facility = components["schemas"]["Facility"];
 export type HomeListing = components["schemas"]["HomeListing"];
 export type User = components["schemas"]["User"];
 export type Credentials = components["schemas"]["Credentials"];
+export type Review = components["schemas"]["Review"];
 type Session = components["schemas"]["Session"];
 type ErrorBody = components["schemas"]["Error"];
 type ErrorCode = ErrorBody["error"]["code"] | "unknown";
@@ -114,4 +115,21 @@ export async function reviewHome(
 export async function listMyHomes(): Promise<HomeListing[]> {
   const body = await getJson<{ homes: HomeListing[] }>("/my-homes");
   return body.homes;
+}
+
+export async function listReviews(facilityId: number): Promise<Review[]> {
+  const body = await getJson<{ reviews: Review[] }>(
+    `/facilities/${facilityId}/reviews`,
+  );
+  return body.reviews;
+}
+
+export async function addReview(
+  facilityId: number,
+  body: string,
+): Promise<Review> {
+  const response = await send("POST", `/facilities/${facilityId}/reviews`, {
+    body,
+  });
+  return (await response.json()) as Review;
 }

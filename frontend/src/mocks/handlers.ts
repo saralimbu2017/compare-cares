@@ -1,5 +1,5 @@
 import { http, HttpResponse } from "msw";
-import type { Facility, HomeListing, User } from "../api/client";
+import type { Facility, HomeListing, Review, User } from "../api/client";
 
 export const lotus: Facility = {
   id: 1,
@@ -66,6 +66,13 @@ export const sara: User = {
   account_type: "general",
 };
 
+export const sampleReview: Review = {
+  id: 1,
+  author_name: "sara@example.com",
+  body: "A great place to live.",
+  created_at: "2026-12-25T00:00:00.000Z",
+};
+
 export const lotusListing: HomeListing = {
   ...lotus,
   status: "pending",
@@ -103,6 +110,12 @@ export const handlers = [
         ),
   ),
   http.get("*/api/v1/my-homes", () => HttpResponse.json({ homes: [] })),
+  http.get("*/api/v1/facilities/:id/reviews", () =>
+    HttpResponse.json({ reviews: [] }),
+  ),
+  http.post("*/api/v1/facilities/:id/reviews", () =>
+    HttpResponse.json(sampleReview, { status: 201 }),
+  ),
   http.get("*/api/v1/admin/homes", () =>
     HttpResponse.json({ homes: [lotusListing] }),
   ),

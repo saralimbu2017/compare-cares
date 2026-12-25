@@ -1,4 +1,4 @@
-import { useEffect, useInsertionEffect, useRef } from "react";
+import { type ReactNode, useEffect, useInsertionEffect, useRef } from "react";
 import { Dialog, Heading, Modal, ModalOverlay } from "react-aria-components";
 import type { Facility } from "../../api/client";
 import { formatMoney } from "../../lib/formatMoney";
@@ -21,6 +21,7 @@ interface DetailsPanelProps {
   isCompareFull: boolean;
   onToggleCompare: () => void;
   onClose: () => void;
+  children?: ReactNode;
 }
 
 function comparison(value: number, average: number, suburb: string): string {
@@ -36,6 +37,7 @@ export function DetailsPanel({
   isCompareFull,
   onToggleCompare,
   onClose,
+  children,
 }: DetailsPanelProps) {
   const restoreTargetRef = useRef<HTMLElement | null>(null);
 
@@ -206,6 +208,7 @@ export function DetailsPanel({
                     </div>
                   </div>
                 </div>
+                {children && <div className="mt-6">{children}</div>}
               </div>
               <div className="shrink-0 border-t border-line p-4">
                 <div className="flex items-center gap-3">
