@@ -117,4 +117,11 @@ describe("ResultsTabs", () => {
     );
     expect(screen.getByRole("status")).toHaveTextContent(/comparing 3 homes/i);
   });
+
+  it("renders the optional header above the tabs", () => {
+    render(
+      <ResultsTabs {...defaults} header={<div>Suburb header</div>} />,
+    );
+    expect(screen.getByText("Suburb header")).toBeInTheDocument();
+  });
 });
