@@ -1,6 +1,9 @@
 import type { components } from "./schema";
 
 export type Facility = components["schemas"]["Facility"];
+export type User = components["schemas"]["User"];
+export type Credentials = components["schemas"]["Credentials"];
+type Session = components["schemas"]["Session"];
 type ErrorBody = components["schemas"]["Error"];
 type ErrorCode = ErrorBody["error"]["code"] | "unknown";
 
@@ -16,10 +19,13 @@ export class ApiError extends Error {
   }
 }
 
-async function getJson<T>(path: string): Promise<T> {
+async function request(path: string, init?: RequestInit): Promise<Response> {
+  const headers = new Headers(init?.headers);
+  headers.set("Accept", "application/json");
   const response = await fetch(`/api/v1${path}`, {
+    ...init,
     credentials: "same-origin",
-    headers: { Accept: "application/json" },
+    headers,
   });
 
   if (!response.ok) {
@@ -32,7 +38,25 @@ async function getJson<T>(path: string): Promise<T> {
     );
   }
 
+  return response;
+}
+
+async function getJson<T>(path: string): Promise<T> {
+  const response = await request(path);
   return (await response.json()) as T;
+}
+
+// Sends a request that changes something. The token is fetched just before, so
+// it's right even if the visitor logged in or out in another tab.
+async function send(
+  method: "POST" | "DELETE",
+  path: string,
+  body?: Credentials,
+): Promise<Response> {
+  const { csrf_token } = await getJson<Session>("/me");
+  const headers = new Headers({ "X-CSRF-Token": csrf_token });
+  if (body) headers.set("Content-Type", "application/json");
+  return request(path, { method, headers, body: JSON.stringify(body) });
 }
 
 export async function searchSuburbs(query: string): Promise<string[]> {
@@ -51,4 +75,24 @@ export async function listFacilities(suburb: string): Promise<Facility[]> {
 
 export function getFacility(id: number): Promise<Facility> {
   return getJson<Facility>(`/facilities/${id}`);
+}
+
+/** The logged-in user, or null for a visitor. */
+export async function getCurrentUser(): Promise<User | null> {
+  const session = await getJson<Session>("/me");
+  return session.user;
+}
+
+export async function logIn(credentials: Credentials): Promise<User | null> {
+  const response = await send("POST", "/session", credentials);
+  return ((await response.json()) as Session).user;
+}
+
+export async function signUp(credentials: Credentials): Promise<User | null> {
+  const response = await send("POST", "/users", credentials);
+  return ((await response.json()) as Session).user;
+}
+
+export async function logOut(): Promise<void> {
+  await send("DELETE", "/session");
 }

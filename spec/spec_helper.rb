@@ -44,8 +44,32 @@ module AppHelpers
   end
 end
 
+# For specs in spec/api, which send and receive JSON.
+module JsonRequestHelpers
+  def json_body
+    JSON.parse(last_response.body)
+  end
+
+  def fetch_csrf_token
+    get "/api/v1/me"
+    json_body.fetch("csrf_token")
+  end
+
+  # Sends JSON with a valid CSRF token, as the React app does.
+  def api_post(path, details)
+    send_json(:post, path, JSON.generate(details))
+  end
+
+  def send_json(verb, path, body, token: fetch_csrf_token)
+    headers = { "CONTENT_TYPE" => "application/json" }
+    headers["HTTP_X_CSRF_TOKEN"] = token if token
+    public_send(verb, path, body, headers)
+  end
+end
+
 RSpec.configure do |config|
   config.include AppHelpers
+  config.include JsonRequestHelpers, file_path: %r{spec/api}
   config.example_status_persistence_file_path = ".rspec_status"
   config.disable_monkey_patching!
   config.order = :random

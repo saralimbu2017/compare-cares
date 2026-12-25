@@ -2,28 +2,30 @@ require "sinatra/base"
 require "json"
 require_relative "../config/session_settings"
 require_relative "../helpers/auth_helpers"
+require_relative "../helpers/api_helpers"
 require_relative "../serializers/facility_serializer"
 
 module Api
   class V1 < Sinatra::Base
     register SessionSettings
-    helpers AuthHelpers
+    helpers AuthHelpers, ApiHelpers
 
     set :show_exceptions, false
     set :raise_errors, false
 
+    # The React dev server forwards requests here with its own Origin header.
+    # Without this, Sinatra would drop the session on every POST from it.
+    set :protection, permitted_origins: ["http://localhost:5173"] if development?
+
+    # :report only marks a request that has a bad token. The before block below
+    # is what rejects it, so the reply can be JSON. Don't remove either one.
+    use Rack::Protection::AuthenticityToken, reaction: :report
+
     before do
       content_type :json
-    end
+      next unless env["protection.failed"]
 
-    helpers do
-      def render_json(body, status = 200)
-        halt status, body.to_json
-      end
-
-      def render_error(code, message, status:)
-        halt status, { error: { code: code, message: message } }.to_json
-      end
+      render_error("invalid_csrf_token", "Missing or invalid CSRF token", status: 403)
     end
 
     get "/facilities" do
@@ -53,6 +55,36 @@ module Api
                         .limit(6)
                         .map(&:location)
       render_json(suburbs: suburbs)
+    end
+
+    get "/me" do
+      cache_control :no_store
+      render_json(session_body)
+    end
+
+    post "/session" do
+      details = json_params
+      user = User.find_by(email: details["email"].to_s.downcase.strip)
+      unless user&.authenticate(details["password"].to_s)
+        render_error("invalid_credentials", "Invalid email or password", status: 401)
+      end
+
+      start_session_for(user)
+      render_json(session_body)
+    end
+
+    delete "/session" do
+      session.clear
+      halt 204
+    end
+
+    post "/users" do
+      details = json_params
+      user = User.new(email: details["email"].to_s, password: details["password"].to_s)
+      render_error("validation_failed", user.errors.full_messages.to_sentence, status: 422) unless user.save
+
+      start_session_for(user)
+      render_json(session_body, 201)
     end
 
     not_found do

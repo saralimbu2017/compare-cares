@@ -1,8 +1,16 @@
 import { http, HttpResponse } from "msw";
 import { describe, expect, it } from "vitest";
-import { lotus } from "../mocks/handlers";
+import { lotus, sara } from "../mocks/handlers";
 import { server } from "../mocks/server";
-import { getFacility, listFacilities, searchSuburbs } from "./client";
+import {
+  getCurrentUser,
+  getFacility,
+  listFacilities,
+  logIn,
+  logOut,
+  searchSuburbs,
+  signUp,
+} from "./client";
 
 describe("API client", () => {
   it("sends the search text as q and returns the suburb names", async () => {
@@ -41,5 +49,67 @@ describe("API client", () => {
       status: 502,
       code: "unknown",
     });
+  });
+});
+
+describe("logging in and out", () => {
+  const details = { email: "sara@example.com", password: "password123" };
+
+  it("returns null when nobody is logged in", async () => {
+    expect(await getCurrentUser()).toBeNull();
+  });
+
+  it("sends the login details as JSON with the CSRF token", async () => {
+    let request: Request | undefined;
+    server.use(
+      http.post("*/api/v1/session", ({ request: received }) => {
+        request = received.clone();
+        return HttpResponse.json({ user: sara, csrf_token: "new-token" });
+      }),
+    );
+
+    expect(await logIn(details)).toEqual(sara);
+    expect(request?.headers.get("X-CSRF-Token")).toBe("test-token");
+    expect(request?.headers.get("Content-Type")).toBe("application/json");
+    expect(await request?.json()).toEqual(details);
+  });
+
+  it("throws the API's message when the password is wrong", async () => {
+    server.use(
+      http.post("*/api/v1/session", () =>
+        HttpResponse.json(
+          {
+            error: {
+              code: "invalid_credentials",
+              message: "Invalid email or password",
+            },
+          },
+          { status: 401 },
+        ),
+      ),
+    );
+
+    await expect(logIn(details)).rejects.toMatchObject({
+      status: 401,
+      code: "invalid_credentials",
+      message: "Invalid email or password",
+    });
+  });
+
+  it("returns the new user after sign-up", async () => {
+    expect(await signUp(details)).toEqual(sara);
+  });
+
+  it("sends the CSRF token when logging out", async () => {
+    let token: string | null = null;
+    server.use(
+      http.delete("*/api/v1/session", ({ request }) => {
+        token = request.headers.get("X-CSRF-Token");
+        return new HttpResponse(null, { status: 204 });
+      }),
+    );
+
+    await logOut();
+    expect(token).toBe("test-token");
   });
 });

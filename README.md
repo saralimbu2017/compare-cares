@@ -107,13 +107,19 @@ Commit the migration together with the updated db/schema.rb; CI fails if they do
 
 ## API
 
-The read-only JSON API lives at `/api/v1` and is described in [`docs/openapi.yaml`](docs/openapi.yaml).
+The JSON API lives at `/api/v1` and is described in [`docs/openapi.yaml`](docs/openapi.yaml).
 
 | Endpoint | Returns |
 |---|---|
 | `GET /api/v1/suburbs?q=nor` | Up to 6 suburb names that contain the query, alphabetical |
 | `GET /api/v1/facilities?suburb=North%20Melbourne` | All facilities in that suburb, ordered by name |
 | `GET /api/v1/facilities/:id` | One facility |
+| `GET /api/v1/me` | The logged-in user (or `null`) and a CSRF token |
+| `POST /api/v1/session` | Logs in |
+| `DELETE /api/v1/session` | Logs out |
+| `POST /api/v1/users` | Creates an account and logs in |
+
+Every `POST` and `DELETE` needs an `X-CSRF-Token` header with the token from `GET /api/v1/me`.
 
 All errors use the same JSON shape:
 
@@ -136,7 +142,8 @@ main.rb              App setup, helpers and static routes
 config/database.yml  Database connection (reads environment variables)
 config/session_settings.rb  Login cookie settings, shared by the old pages and the API
 helpers/auth_helpers.rb     Login helpers, shared by both
-api/v1.rb            Read-only JSON API (suburbs and facilities endpoints)
+helpers/api_helpers.rb      Reads JSON requests and builds JSON replies
+api/v1.rb            JSON API: suburbs, facilities and login
 serializers/         Converts ActiveRecord models to JSON-ready hashes
 frontend/            frontend application of the project
 routes/              Listings, details, compare and chart routes

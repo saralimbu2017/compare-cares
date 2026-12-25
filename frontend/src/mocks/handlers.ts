@@ -1,5 +1,5 @@
 import { http, HttpResponse } from "msw";
-import type { Facility } from "../api/client";
+import type { Facility, User } from "../api/client";
 
 export const lotus: Facility = {
   id: 1,
@@ -13,7 +13,23 @@ export const lotus: Facility = {
   services: ["Food", "Gym"],
 };
 
+export const sara: User = { id: 1, email: "sara@example.com" };
+
 export const handlers = [
+  // A visitor by default. Tests that need a logged-in user override this.
+  http.get("*/api/v1/me", () =>
+    HttpResponse.json({ user: null, csrf_token: "test-token" }),
+  ),
+  http.post("*/api/v1/session", () =>
+    HttpResponse.json({ user: sara, csrf_token: "new-token" }),
+  ),
+  http.delete(
+    "*/api/v1/session",
+    () => new HttpResponse(null, { status: 204 }),
+  ),
+  http.post("*/api/v1/users", () =>
+    HttpResponse.json({ user: sara, csrf_token: "new-token" }, { status: 201 }),
+  ),
   http.get("*/api/v1/suburbs", () =>
     HttpResponse.json({ suburbs: ["North Melbourne", "Northcote"] }),
   ),
