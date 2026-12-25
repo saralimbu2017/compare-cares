@@ -38,11 +38,9 @@ module Routes
 
       app.get '/services/:id' do
         redirect '/login' unless logged_in?
-        begin
-          @aged_care = AgedCare.includes(:services).find(params[:id])
-        rescue ActiveRecord::RecordNotFound
-          halt 404
-        end
+        @aged_care = AgedCare.includes(:services).find_by(id: params[:id])
+        halt 404 unless @aged_care
+        halt 404 unless @aged_care.status == "approved" || @aged_care.user_id == current_user.id
         erb :services_listing, layout: :layout_services
       end
 

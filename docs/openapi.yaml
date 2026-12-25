@@ -119,6 +119,58 @@ paths:
         "403": { $ref: "#/components/responses/Error" }
         "422": { $ref: "#/components/responses/Error" }
 
+  /admin/homes:
+    get:
+      operationId: listPendingHomes
+      summary: List homes waiting for approval (admins only)
+      responses:
+        "200":
+          description: Pending homes ordered by submission date
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [homes]
+                properties:
+                  homes:
+                    type: array
+                    items: { $ref: "#/components/schemas/HomeListing" }
+        "401": { $ref: "#/components/responses/Error" }
+        "403": { $ref: "#/components/responses/Error" }
+
+  /admin/homes/{id}:
+    patch:
+      operationId: reviewHome
+      summary: Approve or reject a home (admins only)
+      parameters:
+        - $ref: "#/components/parameters/CsrfToken"
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [status]
+              properties:
+                status:
+                  type: string
+                  enum: [approved, rejected]
+      responses:
+        "200":
+          description: The updated home
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/HomeListing" }
+        "400": { $ref: "#/components/responses/Error" }
+        "401": { $ref: "#/components/responses/Error" }
+        "403": { $ref: "#/components/responses/Error" }
+        "404": { $ref: "#/components/responses/Error" }
+        "422": { $ref: "#/components/responses/Error" }
+
 components:
   parameters:
     CsrfToken:
@@ -187,6 +239,20 @@ components:
         services:
           type: array
           items: { type: string }
+    HomeListing:
+      allOf:
+        - $ref: "#/components/schemas/Facility"
+        - type: object
+          required: [status, submitted_at, contact_email]
+          properties:
+            status:
+              type: string
+              enum: [pending, approved, rejected]
+            submitted_at:
+              type: string
+              format: date-time
+            contact_email:
+              type: [string, "null"]
     Error:
       type: object
       required: [error]
@@ -203,6 +269,8 @@ components:
                 - invalid_credentials
                 - invalid_csrf_token
                 - not_found
+                - not_logged_in
+                - not_allowed
                 - validation_failed
                 - server_error
             message: { type: string }

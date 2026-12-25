@@ -8,7 +8,7 @@ module Routes
 
       app.post '/listings' do
         @location = params['location'].to_s.strip
-        @agecares = AgedCare.where('LOWER(location) = LOWER(?)', @location)
+        @agecares = AgedCare.approved.where('LOWER(location) = LOWER(?)', @location)
         erb :listings, layout: :layout_listings
       end
     end

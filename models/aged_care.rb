@@ -11,6 +11,8 @@ class AgedCare < ActiveRecord::Base
                          numericality: { only_integer: true, greater_than_or_equal_to: 0, allow_nil: true }
   validates :currency, inclusion: { in: CURRENCIES }
 
+  scope :approved, -> { where(status: "approved") }
+
   # Error messages say "Cost …", not "Cost cents …".
   def self.human_attribute_name(attribute, options = {})
     attribute.to_s == "cost_cents" ? "Cost" : super

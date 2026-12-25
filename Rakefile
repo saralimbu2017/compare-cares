@@ -5,6 +5,8 @@ require "sinatra/activerecord/rake"
 RSpec::Core::RakeTask.new(:spec)
 task default: :spec
 
+Dir.glob("lib/tasks/*.rake").each { |r| load r }
+
 # sinatra-activerecord provides the standard database tasks:
 #   rake db:create db:migrate db:seed      build a database from scratch
 #   rake db:drop                           delete it

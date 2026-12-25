@@ -20,6 +20,15 @@ module ApiHelpers
     render_error("invalid_json", "Request body must be a JSON object", status: 400)
   end
 
+  def require_login
+    render_error("not_logged_in", "You must be logged in", status: 401) unless logged_in?
+  end
+
+  def require_admin
+    require_login
+    render_error("not_allowed", "Admins only", status: 403) unless current_user.admin?
+  end
+
   # Who is logged in, and the token to send with the next POST or DELETE.
   def session_body
     user = current_user

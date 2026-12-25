@@ -4,6 +4,7 @@ require_relative "../config/session_settings"
 require_relative "../helpers/auth_helpers"
 require_relative "../helpers/api_helpers"
 require_relative "../serializers/facility_serializer"
+require_relative "../routes/api/admin"
 
 module Api
   class V1 < Sinatra::Base
@@ -28,18 +29,21 @@ module Api
       render_error("invalid_csrf_token", "Missing or invalid CSRF token", status: 403)
     end
 
+    register Api::Admin
+
     get "/facilities" do
       suburb = params[:suburb].to_s.strip
       render_error("missing_parameter", "suburb is required", status: 400) if suburb.empty?
 
-      facilities = AgedCare.includes(:services)
+      facilities = AgedCare.approved
+                           .includes(:services)
                            .where("LOWER(location) = LOWER(?)", suburb)
                            .order(:name, :id)
       render_json(facilities: facilities.map { |f| FacilitySerializer.call(f) })
     end
 
     get "/facilities/:id", mustermann_opts: { capture: { id: /\d+/ } } do
-      facility = AgedCare.includes(:services).find_by(id: params[:id])
+      facility = AgedCare.approved.includes(:services).find_by(id: params[:id])
       render_error("not_found", "Not found", status: 404) unless facility
       render_json(FacilitySerializer.call(facility))
     end
@@ -48,7 +52,8 @@ module Api
       q = params[:q].to_s.strip
       render_json(suburbs: []) if q.empty?
 
-      suburbs = AgedCare.select('MIN(location COLLATE "C") AS location')
+      suburbs = AgedCare.approved
+                        .select('MIN(location COLLATE "C") AS location')
                         .group("LOWER(location)")
                         .where("location ILIKE ?", "%#{AgedCare.sanitize_sql_like(q)}%")
                         .order(Arel.sql('LOWER(location) COLLATE "C"'))

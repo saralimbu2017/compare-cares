@@ -118,14 +118,26 @@ The JSON API lives at `/api/v1` and is described in [`docs/openapi.yaml`](docs/o
 | `POST /api/v1/session` | Logs in |
 | `DELETE /api/v1/session` | Logs out |
 | `POST /api/v1/users` | Creates an account and logs in |
+| `GET /api/v1/admin/homes` | Lists homes waiting for approval (admins only) |
+| `PATCH /api/v1/admin/homes/:id` | Approves or rejects a home (admins only) |
 
-Every `POST` and `DELETE` needs an `X-CSRF-Token` header with the token from `GET /api/v1/me`.
+Every `POST`, `PATCH` and `DELETE` needs an `X-CSRF-Token` header with the token from `GET /api/v1/me`.
 
 All errors use the same JSON shape:
 
 ```json
 { "error": { "code": "not_found", "message": "Not found" } }
 ```
+
+## Approving homes
+
+New homes added through the web form or API are hidden until an admin approves them. To make an existing account an admin:
+
+```sh
+bundle exec rake admin:promote EMAIL=you@example.com
+```
+
+Then log in as that account and use `GET /api/v1/admin/homes` to list homes waiting for review, and `PATCH /api/v1/admin/homes/:id` with `{"status":"approved"}` or `{"status":"rejected"}` to decide each one.
 
 ## Security
 

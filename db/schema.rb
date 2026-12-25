@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_18_055830) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_25_000001) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -32,10 +32,13 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_18_055830) do
     t.string "street_address", limit: 200
     t.bigint "cost_cents", null: false
     t.string "currency", limit: 3, default: "AUD", null: false
+    t.string "status", limit: 20, default: "pending", null: false
     t.index "lower((location)::text)", name: "index_aged_cares_on_lower_location"
+    t.index ["status"], name: "index_aged_cares_on_status"
     t.index ["user_id"], name: "index_aged_cares_on_user_id"
     t.check_constraint "cost_cents >= 0", name: "aged_cares_cost_cents_not_negative"
     t.check_constraint "currency::text ~ '^[A-Z]{3}$'::text", name: "aged_cares_currency_iso_code"
+    t.check_constraint "status::text = ANY (ARRAY['pending'::character varying, 'approved'::character varying, 'rejected'::character varying]::text[])", name: "aged_cares_status_known"
   end
 
   create_table "services", force: :cascade do |t|
@@ -48,7 +51,9 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_18_055830) do
     t.string "password_digest", null: false
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
+    t.string "account_type", limit: 20, default: "general", null: false
     t.index ["email"], name: "index_users_on_email", unique: true
+    t.check_constraint "account_type::text = ANY (ARRAY['general'::character varying, 'home'::character varying, 'admin'::character varying]::text[])", name: "users_account_type_known"
   end
 
   add_foreign_key "aged_care_services", "aged_cares", on_delete: :cascade

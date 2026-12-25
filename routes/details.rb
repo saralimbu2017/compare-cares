@@ -2,11 +2,8 @@ module Routes
   module Details
     def self.registered(app)
       app.get '/details/:id' do
-        begin
-          @aged_care = AgedCare.find(params[:id])
-        rescue ActiveRecord::RecordNotFound
-          halt 404
-        end
+        @aged_care = AgedCare.approved.find_by(id: params[:id])
+        halt 404 unless @aged_care
 
         @services = @aged_care.services
 

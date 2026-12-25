@@ -28,7 +28,8 @@ ActiveRecord::Base.transaction do
       location: attrs[:location],
       cost_cents: attrs[:cost] * 100,
       services: services,
-      rating: services.size
+      rating: services.size,
+      status: "approved"
     )
   end
 end
