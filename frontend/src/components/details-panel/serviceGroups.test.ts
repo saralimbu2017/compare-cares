@@ -39,4 +39,21 @@ describe("groupServices", () => {
     const result = groupServices([]);
     expect(result.size).toBe(0);
   });
+
+  it("gives every service in Service::NAMES a group other than Other", () => {
+    const allServices = [
+      "Food",
+      "Room",
+      "Physio Therapy",
+      "Gym",
+      "Housekeeping",
+      "Movie Theatre",
+      "Swimming Pool",
+      "Outings",
+      "Bowling",
+      "Library and Internet",
+    ];
+    const result = groupServices(allServices);
+    expect(result.has("Other")).toBe(false);
+  });
 });

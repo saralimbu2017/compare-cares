@@ -2,6 +2,7 @@ import { lazy } from "react";
 import { Route, Routes } from "react-router";
 import { HomePage } from "../pages/home/HomePage";
 import { NotFoundPage } from "../pages/not-found/NotFoundPage";
+import { ResultsPage } from "../pages/results/ResultsPage";
 import { ScrollManager } from "./ScrollManager";
 
 const PreviewPage = import.meta.env.DEV
@@ -16,6 +17,7 @@ export function AppRoutes() {
       <ScrollManager />
       <Routes>
         <Route path="/" element={<HomePage />} />
+        <Route path="/results" element={<ResultsPage />} />
         {PreviewPage && <Route path="/preview" element={<PreviewPage />} />}
         <Route path="*" element={<NotFoundPage />} />
       </Routes>

@@ -9,6 +9,7 @@ interface ResultsTabsProps {
   onTabChange: (tab: "facilities" | "compare") => void;
   facilitiesPanel: ReactNode;
   comparePanel: ReactNode;
+  header?: ReactNode;
 }
 
 function statusMessage(
@@ -34,6 +35,7 @@ export function ResultsTabs({
   onTabChange,
   facilitiesPanel,
   comparePanel,
+  header,
 }: ResultsTabsProps) {
   return (
     <Tabs
@@ -45,26 +47,29 @@ export function ResultsTabs({
       }}
       className="flex flex-col"
     >
-      <TabList
-        aria-label="Results"
-        className="grid grid-cols-2 rounded-full bg-mist p-1"
-      >
-        <Tab
-          id="facilities"
-          className="flex min-h-11 items-center justify-center rounded-full px-4 text-center text-sm font-medium text-navy data-[selected]:bg-white data-[selected]:shadow-sm"
+      <div className="sticky top-0 z-10 bg-white">
+        {header}
+        <TabList
+          aria-label="Results"
+          className="grid grid-cols-2 rounded-full bg-mist p-1"
         >
-          Facilities ({facilityCount})
-        </Tab>
-        <Tab
-          id="compare"
-          className="flex min-h-11 items-center justify-center rounded-full px-4 text-center text-sm font-medium text-navy data-[selected]:bg-white data-[selected]:shadow-sm"
-        >
-          Compare ({compareCount}/{MAX_COMPARE})
-        </Tab>
-      </TabList>
-      <p role="status" className="mt-2 text-sm text-muted">
-        {statusMessage(compareCount, selectedTab)}
-      </p>
+          <Tab
+            id="facilities"
+            className="flex min-h-11 items-center justify-center rounded-full px-4 text-center text-sm font-medium text-navy data-[selected]:bg-white data-[selected]:shadow-sm"
+          >
+            Facilities ({facilityCount})
+          </Tab>
+          <Tab
+            id="compare"
+            className="flex min-h-11 items-center justify-center rounded-full px-4 text-center text-sm font-medium text-navy data-[selected]:bg-white data-[selected]:shadow-sm"
+          >
+            Compare ({compareCount}/{MAX_COMPARE})
+          </Tab>
+        </TabList>
+        <p role="status" className="mt-2 text-sm text-muted">
+          {statusMessage(compareCount, selectedTab)}
+        </p>
+      </div>
       <TabPanel id="facilities" className="mt-4">
         {facilitiesPanel}
       </TabPanel>
