@@ -15,7 +15,7 @@ export function SiteHeader({ currentPath }: SiteHeaderProps) {
         Skip to main content
       </a>
 
-      <div className="mx-auto flex max-w-5xl items-center justify-between px-3 py-2 sm:px-4 sm:py-3">
+      <div className="mx-auto flex max-w-[1200px] items-center justify-between px-4 py-2 sm:py-3 lg:px-6">
         <Link
           to="/"
           className="flex min-h-11 items-center gap-2 font-display text-base font-bold text-navy hover:text-navy-dark lg:text-lg"
@@ -48,12 +48,12 @@ export function SiteHeader({ currentPath }: SiteHeaderProps) {
               </Link>
             </li>
             <li>
-              <a
-                href="/#how-it-works"
+              <Link
+                to="/#how-it-works"
                 className="flex min-h-11 items-center rounded-md px-3 text-navy hover:text-navy-dark"
               >
                 How it works
-              </a>
+              </Link>
             </li>
             <li>
               <a
@@ -75,12 +75,7 @@ export function SiteHeader({ currentPath }: SiteHeaderProps) {
         </nav>
 
         <div className="flex shrink-0 items-center gap-1 sm:gap-2">
-          <LinkButton
-            href="/login"
-            variant="text"
-            size="md"
-            className="hidden sm:inline-flex"
-          >
+          <LinkButton href="/login" variant="text" size="md">
             Log in
           </LinkButton>
           <LinkButton href="/signup" variant="primary" size="md">
