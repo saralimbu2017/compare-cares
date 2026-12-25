@@ -37,7 +37,7 @@ describe("PendingHomesPage", () => {
     it("shows not-found for a visitor", async () => {
       renderApp("/admin/homes");
       expect(
-        await screen.findByRole("heading", { name: "Page not found" }),
+        await screen.findByRole("heading", { name: "We can't find that page" }),
       ).toBeInTheDocument();
     });
 
@@ -52,7 +52,7 @@ describe("PendingHomesPage", () => {
       );
       renderApp("/admin/homes");
       expect(
-        await screen.findByRole("heading", { name: "Page not found" }),
+        await screen.findByRole("heading", { name: "We can't find that page" }),
       ).toBeInTheDocument();
     });
 
@@ -67,7 +67,7 @@ describe("PendingHomesPage", () => {
       );
       renderApp("/admin/homes");
       expect(
-        await screen.findByRole("heading", { name: "Page not found" }),
+        await screen.findByRole("heading", { name: "We can't find that page" }),
       ).toBeInTheDocument();
     });
   });
@@ -88,11 +88,10 @@ describe("PendingHomesPage", () => {
         ),
       );
       renderApp("/admin/homes");
-      await screen.findByText("Homes to approve");
-      const cards = screen.getAllByRole("article");
-      expect(within(cards[0]).getByText("Autumn Grove")).toBeInTheDocument();
+      const [firstCard, secondCard] = await screen.findAllByRole("article");
+      expect(within(firstCard!).getByText("Autumn Grove")).toBeInTheDocument();
       expect(
-        within(cards[1]).getByText("Lotus Retirement Home"),
+        within(secondCard!).getByText("Lotus Retirement Home"),
       ).toBeInTheDocument();
     });
 
