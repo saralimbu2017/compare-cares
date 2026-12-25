@@ -121,11 +121,21 @@ All errors use the same JSON shape:
 { "error": { "code": "not_found", "message": "Not found" } }
 ```
 
+## Security
+
+- Passwords are hashed with bcrypt.
+- Every form is protected against cross-site request forgery (CSRF).
+- The login cookie can't be read by JavaScript, isn't sent with forms from other sites, and is HTTPS-only in production.
+- Login, sign-up and logout start a new, empty session.
+- `SESSION_SECRET` is required in production.
+
 ## Project structure
 
 ```
 main.rb              App setup, helpers and static routes
 config/database.yml  Database connection (reads environment variables)
+config/session_settings.rb  Login cookie settings, shared by the old pages and the API
+helpers/auth_helpers.rb     Login helpers, shared by both
 api/v1.rb            Read-only JSON API (suburbs and facilities endpoints)
 serializers/         Converts ActiveRecord models to JSON-ready hashes
 frontend/            frontend application of the project

@@ -8,7 +8,7 @@ module Routes
       app.post '/signup' do
         user = User.new(email: params[:user_email], password: params[:user_password])
         if user.save
-          session[:user_id] = user.id
+          start_session_for(user)
           redirect '/services'
         else
           status 422
@@ -24,7 +24,7 @@ module Routes
       app.post '/session' do
         user = User.find_by(email: params[:user_email].to_s.downcase.strip)
         if user && user.authenticate(params[:user_password])
-          session[:user_id] = user.id
+          start_session_for(user)
           redirect '/services'
         else
           status 401
@@ -34,7 +34,7 @@ module Routes
       end
 
       app.delete '/session' do
-        session[:user_id] = nil
+        session.clear
         redirect '/login'
       end
     end

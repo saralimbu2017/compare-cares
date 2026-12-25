@@ -2,11 +2,12 @@ require 'dotenv/load'
 require 'sinatra/base'
 require 'erubi'
 require 'sinatra/activerecord'
-require 'securerandom'
 require_relative 'models/aged_care'
 require_relative 'models/aged_care_service'
 require_relative 'models/service'
 require_relative 'models/user'
+require_relative 'config/session_settings'
+require_relative 'helpers/auth_helpers'
 require_relative 'routes/auth'
 require_relative 'routes/listings'
 require_relative 'routes/compare'
@@ -19,30 +20,13 @@ require_relative 'helpers/money_helper'
 
 class CompareCares < Sinatra::Base
   register Sinatra::ActiveRecordExtension
+  register SessionSettings
 
-  raise "SESSION_SECRET env var is not set" if production? && ENV["SESSION_SECRET"].to_s.strip.empty?
-
-  enable :sessions
-  set :session_secret, ENV.fetch("SESSION_SECRET", SecureRandom.hex(64))
   use Rack::Protection::AuthenticityToken unless test?
   set :method_override, true
   set :erb, escape_html: true
 
-  helpers MoneyHelper
-
-  helpers do
-    def current_user
-      User.find_by(id: session[:user_id])
-    end
-
-    def logged_in?
-      !current_user.nil?
-    end
-
-    def csrf_token
-      Rack::Protection::AuthenticityToken.token(session)
-    end
-  end
+  helpers MoneyHelper, AuthHelpers
 
   register Routes::Auth
   register Routes::Listings
