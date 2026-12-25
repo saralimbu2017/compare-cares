@@ -217,6 +217,28 @@ describe("ResultsPage", () => {
       );
     });
 
+    it("shows the suburb as the page heading", async () => {
+      renderApp("/results?suburb=North+Melbourne");
+      await waitFor(() =>
+        expect(
+          screen.getByRole("heading", {
+            name: "North Melbourne",
+            level: 1,
+          }),
+        ).toBeInTheDocument(),
+      );
+    });
+
+    it("has a home icon link in the page header", async () => {
+      renderApp("/results?suburb=North+Melbourne");
+      await waitFor(() =>
+        expect(
+          screen.getByRole("article", { name: "Autumn Grove" }),
+        ).toBeInTheDocument(),
+      );
+      expect(screen.getByRole("link", { name: "Home" })).toBeInTheDocument();
+    });
+
     it("shows facility names in the list", async () => {
       renderApp("/results?suburb=North+Melbourne");
       await waitFor(() =>

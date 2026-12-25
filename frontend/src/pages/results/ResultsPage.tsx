@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Link, Navigate, useSearchParams } from "react-router";
+import { Navigate, useSearchParams } from "react-router";
 import { useQuery } from "@tanstack/react-query";
 import type { Facility } from "../../api/client";
 import { ApiError, getFacility } from "../../api/client";
@@ -18,6 +18,7 @@ import { ResultsTabs } from "../../components/results-tabs/ResultsTabs";
 import { SiteFooter } from "../../components/site-footer/SiteFooter";
 import { SiteHeader } from "../../components/site-header/SiteHeader";
 import { ErrorShell } from "./ErrorShell";
+import { PhoneResultsHeader } from "./PhoneResultsHeader";
 import { NotFoundPage } from "../not-found/NotFoundPage";
 
 export function ResultsPage() {
@@ -210,23 +211,11 @@ export function ResultsPage() {
           compareCount={compareIds.length}
           selectedTab={tab}
           onTabChange={setTab}
-          header={
-            <div className="flex items-center gap-3 border-b border-line px-4 py-3">
-              <Link
-                to="/"
-                className="flex min-h-11 items-center text-sm font-medium text-navy"
-              >
-                ← Home
-              </Link>
-              <h1 className="font-display text-lg font-bold text-ink">
-                {displaySuburb}
-              </h1>
-            </div>
-          }
+          header={<PhoneResultsHeader suburb={displaySuburb} />}
           facilitiesPanel={
             <ul className="space-y-3 px-4" aria-label="Facilities">
               {facilities.map((f) => (
-                <li key={f.id}>
+                <li key={f.id} className="scroll-mt-28">
                   <FacilityCard
                     facility={f}
                     isSelected={compareIds.includes(f.id)}
@@ -244,12 +233,14 @@ export function ResultsPage() {
                 facilities={compareFacilities}
                 onRemove={(id) => toggleCompare(id)}
               />
-              <button
-                className="mt-4 w-full rounded-lg border-2 border-dashed border-cloud py-3 text-sm font-medium text-muted hover:border-navy hover:text-navy"
+              <Button
+                variant="secondary"
+                width="full"
+                className="mt-4"
                 onClick={() => setTab("facilities")}
               >
                 + Add or change homes
-              </button>
+              </Button>
             </div>
           }
         />
