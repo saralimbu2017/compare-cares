@@ -13,7 +13,7 @@ RSpec.describe "Login API" do
       log_in(user)
       get "/api/v1/me"
 
-      expect(json_body["user"]).to eq("id" => user.id, "email" => user.email)
+      expect(json_body["user"]).to eq("id" => user.id, "email" => user.email, "account_type" => "general")
     end
   end
 
@@ -24,7 +24,7 @@ RSpec.describe "Login API" do
       api_post "/api/v1/session", email: " SARA@example.com ", password: "password123"
 
       expect(last_response.status).to eq(200)
-      expect(json_body["user"]).to eq("id" => user.id, "email" => "sara@example.com")
+      expect(json_body["user"]).to eq("id" => user.id, "email" => "sara@example.com", "account_type" => "general")
     end
 
     it "also logs in to the old pages" do
@@ -85,7 +85,7 @@ RSpec.describe "Login API" do
       expect(last_response.status).to eq(201)
 
       get "/api/v1/me"
-      expect(json_body["user"]).to eq("id" => User.last.id, "email" => "new@example.com")
+      expect(json_body["user"]).to eq("id" => User.last.id, "email" => "new@example.com", "account_type" => "general")
     end
 
     it "returns 422 with a readable message when the details are invalid" do

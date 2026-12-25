@@ -60,7 +60,7 @@ export const northMelbourneHomes: Facility[] = [
   },
 ];
 
-export const sara: User = { id: 1, email: "sara@example.com" };
+export const sara: User = { id: 1, email: "sara@example.com", account_type: "general" };
 
 export const lotusListing: HomeListing = {
   ...lotus,

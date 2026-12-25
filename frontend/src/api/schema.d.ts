@@ -153,6 +153,8 @@ export interface components {
         User: {
             id: number;
             email: string;
+            /** @enum {string} */
+            account_type: "general" | "home" | "admin";
         };
         Session: {
             user: components["schemas"]["User"] | null;

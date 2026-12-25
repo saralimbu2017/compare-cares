@@ -207,10 +207,13 @@ components:
         password: { type: string, description: At least 8 characters for a new account }
     User:
       type: object
-      required: [id, email]
+      required: [id, email, account_type]
       properties:
         id: { type: integer }
         email: { type: string }
+        account_type:
+          type: string
+          enum: [general, home, admin]
     Session:
       type: object
       required: [user, csrf_token]
