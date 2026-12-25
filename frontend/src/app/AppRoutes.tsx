@@ -1,5 +1,6 @@
 import { lazy } from "react";
 import { Route, Routes } from "react-router";
+import { HomePage } from "../pages/home/HomePage";
 import { NotFoundPage } from "../pages/not-found/NotFoundPage";
 import { ScrollManager } from "./ScrollManager";
 
@@ -14,10 +15,7 @@ export function AppRoutes() {
     <>
       <ScrollManager />
       <Routes>
-        <Route
-          path="/"
-          element={<h1 className="font-display text-navy">Compare Cares</h1>}
-        />
+        <Route path="/" element={<HomePage />} />
         {PreviewPage && <Route path="/preview" element={<PreviewPage />} />}
         <Route path="*" element={<NotFoundPage />} />
       </Routes>

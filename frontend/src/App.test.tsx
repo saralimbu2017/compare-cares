@@ -4,10 +4,13 @@ import App from "./App";
 
 beforeEach(() => window.history.pushState({}, "", "/app/"));
 
-it("shows the Compare Cares heading", () => {
+it("renders the home page at /", () => {
   render(<App />);
 
   expect(
-    screen.getByRole("heading", { name: "Compare Cares" }),
+    screen.getByRole("heading", {
+      name: /find the right aged care home/i,
+      level: 1,
+    }),
   ).toBeInTheDocument();
 });
