@@ -16,7 +16,7 @@ export function AccountLinks() {
         <LinkButton href="/login" variant="text" size="md">
           Log in
         </LinkButton>
-        <LinkButton href="/signup" variant="primary" size="md">
+        <LinkButton to="/signup" variant="primary" size="md">
           Sign up
         </LinkButton>
       </div>

@@ -3,6 +3,7 @@ import { Route, Routes } from "react-router";
 import { HomePage } from "../pages/home/HomePage";
 import { LoginPage } from "../pages/login/LoginPage";
 import { MyHomesPage } from "../pages/my-homes/MyHomesPage";
+import { SignUpPage } from "../pages/signup/SignUpPage";
 import { NotFoundPage } from "../pages/not-found/NotFoundPage";
 import { ResultsPage } from "../pages/results/ResultsPage";
 import { ScrollManager } from "./ScrollManager";
@@ -20,6 +21,7 @@ export function AppRoutes() {
       <Routes>
         <Route path="/" element={<HomePage />} />
         <Route path="/login" element={<LoginPage />} />
+        <Route path="/signup" element={<SignUpPage />} />
         <Route path="/my-homes" element={<MyHomesPage />} />
         <Route path="/results" element={<ResultsPage />} />
         {PreviewPage && <Route path="/preview" element={<PreviewPage />} />}
