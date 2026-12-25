@@ -22,6 +22,33 @@ beforeEach(() => {
 });
 
 describe("ResultsPage", () => {
+  describe("page title", () => {
+    it("sets the document title on phone", async () => {
+      renderApp("/results?suburb=North+Melbourne");
+      // Wait for the full layout (tabs) to confirm data has arrived and the
+      // <title> has been hoisted before reading document.title
+      await waitFor(() =>
+        expect(screen.getByRole("tablist")).toBeInTheDocument(),
+      );
+      expect(document.title).toBe(
+        "Aged care homes in North Melbourne | Compare Cares",
+      );
+    });
+
+    it("sets the document title on desktop", async () => {
+      mockMatchMedia(true);
+      renderApp("/results?suburb=North+Melbourne");
+      await waitFor(() =>
+        expect(
+          screen.getByRole("heading", { level: 1 }),
+        ).toBeInTheDocument(),
+      );
+      expect(document.title).toBe(
+        "Aged care homes in North Melbourne | Compare Cares",
+      );
+    });
+  });
+
   describe("loading state", () => {
     it("shows the loading status text before data arrives", () => {
       renderApp("/results?suburb=North+Melbourne");

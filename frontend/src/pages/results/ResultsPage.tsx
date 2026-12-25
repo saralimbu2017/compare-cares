@@ -129,7 +129,7 @@ export function ResultsPage() {
   if (isDesktop) {
     return (
       <>
-        <title>Aged care homes in {suburb} | Compare Cares</title>
+        <title>{`Aged care homes in ${suburb} | Compare Cares`}</title>
         <SiteHeader currentPath="/results" />
         <main id="main" className="mx-auto max-w-[1200px] px-4 py-6 lg:px-6">
           <h1 className="mb-6 font-display text-2xl font-bold text-ink">
@@ -170,7 +170,7 @@ export function ResultsPage() {
 
   return (
     <>
-      <title>Aged care homes in {suburb} | Compare Cares</title>
+      <title>{`Aged care homes in ${suburb} | Compare Cares`}</title>
       <main id="main">
         <ResultsTabs
           facilityCount={facilities.length}
