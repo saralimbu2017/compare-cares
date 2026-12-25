@@ -43,10 +43,9 @@ describe("useCompareSelection", () => {
   });
 
   it("caps ids at 3 even when the URL has more", () => {
-    const { result } = renderHook(
-      () => useCompareSelection([1, 2, 3, 4, 5]),
-      { wrapper: memoryWrapper("?compare=1,2,3,4") },
-    );
+    const { result } = renderHook(() => useCompareSelection([1, 2, 3, 4, 5]), {
+      wrapper: memoryWrapper("?compare=1,2,3,4"),
+    });
     expect(result.current.ids).toEqual([1, 2, 3]);
   });
 
@@ -71,18 +70,16 @@ describe("useCompareSelection", () => {
   });
 
   it("isFull when 3 homes are selected", () => {
-    const { result } = renderHook(
-      () => useCompareSelection([1, 2, 3, 4]),
-      { wrapper: memoryWrapper("?compare=1,2,3") },
-    );
+    const { result } = renderHook(() => useCompareSelection([1, 2, 3, 4]), {
+      wrapper: memoryWrapper("?compare=1,2,3"),
+    });
     expect(result.current.isFull).toBe(true);
   });
 
   it("toggle is a no-op when compare is full and the home is not selected", async () => {
-    const { result } = renderHook(
-      () => useCompareSelection([1, 2, 3, 4]),
-      { wrapper: memoryWrapper("?compare=1,2,3") },
-    );
+    const { result } = renderHook(() => useCompareSelection([1, 2, 3, 4]), {
+      wrapper: memoryWrapper("?compare=1,2,3"),
+    });
     await act(async () => {
       result.current.toggle(4);
     });

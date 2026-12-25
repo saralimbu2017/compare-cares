@@ -119,9 +119,7 @@ describe("ResultsTabs", () => {
   });
 
   it("renders the optional header above the tabs", () => {
-    render(
-      <ResultsTabs {...defaults} header={<div>Suburb header</div>} />,
-    );
+    render(<ResultsTabs {...defaults} header={<div>Suburb header</div>} />);
     expect(screen.getByText("Suburb header")).toBeInTheDocument();
   });
 });
