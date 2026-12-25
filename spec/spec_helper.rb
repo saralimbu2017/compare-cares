@@ -30,17 +30,19 @@ module AppHelpers
     RACK_APP
   end
 
-  def create_user(email: "sara@example.com", password: "password123")
-    User.create!(email: email, password: password)
+  def create_user(email: "sara@example.com", password: "password123", **attrs)
+    User.create!(email: email, password: password, **attrs)
   end
 
   def log_in(user, password: "password123")
     post "/session", user_email: user.email, user_password: password
   end
 
-  def create_aged_care(name: "Lillies Aged Care", location: "North Melbourne", cost_cents: 10_000_000, services: [])
+  def create_aged_care(name: "Lillies Aged Care", location: "North Melbourne", cost_cents: 10_000_000,
+                       services: [], **attrs)
+    attrs = { status: "approved" }.merge(attrs)
     AgedCare.create!(name: name, location: location, cost_cents: cost_cents,
-                     rating: services.size, services: services)
+                     rating: services.size, services: services, **attrs)
   end
 end
 
@@ -58,6 +60,10 @@ module JsonRequestHelpers
   # Sends JSON with a valid CSRF token, as the React app does.
   def api_post(path, details)
     send_json(:post, path, JSON.generate(details))
+  end
+
+  def api_patch(path, details)
+    send_json(:patch, path, JSON.generate(details))
   end
 
   def send_json(verb, path, body, token: fetch_csrf_token)
