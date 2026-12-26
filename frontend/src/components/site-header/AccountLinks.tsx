@@ -31,7 +31,7 @@ export function AccountLinks() {
         </LinkButton>
       )}
       {user.account_type === "admin" && (
-        <LinkButton to="/admin" variant="text" size="md">
+        <LinkButton to="/admin/homes" variant="text" size="md">
           Approve homes
         </LinkButton>
       )}
