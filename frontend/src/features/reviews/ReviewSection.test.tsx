@@ -194,6 +194,27 @@ describe("ReviewSection", () => {
       await screen.findByText("No reviews yet.");
       expect(screen.queryByLabelText("Write a review")).not.toBeInTheDocument();
     });
+
+    it("shows the user's name (not email) in the reviewer note", async () => {
+      server.use(
+        http.get("*/api/v1/me", () =>
+          HttpResponse.json({
+            user: {
+              id: 1,
+              name: "Sara Limu",
+              email: "sara@example.com",
+              account_type: "general",
+            },
+            csrf_token: "tok",
+          }),
+        ),
+      );
+      renderReviewSection();
+      expect(
+        await screen.findByLabelText("Write a review"),
+      ).toBeInTheDocument();
+      expect(screen.getByText(/Sara Limu.*will be shown/)).toBeInTheDocument();
+    });
   });
 
   describe("posting a review", () => {
@@ -307,6 +328,33 @@ describe("ReviewSection", () => {
       expect(screen.getByLabelText("Write a review")).toHaveValue(
         "My review text",
       );
+    });
+
+    it("shows the session-expired alert on a 403", async () => {
+      asGeneralUser();
+      server.use(
+        http.post("*/api/v1/facilities/1/reviews", () =>
+          HttpResponse.json(
+            {
+              error: {
+                code: "invalid_csrf_token",
+                message: "CSRF token expired",
+              },
+            },
+            { status: 403 },
+          ),
+        ),
+      );
+      const user = userEvent.setup();
+      renderReviewSection();
+      await user.type(
+        await screen.findByLabelText("Write a review"),
+        "My review",
+      );
+      await user.click(screen.getByRole("button", { name: "Post review" }));
+      expect(
+        await screen.findByRole("link", { name: "Log in again" }),
+      ).toBeInTheDocument();
     });
   });
 });

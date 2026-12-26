@@ -1,6 +1,6 @@
 import { type FormEvent, useEffect, useRef, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
-import { useLocation } from "react-router";
+import { Link, useLocation } from "react-router";
 import { ApiError, addReview } from "../../api/client";
 import { Button } from "../../components/button";
 import { useCurrentUser } from "../auth/useCurrentUser";
@@ -46,9 +46,9 @@ export function ReviewForm({ facilityId }: ReviewFormProps) {
     const next = encodeURIComponent(location.pathname + location.search);
     return (
       <p className="text-sm text-muted">
-        <a href={`/login?next=${next}`} className="text-action underline">
+        <Link to={`/login?next=${next}`} className="text-action underline">
           Log in
-        </a>{" "}
+        </Link>{" "}
         as a general user to write a review.
       </p>
     );
@@ -81,7 +81,7 @@ export function ReviewForm({ facilityId }: ReviewFormProps) {
       if (err instanceof ApiError) {
         if (err.code === "already_reviewed") {
           setAlreadyReviewed(err.message);
-        } else if (err.status === 401) {
+        } else if (err.status === 401 || err.status === 403) {
           setLoginExpired(true);
         } else {
           setSubmitError(err.message);
@@ -109,7 +109,7 @@ export function ReviewForm({ facilityId }: ReviewFormProps) {
           onChange={(e) => setBody(e.target.value)}
           maxLength={1000}
           rows={4}
-          className="block w-full rounded-lg border border-line px-3 py-2 text-sm text-ink focus:border-focus focus:outline-none focus:ring-2 focus:ring-focus/30"
+          className="block w-full rounded-lg border border-line px-3 py-2 text-sm text-ink focus:border-focus"
           aria-describedby={
             bodyError ? `review-error-${facilityId}` : undefined
           }
@@ -126,18 +126,18 @@ export function ReviewForm({ facilityId }: ReviewFormProps) {
         )}
       </div>
       <p className="mb-1 text-xs text-muted">
-        Your name, {user.email}, will be shown.
+        Your name, {user.name ?? user.email}, will be shown.
       </p>
       <p className="mb-3 text-xs text-muted">{body.length} / 1,000</p>
       {loginExpired && (
-        <p className="mb-2 text-sm text-danger">
+        <p role="alert" className="mb-2 text-sm text-danger">
           Your session has expired.{" "}
-          <a
-            href={`/login?next=${encodeURIComponent(location.pathname + location.search)}`}
+          <Link
+            to={`/login?next=${encodeURIComponent(location.pathname + location.search)}`}
             className="underline"
           >
             Log in again
-          </a>
+          </Link>
         </p>
       )}
       {submitError && (

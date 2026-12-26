@@ -1,6 +1,8 @@
 import { screen, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { http, HttpResponse } from "msw";
 import { beforeEach, describe, expect, it, vi } from "vitest";
+import { server } from "../../mocks/server";
 import { renderApp } from "../../test/renderApp";
 
 describe("HomePage", () => {
@@ -43,12 +45,33 @@ describe("HomePage", () => {
     ]);
   });
 
-  it("has the sign-up link", () => {
+  it("has the sign-up link for visitors", async () => {
     renderApp("/");
 
     expect(
-      screen.getByRole("link", { name: /create a free account/i }),
-    ).toHaveAttribute("href", "/signup");
+      await screen.findByRole("link", { name: /create a free account/i }),
+    ).toHaveAttribute("href", "/signup?type=home");
+  });
+
+  it("hides the sign-up banner for logged-in users", async () => {
+    server.use(
+      http.get("*/api/v1/me", () =>
+        HttpResponse.json({
+          user: {
+            id: 1,
+            name: null,
+            email: "sara@example.com",
+            account_type: "general",
+          },
+          csrf_token: "tok",
+        }),
+      ),
+    );
+    renderApp("/");
+    await screen.findByRole("button", { name: "Log out" });
+    expect(
+      screen.queryByRole("link", { name: /create a free account/i }),
+    ).not.toBeInTheDocument();
   });
 
   it("scrolls to the how-it-works section when the header link is clicked", async () => {

@@ -71,7 +71,7 @@ export function SuburbSearchForm() {
               aria-invalid={error ? "true" : undefined}
               aria-describedby={error ? errorId : undefined}
               onChange={() => setError(null)}
-              className={`h-13 w-full cursor-pointer appearance-none rounded-[10px] border bg-white pl-9 pr-10 text-base text-ink focus:outline-none focus:ring-2 focus:ring-focus/20 ${error ? "border-danger" : "border-field"}`}
+              className={`h-13 w-full cursor-pointer appearance-none rounded-[10px] border bg-white pl-9 pr-10 text-base text-ink ${error ? "border-danger" : "border-field"}`}
             >
               <option value="" disabled>
                 Choose a suburb

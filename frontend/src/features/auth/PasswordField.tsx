@@ -22,9 +22,7 @@ export function PasswordField({
     <div className="mb-6">
       <label htmlFor={id} className="mb-1 block text-sm font-semibold text-ink">
         {label}
-        {hint && (
-          <span className="ml-1 font-normal text-muted">({hint})</span>
-        )}
+        {hint && <span className="ml-1 font-normal text-muted">({hint})</span>}
       </label>
       <input
         id={id}

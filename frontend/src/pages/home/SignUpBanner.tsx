@@ -1,6 +1,11 @@
 import { LinkButton } from "../../components/button";
+import { useCurrentUser } from "../../features/auth/useCurrentUser";
 
 export function SignUpBanner() {
+  const { data: user, isPending } = useCurrentUser();
+
+  if (isPending || user) return null;
+
   return (
     <section className="bg-navy py-16 lg:py-24">
       <div className="mx-auto max-w-[1200px] px-4 text-center lg:px-6">
@@ -12,7 +17,7 @@ export function SignUpBanner() {
         </p>
         <div className="mt-8">
           <LinkButton
-            href="/signup"
+            to="/signup?type=home"
             variant="inverse"
             size="xl"
             width="full-on-mobile"

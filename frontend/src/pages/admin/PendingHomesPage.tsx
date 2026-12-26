@@ -71,7 +71,7 @@ function HomeCard({ home, onDecided }: HomeCardProps) {
         Sent {formatDate(home.submitted_at)}
       </p>
       {!inSuburbs && (
-        <p className="mb-3 rounded-lg bg-warning/10 px-3 py-2 text-sm text-warning">
+        <p className="mb-3 rounded-lg bg-notice px-3 py-2 text-sm text-notice-ink">
           This suburb isn&apos;t in the search list yet, so families won&apos;t
           find this home.
         </p>
@@ -85,16 +85,18 @@ function HomeCard({ home, onDecided }: HomeCardProps) {
         <Button
           variant="primary"
           disabled={isSending}
+          aria-label={`Approve ${home.name}`}
           onClick={() => void decide("approved")}
         >
-          Approve {home.name}
+          Approve
         </Button>
         <Button
           variant="outline"
           disabled={isSending}
+          aria-label={`Reject ${home.name}`}
           onClick={() => void decide("rejected")}
         >
-          Reject {home.name}
+          Reject
         </Button>
       </div>
     </article>
