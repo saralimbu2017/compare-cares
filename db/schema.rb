@@ -38,7 +38,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_25_000001) do
     t.index ["user_id"], name: "index_aged_cares_on_user_id"
     t.check_constraint "cost_cents >= 0", name: "aged_cares_cost_cents_not_negative"
     t.check_constraint "currency::text ~ '^[A-Z]{3}$'::text", name: "aged_cares_currency_iso_code"
-    t.check_constraint "status::text = ANY (ARRAY['pending'::character varying, 'approved'::character varying, 'rejected'::character varying]::text[])", name: "aged_cares_status_known"
+    t.check_constraint "status::text = ANY (ARRAY['pending'::text, 'approved'::text, 'rejected'::text])", name: "aged_cares_status_known"
   end
 
   create_table "services", force: :cascade do |t|
@@ -53,7 +53,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_25_000001) do
     t.datetime "updated_at", null: false
     t.string "account_type", limit: 20, default: "general", null: false
     t.index ["email"], name: "index_users_on_email", unique: true
-    t.check_constraint "account_type::text = ANY (ARRAY['general'::character varying, 'home'::character varying, 'admin'::character varying]::text[])", name: "users_account_type_known"
+    t.check_constraint "account_type::text = ANY (ARRAY['general'::text, 'home'::text, 'admin'::text])", name: "users_account_type_known"
   end
 
   add_foreign_key "aged_care_services", "aged_cares", on_delete: :cascade
