@@ -25,6 +25,9 @@ export function LoginPage() {
     if (user.account_type === "home") {
       return <Navigate to="/my-homes" replace />;
     }
+    if (user.account_type === "admin") {
+      return <Navigate to="/admin/homes" replace />;
+    }
     return <Navigate to="/" replace />;
   }
 
@@ -67,6 +70,8 @@ export function LoginPage() {
       queryClient.setQueryData(["me"], loggedInUser);
       if (loggedInUser?.account_type === "home") {
         void navigate("/my-homes", { replace: true });
+      } else if (loggedInUser?.account_type === "admin") {
+        void navigate("/admin/homes", { replace: true });
       } else {
         void navigate(next, { replace: true });
       }

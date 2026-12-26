@@ -154,8 +154,11 @@ describe("LoginPage", () => {
     ).toBeInTheDocument();
   });
 
-  it("logs in an admin and goes to the home page", async () => {
+  it("logs in an admin and goes to the approve-homes page", async () => {
     const user = userEvent.setup();
+    renderApp("/login");
+    await user.type(await screen.findByLabelText("Email"), "admin@example.com");
+    await user.type(screen.getByLabelText("Password"), "password123");
     server.use(
       http.post("*/api/v1/session", () =>
         HttpResponse.json({
@@ -163,16 +166,17 @@ describe("LoginPage", () => {
           csrf_token: "new-tok",
         }),
       ),
-    );
-    renderApp("/login");
-    await user.type(await screen.findByLabelText("Email"), "admin@example.com");
-    await user.type(screen.getByLabelText("Password"), "password123");
-    await user.click(screen.getByRole("button", { name: "Log in" }));
-    await waitFor(() =>
-      expect(document.title).toBe(
-        "Compare Cares | Find aged care homes in Melbourne",
+      http.get("*/api/v1/me", () =>
+        HttpResponse.json({
+          user: { id: 3, email: "admin@example.com", account_type: "admin" },
+          csrf_token: "new-tok",
+        }),
       ),
     );
+    await user.click(screen.getByRole("button", { name: "Log in" }));
+    expect(
+      await screen.findByRole("heading", { name: "Homes to approve" }),
+    ).toBeInTheDocument();
   });
 
   it("redirects an already-logged-in general user to the home page", async () => {

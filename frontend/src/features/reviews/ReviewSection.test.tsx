@@ -175,10 +175,10 @@ describe("ReviewSection", () => {
       );
       renderReviewSection();
       await screen.findByText("No reviews yet.");
+      expect(screen.queryByLabelText("Write a review")).not.toBeInTheDocument();
       expect(
-        screen.queryByLabelText("Write a review"),
+        screen.queryByRole("link", { name: "Log in" }),
       ).not.toBeInTheDocument();
-      expect(screen.queryByRole("link", { name: "Log in" })).not.toBeInTheDocument();
     });
 
     it("shows no review form for an admin account", async () => {
@@ -192,9 +192,7 @@ describe("ReviewSection", () => {
       );
       renderReviewSection();
       await screen.findByText("No reviews yet.");
-      expect(
-        screen.queryByLabelText("Write a review"),
-      ).not.toBeInTheDocument();
+      expect(screen.queryByLabelText("Write a review")).not.toBeInTheDocument();
     });
   });
 
@@ -278,9 +276,7 @@ describe("ReviewSection", () => {
       expect(
         await screen.findByText("You have already reviewed this home"),
       ).toBeInTheDocument();
-      expect(
-        screen.queryByLabelText("Write a review"),
-      ).not.toBeInTheDocument();
+      expect(screen.queryByLabelText("Write a review")).not.toBeInTheDocument();
     });
 
     it("shows the login link and keeps the textarea text on a 401", async () => {
