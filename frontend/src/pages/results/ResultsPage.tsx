@@ -17,6 +17,7 @@ import { FacilityCardSkeleton } from "../../components/facility-card/FacilityCar
 import { ResultsTabs } from "../../components/results-tabs/ResultsTabs";
 import { SiteFooter } from "../../components/site-footer/SiteFooter";
 import { SiteHeader } from "../../components/site-header/SiteHeader";
+import { ReviewSection } from "../../features/reviews/ReviewSection";
 import { ErrorShell } from "./ErrorShell";
 import { PhoneResultsHeader } from "./PhoneResultsHeader";
 import { NotFoundPage } from "../not-found/NotFoundPage";
@@ -157,7 +158,11 @@ export function ResultsPage() {
         if (facilityId !== null) toggleCompare(facilityId);
       }}
       onClose={closePanel}
-    />
+    >
+      {facilityId !== null && (
+        <ReviewSection key={facilityId} facilityId={facilityId} />
+      )}
+    </DetailsPanel>
   );
 
   if (isDesktop) {
