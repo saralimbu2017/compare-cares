@@ -29,6 +29,11 @@ module ApiHelpers
     render_error("not_allowed", "Admins only", status: 403) unless current_user.admin?
   end
 
+  def require_general_user
+    require_login
+    render_error("not_allowed", "Not allowed", status: 403) unless current_user.account_type == "general"
+  end
+
   # Who is logged in, and the token to send with the next POST, PATCH or DELETE.
   def session_body
     user = current_user

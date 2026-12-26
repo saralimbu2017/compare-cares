@@ -6,6 +6,7 @@ require_relative "../helpers/api_helpers"
 require_relative "../serializers/facility_serializer"
 require_relative "../routes/api/accounts"
 require_relative "../routes/api/admin"
+require_relative "../routes/api/reviews"
 
 module Api
   class V1 < Sinatra::Base
@@ -32,6 +33,7 @@ module Api
 
     register Api::Accounts
     register Api::Admin
+    register Api::Reviews
 
     get "/facilities" do
       suburb = params[:suburb].to_s.strip

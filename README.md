@@ -11,6 +11,7 @@ It's built with Ruby, Sinatra and PostgreSQL, and uses ActiveRecord as its ORM.
 - **Facility details** with a Google Map, using the Geocoding API.
 - **Accounts.** Sign up as a **general user** or as an **aged care home**. Log in and log out. Passwords are hashed with bcrypt (`has_secure_password`).
 - **Adding facilities.** Logged-in home accounts can add a facility and tick the services it offers. Its rating is the number of services.
+- **Reviews.** General users can leave one review per approved facility they don't own. The reviewer's name is shown, or "Compare Cares user" if they have no name.
 
 ## Tech stack
 
@@ -28,6 +29,7 @@ It's built with Ruby, Sinatra and PostgreSQL, and uses ActiveRecord as its ORM.
 
 ```
 users ──< aged_cares >──< aged_care_services >── services
+      ──< reviews    >── aged_cares
 ```
 
 - A **user** (general or home account) can own many **aged cares**. Seeded facilities have no owner.
@@ -121,6 +123,8 @@ The JSON API lives at `/api/v1` and is described in [`docs/openapi.yaml`](docs/o
 | `POST /api/v1/session` | Logs in (requires `account_type`) |
 | `DELETE /api/v1/session` | Logs out |
 | `POST /api/v1/users` | Creates a general or home account and logs in |
+| `GET /api/v1/facilities/:id/reviews` | All reviews for a facility, newest first |
+| `POST /api/v1/facilities/:id/reviews` | Add a review (general users only; one per facility) |
 | `GET /api/v1/admin/homes` | Lists homes waiting for approval (admins only) |
 | `PATCH /api/v1/admin/homes/:id` | Approves or rejects a home (admins only) |
 

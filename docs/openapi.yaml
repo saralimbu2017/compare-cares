@@ -60,6 +60,58 @@ paths:
                     items: { $ref: "#/components/schemas/Facility" }
         "400": { $ref: "#/components/responses/Error" }
 
+  /facilities/{id}/reviews:
+    get:
+      operationId: listReviews
+      summary: List all reviews for a facility, newest first
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        "200":
+          description: Reviews, newest first (empty array if none)
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [reviews]
+                properties:
+                  reviews:
+                    type: array
+                    items: { $ref: "#/components/schemas/Review" }
+        "404": { $ref: "#/components/responses/Error" }
+    post:
+      operationId: addReview
+      summary: Add a review for a facility (general users only)
+      parameters:
+        - $ref: "#/components/parameters/CsrfToken"
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [body]
+              properties:
+                body: { type: string, description: 1 to 1000 characters }
+      responses:
+        "201":
+          description: The new review
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Review" }
+        "400": { $ref: "#/components/responses/Error" }
+        "401": { $ref: "#/components/responses/Error" }
+        "403": { $ref: "#/components/responses/Error" }
+        "404": { $ref: "#/components/responses/Error" }
+        "422": { $ref: "#/components/responses/Error" }
+
   /facilities/{id}:
     get:
       operationId: getFacility
@@ -321,6 +373,14 @@ components:
               format: date-time
             contact_email:
               type: [string, "null"]
+    Review:
+      type: object
+      required: [id, author_name, body, created_at]
+      properties:
+        id: { type: integer }
+        author_name: { type: string }
+        body: { type: string }
+        created_at: { type: string, format: date-time }
     Error:
       type: object
       required: [error]
@@ -341,5 +401,6 @@ components:
                 - not_logged_in
                 - not_allowed
                 - validation_failed
+                - already_reviewed
                 - server_error
             message: { type: string }
