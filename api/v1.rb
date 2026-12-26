@@ -4,7 +4,9 @@ require_relative "../config/session_settings"
 require_relative "../helpers/auth_helpers"
 require_relative "../helpers/api_helpers"
 require_relative "../serializers/facility_serializer"
+require_relative "../routes/api/accounts"
 require_relative "../routes/api/admin"
+require_relative "../routes/api/reviews"
 
 module Api
   class V1 < Sinatra::Base
@@ -29,7 +31,9 @@ module Api
       render_error("invalid_csrf_token", "Missing or invalid CSRF token", status: 403)
     end
 
+    register Api::Accounts
     register Api::Admin
+    register Api::Reviews
 
     get "/facilities" do
       suburb = params[:suburb].to_s.strip
@@ -60,36 +64,6 @@ module Api
                         .limit(6)
                         .map(&:location)
       render_json(suburbs: suburbs)
-    end
-
-    get "/me" do
-      cache_control :no_store
-      render_json(session_body)
-    end
-
-    post "/session" do
-      details = json_params
-      user = User.find_by(email: details["email"].to_s.downcase.strip)
-      unless user&.authenticate(details["password"].to_s)
-        render_error("invalid_credentials", "Invalid email or password", status: 401)
-      end
-
-      start_session_for(user)
-      render_json(session_body)
-    end
-
-    delete "/session" do
-      session.clear
-      halt 204
-    end
-
-    post "/users" do
-      details = json_params
-      user = User.new(email: details["email"].to_s, password: details["password"].to_s)
-      render_error("validation_failed", user.errors.full_messages.to_sentence, status: 422) unless user.save
-
-      start_session_for(user)
-      render_json(session_body, 201)
     end
 
     not_found do
