@@ -71,7 +71,7 @@ function HomeCard({ home, onDecided }: HomeCardProps) {
         Sent {formatDate(home.submitted_at)}
       </p>
       {!inSuburbs && (
-        <p className="mb-3 rounded-lg bg-warning/10 px-3 py-2 text-sm text-warning">
+        <p className="mb-3 rounded-lg bg-notice px-3 py-2 text-sm text-notice-ink">
           This suburb isn&apos;t in the search list yet, so families won&apos;t
           find this home.
         </p>
@@ -85,16 +85,18 @@ function HomeCard({ home, onDecided }: HomeCardProps) {
         <Button
           variant="primary"
           disabled={isSending}
+          aria-label={`Approve ${home.name}`}
           onClick={() => void decide("approved")}
         >
-          Approve {home.name}
+          Approve
         </Button>
         <Button
           variant="outline"
           disabled={isSending}
+          aria-label={`Reject ${home.name}`}
           onClick={() => void decide("rejected")}
         >
-          Reject {home.name}
+          Reject
         </Button>
       </div>
     </article>
@@ -216,7 +218,7 @@ function PendingHomesList({ homes }: { homes: HomeListing[] }) {
 }
 
 function PendingHomesContent(): ReactNode {
-  const { data: homes, isPending, isError } = usePendingHomes();
+  const { data: homes, isPending, isError, refetch } = usePendingHomes();
 
   if (isPending) {
     return (
@@ -228,9 +230,10 @@ function PendingHomesContent(): ReactNode {
 
   if (isError) {
     return (
-      <p className="text-muted">
-        We couldn&apos;t load the list. Please refresh the page.
-      </p>
+      <div>
+        <p className="mb-4 text-muted">We couldn&apos;t load the list.</p>
+        <Button onClick={() => void refetch()}>Try again</Button>
+      </div>
     );
   }
 

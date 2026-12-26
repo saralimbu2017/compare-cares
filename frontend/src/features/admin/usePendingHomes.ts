@@ -5,5 +5,7 @@ export function usePendingHomes() {
   return useQuery({
     queryKey: ["pending-homes"],
     queryFn: listPendingHomes,
+    gcTime: 0,
+    refetchOnWindowFocus: false,
   });
 }

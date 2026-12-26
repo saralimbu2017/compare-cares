@@ -89,6 +89,25 @@ describe("AccountLinks", () => {
     expect(screen.getByRole("button", { name: "Log out" })).toBeInTheDocument();
   });
 
+  it("shows an error when log out fails", async () => {
+    const user = userEvent.setup();
+    server.use(
+      http.get("*/api/v1/me", () =>
+        HttpResponse.json({
+          user: { id: 1, email: "sara@example.com", account_type: "general" },
+          csrf_token: "tok",
+        }),
+      ),
+      http.delete("*/api/v1/session", () => HttpResponse.error()),
+    );
+    renderAccountLinks();
+    await screen.findByRole("button", { name: "Log out" });
+    await user.click(screen.getByRole("button", { name: "Log out" }));
+    expect(
+      await screen.findByText("Something went wrong. Please try again."),
+    ).toBeInTheDocument();
+  });
+
   it("logs out and shows visitor links when Log out is clicked", async () => {
     const user = userEvent.setup();
     server.use(

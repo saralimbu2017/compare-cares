@@ -105,12 +105,19 @@ export async function listMyHomes(): Promise<HomeListing[]> {
 }
 
 export async function listReviews(facilityId: number): Promise<Review[]> {
-  const body = await getJson<{ reviews: Review[] }>(`/facilities/${facilityId}/reviews`);
+  const body = await getJson<{ reviews: Review[] }>(
+    `/facilities/${facilityId}/reviews`,
+  );
   return body.reviews;
 }
 
-export async function addReview(facilityId: number, body: string): Promise<Review> {
-  const response = await send("POST", `/facilities/${facilityId}/reviews`, { body });
+export async function addReview(
+  facilityId: number,
+  body: string,
+): Promise<Review> {
+  const response = await send("POST", `/facilities/${facilityId}/reviews`, {
+    body,
+  });
   return (await response.json()) as Review;
 }
 

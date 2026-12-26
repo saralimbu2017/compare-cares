@@ -1,4 +1,4 @@
-import { screen, waitFor } from "@testing-library/react";
+import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { http, HttpResponse } from "msw";
 import { describe, expect, it } from "vitest";
@@ -158,6 +158,98 @@ describe("SignUpPage", () => {
     await user.click(screen.getByRole("button", { name: "Sign up" }));
     expect(
       await screen.findByRole("heading", { name: "My home" }),
+    ).toBeInTheDocument();
+  });
+
+  it("shows a link to log in", () => {
+    renderApp("/signup");
+    expect(
+      within(screen.getByRole("main")).getByRole("link", { name: "Log in" }),
+    ).toBeInTheDocument();
+  });
+
+  it("signs up a general user and follows the ?next= param", async () => {
+    const user = userEvent.setup();
+    renderApp("/signup?next=%2F");
+    await user.type(await screen.findByLabelText("Name"), "Sara");
+    await user.type(screen.getByLabelText("Email"), "sara@example.com");
+    await user.type(screen.getByLabelText(/password/i), "password123");
+    await user.click(screen.getByRole("button", { name: "Sign up" }));
+    await waitFor(() =>
+      expect(document.title).toBe(
+        "Compare Cares | Find aged care homes in Melbourne",
+      ),
+    );
+  });
+
+  it("shows a session-expired message on a 403", async () => {
+    const user = userEvent.setup();
+    server.use(
+      http.post("*/api/v1/users", () =>
+        HttpResponse.json(
+          {
+            error: {
+              code: "invalid_csrf_token",
+              message: "CSRF token mismatch",
+            },
+          },
+          { status: 403 },
+        ),
+      ),
+    );
+    renderApp("/signup");
+    await user.type(await screen.findByLabelText("Name"), "Sara");
+    await user.type(screen.getByLabelText("Email"), "sara@example.com");
+    await user.type(screen.getByLabelText(/password/i), "password123");
+    await user.click(screen.getByRole("button", { name: "Sign up" }));
+    expect(
+      await screen.findByText("Your session has expired. Please try again."),
+    ).toBeInTheDocument();
+  });
+
+  it("signs up an admin and goes to the approve-homes page", async () => {
+    const user = userEvent.setup();
+    server.use(
+      http.post("*/api/v1/users", () =>
+        HttpResponse.json(
+          {
+            user: { id: 3, email: "admin@example.com", account_type: "admin" },
+            csrf_token: "new-tok",
+          },
+          { status: 201 },
+        ),
+      ),
+    );
+    renderApp("/signup");
+    await user.type(await screen.findByLabelText("Name"), "Admin");
+    await user.type(screen.getByLabelText("Email"), "admin@example.com");
+    await user.type(screen.getByLabelText(/password/i), "password123");
+    server.use(
+      http.get("*/api/v1/me", () =>
+        HttpResponse.json({
+          user: { id: 3, email: "admin@example.com", account_type: "admin" },
+          csrf_token: "new-tok",
+        }),
+      ),
+    );
+    await user.click(screen.getByRole("button", { name: "Sign up" }));
+    expect(
+      await screen.findByRole("heading", { name: "Homes to approve" }),
+    ).toBeInTheDocument();
+  });
+
+  it("redirects an already-logged-in admin to the approve-homes page", async () => {
+    server.use(
+      http.get("*/api/v1/me", () =>
+        HttpResponse.json({
+          user: { id: 3, email: "admin@example.com", account_type: "admin" },
+          csrf_token: "tok",
+        }),
+      ),
+    );
+    renderApp("/signup");
+    expect(
+      await screen.findByRole("heading", { name: "Homes to approve" }),
     ).toBeInTheDocument();
   });
 

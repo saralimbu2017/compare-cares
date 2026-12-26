@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useNavigate } from "react-router";
 import { logOut } from "../../api/client";
@@ -5,10 +6,20 @@ import { logOut } from "../../api/client";
 export function useLogOut() {
   const queryClient = useQueryClient();
   const navigate = useNavigate();
+  const [error, setError] = useState("");
 
-  return async function doLogOut() {
-    await logOut();
-    queryClient.setQueryData(["me"], null);
-    void navigate("/");
-  };
+  async function doLogOut() {
+    setError("");
+    try {
+      await logOut();
+      void navigate("/");
+      queryClient.setQueryData(["me"], null);
+      queryClient.removeQueries({ queryKey: ["my-homes"] });
+      queryClient.removeQueries({ queryKey: ["pending-homes"] });
+    } catch {
+      setError("Something went wrong. Please try again.");
+    }
+  }
+
+  return { logOut: doLogOut, error };
 }

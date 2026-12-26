@@ -175,24 +175,30 @@ export function ResultsPage() {
             Aged care homes in {displaySuburb}
           </h1>
           <div className="flex gap-8">
-            <ul
-              className="grid flex-1 grid-cols-1 gap-4 lg:grid-cols-2"
-              aria-label="Facilities"
-            >
-              {facilities.map((f) => (
-                <li key={f.id}>
-                  <FacilityCard
-                    facility={f}
-                    isSelected={compareIds.includes(f.id)}
-                    isCompareFull={isCompareFull}
-                    onToggleCompare={() => toggleCompare(f.id)}
-                    onViewDetails={() => openPanel(f.id)}
-                  />
-                </li>
-              ))}
-            </ul>
+            <div className="min-w-0 flex-1">
+              <h2 className="sr-only">Facilities</h2>
+              <ul
+                className="grid grid-cols-1 gap-4 lg:grid-cols-2"
+                aria-label="Facilities"
+              >
+                {facilities.map((f) => (
+                  <li key={f.id}>
+                    <FacilityCard
+                      facility={f}
+                      isSelected={compareIds.includes(f.id)}
+                      isCompareFull={isCompareFull}
+                      onToggleCompare={() => toggleCompare(f.id)}
+                      onViewDetails={() => openPanel(f.id)}
+                    />
+                  </li>
+                ))}
+              </ul>
+            </div>
             <aside className="w-80 shrink-0">
               <div className="sticky top-4">
+                <h2 className="mb-3 font-display text-base font-bold text-ink">
+                  Compare homes
+                </h2>
                 <ComparePanel
                   facilities={compareFacilities}
                   onRemove={(id) => toggleCompare(id)}
@@ -218,22 +224,29 @@ export function ResultsPage() {
           onTabChange={setTab}
           header={<PhoneResultsHeader suburb={displaySuburb} />}
           facilitiesPanel={
-            <ul className="space-y-3 px-4" aria-label="Facilities">
-              {facilities.map((f) => (
-                <li key={f.id} className="scroll-mt-28">
-                  <FacilityCard
-                    facility={f}
-                    isSelected={compareIds.includes(f.id)}
-                    isCompareFull={isCompareFull}
-                    onToggleCompare={() => toggleCompare(f.id)}
-                    onViewDetails={() => openPanel(f.id)}
-                  />
-                </li>
-              ))}
-            </ul>
+            <>
+              <h2 className="sr-only">Facilities</h2>
+              <ul
+                className="[&_button]:scroll-mt-48 space-y-3 px-4"
+                aria-label="Facilities"
+              >
+                {facilities.map((f) => (
+                  <li key={f.id}>
+                    <FacilityCard
+                      facility={f}
+                      isSelected={compareIds.includes(f.id)}
+                      isCompareFull={isCompareFull}
+                      onToggleCompare={() => toggleCompare(f.id)}
+                      onViewDetails={() => openPanel(f.id)}
+                    />
+                  </li>
+                ))}
+              </ul>
+            </>
           }
           comparePanel={
             <div className="px-4">
+              <h2 className="sr-only">Compare homes</h2>
               <ComparePanel
                 facilities={compareFacilities}
                 onRemove={(id) => toggleCompare(id)}

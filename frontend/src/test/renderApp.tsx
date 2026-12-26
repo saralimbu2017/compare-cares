@@ -10,7 +10,7 @@ export function renderApp(url = "/") {
 
   return render(
     <QueryClientProvider client={queryClient}>
-      <MemoryRouter initialEntries={[url]}>
+      <MemoryRouter initialEntries={[url]} useTransitions={false}>
         <AppRoutes />
       </MemoryRouter>
     </QueryClientProvider>,

@@ -1,3 +1,4 @@
+import { Button } from "../../components/button";
 import { useReviews } from "./useReviews";
 import { ReviewForm } from "./ReviewForm";
 
@@ -41,13 +42,9 @@ export function ReviewSection({ facilityId }: ReviewSectionProps) {
           <p className="mb-2 text-sm text-muted">
             We couldn&apos;t load the reviews right now.
           </p>
-          <button
-            type="button"
-            onClick={() => void refetch()}
-            className="text-sm text-action underline"
-          >
+          <Button variant="text" onClick={() => void refetch()}>
             Try again
-          </button>
+          </Button>
         </div>
       ) : reviews && reviews.length === 0 ? (
         <p className="text-sm text-muted">No reviews yet.</p>

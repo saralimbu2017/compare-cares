@@ -1,4 +1,4 @@
-import { screen, within } from "@testing-library/react";
+import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { http, HttpResponse } from "msw";
 import { describe, expect, it } from "vitest";
@@ -117,6 +117,15 @@ describe("PendingHomesPage", () => {
       ).toBeInTheDocument();
     });
 
+    it("shows a Try again button when the list fails to load", async () => {
+      asAdmin();
+      server.use(http.get("*/api/v1/admin/homes", () => HttpResponse.error()));
+      renderApp("/admin/homes");
+      expect(
+        await screen.findByRole("button", { name: "Try again" }),
+      ).toBeInTheDocument();
+    });
+
     it("shows 'No homes are waiting.' when the list is empty", async () => {
       asAdmin();
       server.use(
@@ -160,7 +169,7 @@ describe("PendingHomesPage", () => {
         "Lotus Retirement Home is approved. Families can now see it.",
       );
       expect(msg).toBeInTheDocument();
-      expect(document.activeElement).toBe(msg);
+      await waitFor(() => expect(document.activeElement).toBe(msg));
       expect(
         screen.queryByRole("button", {
           name: "Approve Lotus Retirement Home",
@@ -197,7 +206,7 @@ describe("PendingHomesPage", () => {
         "Lotus Retirement Home is rejected. Families can't see it.",
       );
       expect(msg).toBeInTheDocument();
-      expect(document.activeElement).toBe(msg);
+      await waitFor(() => expect(document.activeElement).toBe(msg));
       expect(
         screen.queryByRole("button", {
           name: "Reject Lotus Retirement Home",
@@ -244,7 +253,7 @@ describe("PendingHomesPage", () => {
       const msg = await screen.findByText(
         "Lotus Retirement Home is rejected. Families can't see it.",
       );
-      expect(document.activeElement).toBe(msg);
+      await waitFor(() => expect(document.activeElement).toBe(msg));
     });
   });
 
