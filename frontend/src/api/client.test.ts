@@ -1,11 +1,14 @@
 import { http, HttpResponse } from "msw";
 import { describe, expect, it } from "vitest";
-import { lotus, sara } from "../mocks/handlers";
+import { fakeReview, lotus, sara } from "../mocks/handlers";
 import { server } from "../mocks/server";
 import {
+  addReview,
   getCurrentUser,
   getFacility,
   listFacilities,
+  listMyHomes,
+  listReviews,
   logIn,
   logOut,
   searchSuburbs,
@@ -53,7 +56,11 @@ describe("API client", () => {
 });
 
 describe("logging in and out", () => {
-  const details = { email: "sara@example.com", password: "password123" };
+  const details = {
+    email: "sara@example.com",
+    password: "password123",
+    account_type: "general" as const,
+  };
 
   it("returns null when nobody is logged in", async () => {
     expect(await getCurrentUser()).toBeNull();
@@ -96,10 +103,56 @@ describe("logging in and out", () => {
     });
   });
 
-  it("returns the new user after sign-up", async () => {
-    expect(await signUp(details)).toEqual(sara);
+  it("returns the new user after general sign-up", async () => {
+    const signUpDetails = {
+      account_type: "general" as const,
+      name: "Sara",
+      email: "sara@example.com",
+      password: "password123",
+    };
+    expect(await signUp(signUpDetails)).toEqual(sara);
   });
 
+  it("returns the new user after home sign-up", async () => {
+    const signUpDetails = {
+      account_type: "home" as const,
+      email: "sara@example.com",
+      password: "password123",
+      home: {
+        name: "My Home",
+        suburb: "North Melbourne",
+        street_address: "1 Test St",
+        cost_cents: 35_000_000,
+      },
+    };
+    expect(await signUp(signUpDetails)).toEqual(sara);
+  });
+
+  it("returns an empty list from listMyHomes", async () => {
+    expect(await listMyHomes()).toEqual([]);
+  });
+});
+
+describe("reviews", () => {
+  it("returns an empty list of reviews for a facility", async () => {
+    expect(await listReviews(lotus.id)).toEqual([]);
+  });
+
+  it("sends the review body and returns the new review", async () => {
+    let sentBody: unknown;
+    server.use(
+      http.post("*/api/v1/facilities/:id/reviews", async ({ request }) => {
+        sentBody = await request.json();
+        return HttpResponse.json(fakeReview, { status: 201 });
+      }),
+    );
+
+    expect(await addReview(lotus.id, "Great place")).toEqual(fakeReview);
+    expect(sentBody).toEqual({ body: "Great place" });
+  });
+});
+
+describe("logging out", () => {
   it("sends the CSRF token when logging out", async () => {
     let token: string | null = null;
     server.use(

@@ -22,4 +22,15 @@ RSpec.describe "docs/openapi.yaml" do
     expect(schema["properties"].keys).to match_array(fields)
     expect(schema["required"]).to match_array(fields)
   end
+
+  it "lists exactly the fields the ReviewSerializer returns" do
+    schema   = api_description.dig("components", "schemas", "Review")
+    user     = create_user(name: "Sara")
+    home     = create_aged_care
+    review   = Review.create!(aged_care: home, user: user, body: "Great place")
+    fields   = ReviewSerializer.call(review).keys.map(&:to_s)
+
+    expect(schema["properties"].keys).to match_array(fields)
+    expect(schema["required"]).to match_array(fields)
+  end
 end
