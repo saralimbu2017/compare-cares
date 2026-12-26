@@ -7,4 +7,6 @@ class User < ActiveRecord::Base
                     format: { with: /\A[^@\s]+@[^@\s]+\.[^@\s]+\z/ },
                     uniqueness: { case_sensitive: false }
   validates :password, length: { minimum: 8 }, allow_nil: true
+
+  def admin? = account_type == "admin"
 end

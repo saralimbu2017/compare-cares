@@ -1,5 +1,5 @@
 import { http, HttpResponse } from "msw";
-import type { Facility, User } from "../api/client";
+import type { Facility, HomeListing, User } from "../api/client";
 
 export const lotus: Facility = {
   id: 1,
@@ -62,6 +62,13 @@ export const northMelbourneHomes: Facility[] = [
 
 export const sara: User = { id: 1, email: "sara@example.com" };
 
+export const lotusListing: HomeListing = {
+  ...lotus,
+  status: "pending",
+  submitted_at: "2026-12-25T00:00:00.000Z",
+  contact_email: "owner@example.com",
+};
+
 export const handlers = [
   // A visitor by default. Tests that need a logged-in user override this.
   http.get("*/api/v1/me", () =>
@@ -90,5 +97,15 @@ export const handlers = [
           { error: { code: "not_found", message: "Not found" } },
           { status: 404 },
         ),
+  ),
+  http.get("*/api/v1/admin/homes", () =>
+    HttpResponse.json({ homes: [lotusListing] }),
+  ),
+  http.patch("*/api/v1/admin/homes/:id", ({ params }) =>
+    HttpResponse.json({
+      ...lotusListing,
+      id: Number(params.id),
+      status: "approved",
+    }),
   ),
 ];

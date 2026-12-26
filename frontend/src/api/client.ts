@@ -1,6 +1,7 @@
 import type { components } from "./schema";
 
 export type Facility = components["schemas"]["Facility"];
+export type HomeListing = components["schemas"]["HomeListing"];
 export type User = components["schemas"]["User"];
 export type Credentials = components["schemas"]["Credentials"];
 type Session = components["schemas"]["Session"];
@@ -49,9 +50,9 @@ async function getJson<T>(path: string): Promise<T> {
 // Sends a request that changes something. The token is fetched just before, so
 // it's right even if the visitor logged in or out in another tab.
 async function send(
-  method: "POST" | "DELETE",
+  method: "POST" | "PATCH" | "DELETE",
   path: string,
-  body?: Credentials,
+  body?: object,
 ): Promise<Response> {
   const { csrf_token } = await getJson<Session>("/me");
   const headers = new Headers({ "X-CSRF-Token": csrf_token });
@@ -95,4 +96,17 @@ export async function signUp(credentials: Credentials): Promise<User | null> {
 
 export async function logOut(): Promise<void> {
   await send("DELETE", "/session");
+}
+
+export async function listPendingHomes(): Promise<HomeListing[]> {
+  const body = await getJson<{ homes: HomeListing[] }>("/admin/homes");
+  return body.homes;
+}
+
+export async function reviewHome(
+  id: number,
+  status: "approved" | "rejected",
+): Promise<HomeListing> {
+  const response = await send("PATCH", `/admin/homes/${id}`, { status });
+  return (await response.json()) as HomeListing;
 }
