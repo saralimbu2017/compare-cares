@@ -13,7 +13,8 @@ RSpec.describe "Login API" do
       log_in(user)
       get "/api/v1/me"
 
-      expect(json_body["user"]).to eq("id" => user.id, "email" => user.email)
+      expect(json_body["user"]).to eq("id" => user.id, "email" => user.email,
+                                      "name" => nil, "account_type" => "general")
     end
   end
 
@@ -21,14 +22,17 @@ RSpec.describe "Login API" do
     let!(:user) { create_user(email: "sara@example.com") }
 
     it "logs in, and returns the user without the password digest" do
-      api_post "/api/v1/session", email: " SARA@example.com ", password: "password123"
+      api_post "/api/v1/session", email: " SARA@example.com ", password: "password123",
+               account_type: "general"
 
       expect(last_response.status).to eq(200)
-      expect(json_body["user"]).to eq("id" => user.id, "email" => "sara@example.com")
+      expect(json_body["user"]).to eq("id" => user.id, "email" => "sara@example.com",
+                                      "name" => nil, "account_type" => "general")
     end
 
     it "also logs in to the old pages" do
-      api_post "/api/v1/session", email: user.email, password: "password123"
+      api_post "/api/v1/session", email: user.email, password: "password123",
+               account_type: "general"
       get "/services"
 
       expect(last_response.status).to eq(200)
@@ -54,13 +58,15 @@ RSpec.describe "Login API" do
 
     it "replaces the CSRF token, so one from before login stops working" do
       old_token = fetch_csrf_token
-      api_post "/api/v1/session", email: user.email, password: "password123"
+      api_post "/api/v1/session", email: user.email, password: "password123",
+               account_type: "general"
       new_token = json_body["csrf_token"]
 
       delete "/api/v1/session", {}, "HTTP_X_CSRF_TOKEN" => new_token
       expect(last_response.status).to eq(204)
 
-      api_post "/api/v1/session", email: user.email, password: "password123"
+      api_post "/api/v1/session", email: user.email, password: "password123",
+               account_type: "general"
       delete "/api/v1/session", {}, "HTTP_X_CSRF_TOKEN" => old_token
       expect(last_response.status).to eq(403)
     end
@@ -81,15 +87,18 @@ RSpec.describe "Login API" do
 
   describe "POST /api/v1/users" do
     it "creates the account and logs in" do
-      api_post "/api/v1/users", email: "new@example.com", password: "password123"
+      api_post "/api/v1/users", account_type: "general", name: "New User",
+               email: "new@example.com", password: "password123"
       expect(last_response.status).to eq(201)
 
       get "/api/v1/me"
-      expect(json_body["user"]).to eq("id" => User.last.id, "email" => "new@example.com")
+      expect(json_body["user"]).to eq("id" => User.last.id, "email" => "new@example.com",
+                                      "name" => "New User", "account_type" => "general")
     end
 
     it "returns 422 with a readable message when the details are invalid" do
-      api_post "/api/v1/users", email: "bad-email", password: "short"
+      api_post "/api/v1/users", account_type: "general", name: "New User",
+               email: "bad-email", password: "short"
 
       expect(last_response.status).to eq(422)
       expect(json_body["error"]).to include("code" => "validation_failed", "message" => include("Email is invalid"))
@@ -99,7 +108,8 @@ RSpec.describe "Login API" do
 
   describe "CSRF protection" do
     it "returns a JSON 403 and changes nothing when the token is missing or wrong" do
-      details = JSON.generate(email: "new@example.com", password: "password123")
+      details = JSON.generate(account_type: "general", name: "New User",
+                              email: "new@example.com", password: "password123")
 
       [nil, "forged"].each do |token|
         send_json(:post, "/api/v1/users", details, token: token)
