@@ -66,7 +66,11 @@ export function LoginPage() {
     setIsSubmitting(true);
 
     try {
-      const loggedInUser = await logIn({ email, password, account_type: accountType });
+      const loggedInUser = await logIn({
+        email,
+        password,
+        account_type: accountType,
+      });
       queryClient.setQueryData(["me"], loggedInUser);
       if (loggedInUser?.account_type === "home") {
         void navigate("/my-homes", { replace: true });

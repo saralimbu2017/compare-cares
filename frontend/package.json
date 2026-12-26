@@ -11,6 +11,7 @@
     "typecheck": "tsc -b",
     "api:types": "npx --yes openapi-typescript@7.13.0 ../docs/openapi.yaml -o src/api/schema.d.ts",
     "format": "prettier --write .",
+    "format:check": "prettier --check .",
     "test": "vitest run",
     "test:watch": "vitest"
   },

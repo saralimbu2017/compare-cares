@@ -70,7 +70,12 @@ export function SignUpPage() {
     setIsSubmitting(true);
 
     try {
-      const newUser = await signUp({ account_type: "general", name, email, password });
+      const newUser = await signUp({
+        account_type: "general",
+        name,
+        email,
+        password,
+      });
       queryClient.setQueryData(["me"], newUser);
       if (newUser?.account_type === "home") {
         void navigate("/my-homes", { replace: true });
