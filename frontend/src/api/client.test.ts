@@ -6,6 +6,7 @@ import {
   getCurrentUser,
   getFacility,
   listFacilities,
+  listMyHomes,
   logIn,
   logOut,
   searchSuburbs,
@@ -53,7 +54,11 @@ describe("API client", () => {
 });
 
 describe("logging in and out", () => {
-  const details = { email: "sara@example.com", password: "password123" };
+  const details = {
+    email: "sara@example.com",
+    password: "password123",
+    account_type: "general" as const,
+  };
 
   it("returns null when nobody is logged in", async () => {
     expect(await getCurrentUser()).toBeNull();
@@ -96,8 +101,33 @@ describe("logging in and out", () => {
     });
   });
 
-  it("returns the new user after sign-up", async () => {
-    expect(await signUp(details)).toEqual(sara);
+  it("returns the new user after general sign-up", async () => {
+    const signUpDetails = {
+      account_type: "general" as const,
+      name: "Sara",
+      email: "sara@example.com",
+      password: "password123",
+    };
+    expect(await signUp(signUpDetails)).toEqual(sara);
+  });
+
+  it("returns the new user after home sign-up", async () => {
+    const signUpDetails = {
+      account_type: "home" as const,
+      email: "sara@example.com",
+      password: "password123",
+      home: {
+        name: "My Home",
+        suburb: "North Melbourne",
+        street_address: "1 Test St",
+        cost_cents: 35_000_000,
+      },
+    };
+    expect(await signUp(signUpDetails)).toEqual(sara);
+  });
+
+  it("returns an empty list from listMyHomes", async () => {
+    expect(await listMyHomes()).toEqual([]);
   });
 
   it("sends the CSRF token when logging out", async () => {
