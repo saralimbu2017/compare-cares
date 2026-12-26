@@ -11,16 +11,26 @@ describe("SignUpPage", () => {
     expect(document.title).toBe("Sign up | Compare Cares");
   });
 
-  it("shows an Email field and a Password field", async () => {
+  it("shows a Name field, an Email field, and a Password field", async () => {
     renderApp("/signup");
-    expect(await screen.findByLabelText("Email")).toBeInTheDocument();
+    expect(await screen.findByLabelText("Name")).toBeInTheDocument();
+    expect(screen.getByLabelText("Email")).toBeInTheDocument();
     expect(screen.getByLabelText(/password/i)).toBeInTheDocument();
+  });
+
+  it("shows an error and focuses the name field when name is empty", async () => {
+    const user = userEvent.setup();
+    renderApp("/signup");
+    await user.click(await screen.findByRole("button", { name: "Sign up" }));
+    expect(screen.getByText("Enter your name")).toBeInTheDocument();
+    expect(document.activeElement).toBe(screen.getByLabelText("Name"));
   });
 
   it("shows an error and focuses the email field when email is empty", async () => {
     const user = userEvent.setup();
     renderApp("/signup");
-    await user.click(await screen.findByRole("button", { name: "Sign up" }));
+    await user.type(await screen.findByLabelText("Name"), "Sara");
+    await user.click(screen.getByRole("button", { name: "Sign up" }));
     expect(screen.getByText("Enter your email")).toBeInTheDocument();
     expect(document.activeElement).toBe(screen.getByLabelText("Email"));
   });
@@ -28,7 +38,8 @@ describe("SignUpPage", () => {
   it("shows an error and focuses the password field when password is empty", async () => {
     const user = userEvent.setup();
     renderApp("/signup");
-    await user.type(await screen.findByLabelText("Email"), "sara@example.com");
+    await user.type(await screen.findByLabelText("Name"), "Sara");
+    await user.type(screen.getByLabelText("Email"), "sara@example.com");
     await user.click(screen.getByRole("button", { name: "Sign up" }));
     expect(screen.getByText("Enter your password")).toBeInTheDocument();
     expect(document.activeElement).toBe(screen.getByLabelText(/password/i));
@@ -37,7 +48,8 @@ describe("SignUpPage", () => {
   it("shows an error when the password is too short", async () => {
     const user = userEvent.setup();
     renderApp("/signup");
-    await user.type(await screen.findByLabelText("Email"), "sara@example.com");
+    await user.type(await screen.findByLabelText("Name"), "Sara");
+    await user.type(screen.getByLabelText("Email"), "sara@example.com");
     await user.type(screen.getByLabelText(/password/i), "short");
     await user.click(screen.getByRole("button", { name: "Sign up" }));
     expect(
@@ -50,7 +62,8 @@ describe("SignUpPage", () => {
     const user = userEvent.setup();
     server.use(http.post("*/api/v1/users", () => new Promise(() => {})));
     renderApp("/signup");
-    await user.type(await screen.findByLabelText("Email"), "sara@example.com");
+    await user.type(await screen.findByLabelText("Name"), "Sara");
+    await user.type(screen.getByLabelText("Email"), "sara@example.com");
     await user.type(screen.getByLabelText(/password/i), "password123");
     await user.click(screen.getByRole("button", { name: "Sign up" }));
     expect(screen.getByRole("button", { name: "Signing up…" })).toBeDisabled();
@@ -66,7 +79,8 @@ describe("SignUpPage", () => {
     );
     const user = userEvent.setup();
     renderApp("/signup");
-    await user.type(await screen.findByLabelText("Email"), "sara@example.com");
+    await user.type(await screen.findByLabelText("Name"), "Sara");
+    await user.type(screen.getByLabelText("Email"), "sara@example.com");
     await user.type(screen.getByLabelText(/password/i), "password123");
     const button = screen.getByRole("button", { name: "Sign up" });
     await user.click(button);
@@ -90,7 +104,8 @@ describe("SignUpPage", () => {
       ),
     );
     renderApp("/signup");
-    await user.type(await screen.findByLabelText("Email"), "bad-email");
+    await user.type(await screen.findByLabelText("Name"), "Sara");
+    await user.type(screen.getByLabelText("Email"), "bad-email");
     await user.type(screen.getByLabelText(/password/i), "password123");
     await user.click(screen.getByRole("button", { name: "Sign up" }));
     expect(await screen.findByText("Email is invalid")).toBeInTheDocument();
@@ -100,7 +115,8 @@ describe("SignUpPage", () => {
     const user = userEvent.setup();
     server.use(http.post("*/api/v1/users", () => HttpResponse.error()));
     renderApp("/signup");
-    await user.type(await screen.findByLabelText("Email"), "sara@example.com");
+    await user.type(await screen.findByLabelText("Name"), "Sara");
+    await user.type(screen.getByLabelText("Email"), "sara@example.com");
     await user.type(screen.getByLabelText(/password/i), "password123");
     await user.click(screen.getByRole("button", { name: "Sign up" }));
     expect(
@@ -111,7 +127,8 @@ describe("SignUpPage", () => {
   it("signs up a general user and goes to the home page", async () => {
     const user = userEvent.setup();
     renderApp("/signup");
-    await user.type(await screen.findByLabelText("Email"), "sara@example.com");
+    await user.type(await screen.findByLabelText("Name"), "Sara");
+    await user.type(screen.getByLabelText("Email"), "sara@example.com");
     await user.type(screen.getByLabelText(/password/i), "password123");
     await user.click(screen.getByRole("button", { name: "Sign up" }));
     await waitFor(() =>
@@ -135,7 +152,8 @@ describe("SignUpPage", () => {
       ),
     );
     renderApp("/signup");
-    await user.type(await screen.findByLabelText("Email"), "home@example.com");
+    await user.type(await screen.findByLabelText("Name"), "Home User");
+    await user.type(screen.getByLabelText("Email"), "home@example.com");
     await user.type(screen.getByLabelText(/password/i), "password123");
     await user.click(screen.getByRole("button", { name: "Sign up" }));
     expect(

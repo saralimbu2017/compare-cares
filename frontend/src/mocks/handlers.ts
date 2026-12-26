@@ -63,14 +63,15 @@ export const northMelbourneHomes: Facility[] = [
 export const sara: User = {
   id: 1,
   email: "sara@example.com",
+  name: "Sara",
   account_type: "general",
 };
 
-export const sampleReview: Review = {
+export const fakeReview: Review = {
   id: 1,
-  author_name: "sara@example.com",
-  body: "A great place to live.",
-  created_at: "2026-12-25T00:00:00.000Z",
+  author_name: "Sara",
+  body: "Great place",
+  created_at: "2026-12-26T00:00:00.000Z",
 };
 
 export const lotusListing: HomeListing = {
@@ -109,13 +110,6 @@ export const handlers = [
           { status: 404 },
         ),
   ),
-  http.get("*/api/v1/my-homes", () => HttpResponse.json({ homes: [] })),
-  http.get("*/api/v1/facilities/:id/reviews", () =>
-    HttpResponse.json({ reviews: [] }),
-  ),
-  http.post("*/api/v1/facilities/:id/reviews", () =>
-    HttpResponse.json(sampleReview, { status: 201 }),
-  ),
   http.get("*/api/v1/admin/homes", () =>
     HttpResponse.json({ homes: [lotusListing] }),
   ),
@@ -125,5 +119,12 @@ export const handlers = [
       id: Number(params.id),
       status: "approved",
     }),
+  ),
+  http.get("*/api/v1/my-homes", () => HttpResponse.json({ homes: [] })),
+  http.get("*/api/v1/facilities/:id/reviews", () =>
+    HttpResponse.json({ reviews: [] }),
+  ),
+  http.post("*/api/v1/facilities/:id/reviews", () =>
+    HttpResponse.json(fakeReview, { status: 201 }),
   ),
 ];

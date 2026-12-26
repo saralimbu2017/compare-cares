@@ -15,6 +15,7 @@ export function LoginPage() {
   const queryClient = useQueryClient();
   const emailRef = useRef<HTMLInputElement>(null);
   const passwordRef = useRef<HTMLInputElement>(null);
+  const [accountType, setAccountType] = useState<"general" | "home">("general");
   const [emailError, setEmailError] = useState("");
   const [passwordError, setPasswordError] = useState("");
   const [formError, setFormError] = useState("");
@@ -65,7 +66,7 @@ export function LoginPage() {
     setIsSubmitting(true);
 
     try {
-      const loggedInUser = await logIn({ email, password });
+      const loggedInUser = await logIn({ email, password, account_type: accountType });
       queryClient.setQueryData(["me"], loggedInUser);
       if (loggedInUser?.account_type === "home") {
         void navigate("/my-homes", { replace: true });
@@ -130,7 +131,7 @@ export function LoginPage() {
               </p>
             )}
           </div>
-          <div className="mb-6">
+          <div className="mb-4">
             <label
               htmlFor="password"
               className="mb-1 block text-sm font-semibold text-ink"
@@ -155,6 +156,25 @@ export function LoginPage() {
                 {passwordError}
               </p>
             )}
+          </div>
+          <div className="mb-6">
+            <label
+              htmlFor="account-type"
+              className="mb-1 block text-sm font-semibold text-ink"
+            >
+              I am
+            </label>
+            <select
+              id="account-type"
+              value={accountType}
+              onChange={(e) =>
+                setAccountType(e.target.value as "general" | "home")
+              }
+              className="block w-full rounded-lg border border-line px-3 py-2 text-sm text-ink focus:border-focus focus:outline-none focus:ring-2 focus:ring-focus/30"
+            >
+              <option value="general">a general user</option>
+              <option value="home">an aged care home</option>
+            </select>
           </div>
           <Button type="submit" width="full" disabled={isSubmitting}>
             {isSubmitting ? "Logging in…" : "Log in"}

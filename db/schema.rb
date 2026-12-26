@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_25_000001) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_26_041216) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -38,7 +38,17 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_25_000001) do
     t.index ["user_id"], name: "index_aged_cares_on_user_id"
     t.check_constraint "cost_cents >= 0", name: "aged_cares_cost_cents_not_negative"
     t.check_constraint "currency::text ~ '^[A-Z]{3}$'::text", name: "aged_cares_currency_iso_code"
-    t.check_constraint "status::text = ANY (ARRAY['pending'::character varying, 'approved'::character varying, 'rejected'::character varying]::text[])", name: "aged_cares_status_known"
+    t.check_constraint "status::text = ANY (ARRAY['pending'::text, 'approved'::text, 'rejected'::text])", name: "aged_cares_status_known"
+  end
+
+  create_table "reviews", force: :cascade do |t|
+    t.bigint "aged_care_id", null: false
+    t.bigint "user_id", null: false
+    t.text "body", null: false
+    t.datetime "created_at", null: false
+    t.datetime "updated_at", null: false
+    t.index ["aged_care_id", "user_id"], name: "index_reviews_on_aged_care_id_and_user_id", unique: true
+    t.check_constraint "char_length(body) >= 1 AND char_length(body) <= 1000", name: "reviews_body_length"
   end
 
   create_table "services", force: :cascade do |t|
@@ -52,11 +62,14 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_25_000001) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.string "account_type", limit: 20, default: "general", null: false
+    t.string "name", limit: 100
     t.index ["email"], name: "index_users_on_email", unique: true
-    t.check_constraint "account_type::text = ANY (ARRAY['general'::character varying, 'home'::character varying, 'admin'::character varying]::text[])", name: "users_account_type_known"
+    t.check_constraint "account_type::text = ANY (ARRAY['general'::text, 'home'::text, 'admin'::text])", name: "users_account_type_known"
   end
 
   add_foreign_key "aged_care_services", "aged_cares", on_delete: :cascade
   add_foreign_key "aged_care_services", "services"
   add_foreign_key "aged_cares", "users"
+  add_foreign_key "reviews", "aged_cares", on_delete: :cascade
+  add_foreign_key "reviews", "users", on_delete: :cascade
 end

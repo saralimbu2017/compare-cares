@@ -38,6 +38,24 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/facilities/{id}/reviews": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List all reviews for a facility, newest first */
+        get: operations["listReviews"];
+        put?: never;
+        /** Add a review for a facility (general users only) */
+        post: operations["addReview"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/facilities/{id}": {
         parameters: {
             query?: never;
@@ -64,6 +82,23 @@ export interface paths {
         };
         /** Get the logged-in user (null for visitors) and a CSRF token */
         get: operations["getMe"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/my-homes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List the logged-in user's own homes in any status, newest first */
+        get: operations["listMyHomes"];
         put?: never;
         post?: never;
         delete?: never;
@@ -145,14 +180,44 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
-        Credentials: {
+        LogInDetails: {
             email: string;
-            /** @description At least 8 characters for a new account */
             password: string;
+            /** @enum {string} */
+            account_type: "general" | "home";
+        };
+        GeneralSignUp: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            account_type: "general";
+            name: string;
+            email: string;
+            /** @description At least 8 characters */
+            password: string;
+        };
+        HomeSignUp: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            account_type: "home";
+            email: string;
+            /** @description At least 8 characters */
+            password: string;
+            home: {
+                name: string;
+                suburb: string;
+                street_address: string;
+                cost_cents: number;
+                services?: string[];
+            };
         };
         User: {
             id: number;
             email: string;
+            name: string | null;
             /** @enum {string} */
             account_type: "general" | "home" | "admin";
         };
@@ -191,7 +256,7 @@ export interface components {
         Error: {
             error: {
                 /** @enum {string} */
-                code: "missing_parameter" | "invalid_json" | "invalid_credentials" | "invalid_csrf_token" | "not_found" | "not_logged_in" | "not_allowed" | "validation_failed" | "already_reviewed" | "server_error";
+                code: "missing_parameter" | "invalid_json" | "invalid_credentials" | "invalid_csrf_token" | "wrong_account_type" | "not_found" | "not_logged_in" | "not_allowed" | "validation_failed" | "already_reviewed" | "server_error";
                 message: string;
             };
         };
@@ -220,9 +285,9 @@ export interface components {
         CsrfToken: string;
     };
     requestBodies: {
-        Credentials: {
+        LogInDetails: {
             content: {
-                "application/json": components["schemas"]["Credentials"];
+                "application/json": components["schemas"]["LogInDetails"];
             };
         };
     };
@@ -288,6 +353,67 @@ export interface operations {
             400: components["responses"]["Error"];
         };
     };
+    listReviews: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Reviews, newest first (empty array if none) */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        reviews: components["schemas"]["Review"][];
+                    };
+                };
+            };
+            404: components["responses"]["Error"];
+        };
+    };
+    addReview: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-CSRF-Token": components["parameters"]["CsrfToken"];
+            };
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @description 1 to 1000 characters */
+                    body: string;
+                };
+            };
+        };
+        responses: {
+            /** @description The new review */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Review"];
+                };
+            };
+            400: components["responses"]["Error"];
+            401: components["responses"]["Error"];
+            403: components["responses"]["Error"];
+            404: components["responses"]["Error"];
+            422: components["responses"]["Error"];
+        };
+    };
     getFacility: {
         parameters: {
             query?: never;
@@ -323,6 +449,29 @@ export interface operations {
             200: components["responses"]["Session"];
         };
     };
+    listMyHomes: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The user's homes */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        homes: components["schemas"]["HomeListing"][];
+                    };
+                };
+            };
+            401: components["responses"]["Error"];
+        };
+    };
     logIn: {
         parameters: {
             query?: never;
@@ -332,12 +481,13 @@ export interface operations {
             path?: never;
             cookie?: never;
         };
-        requestBody: components["requestBodies"]["Credentials"];
+        requestBody: components["requestBodies"]["LogInDetails"];
         responses: {
             200: components["responses"]["Session"];
             400: components["responses"]["Error"];
             401: components["responses"]["Error"];
             403: components["responses"]["Error"];
+            422: components["responses"]["Error"];
         };
     };
     logOut: {
@@ -370,7 +520,11 @@ export interface operations {
             path?: never;
             cookie?: never;
         };
-        requestBody: components["requestBodies"]["Credentials"];
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GeneralSignUp"] | components["schemas"]["HomeSignUp"];
+            };
+        };
         responses: {
             201: components["responses"]["Session"];
             400: components["responses"]["Error"];
