@@ -61,4 +61,23 @@ RSpec.describe "Database schema" do
     expect { AgedCare.insert_all([{ name: "X", location: "Carlton", cost_cents: 1, currency: "dollars" }]) }
       .to raise_error(ActiveRecord::StatementInvalid)
   end
+
+  it "rejects a second review from the same user for the same home" do
+    user = create_user
+    home = create_aged_care
+    now  = Time.now
+    Review.insert_all!([{ aged_care_id: home.id, user_id: user.id, body: "Great", created_at: now, updated_at: now }])
+    expect {
+      Review.insert_all!([{ aged_care_id: home.id, user_id: user.id, body: "Also great", created_at: now, updated_at: now }])
+    }.to raise_error(ActiveRecord::RecordNotUnique)
+  end
+
+  it "rejects a review with an empty body" do
+    user = create_user
+    home = create_aged_care
+    now  = Time.now
+    expect {
+      Review.insert_all!([{ aged_care_id: home.id, user_id: user.id, body: "", created_at: now, updated_at: now }])
+    }.to raise_error(ActiveRecord::StatementInvalid, /reviews_body_length/)
+  end
 end
