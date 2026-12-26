@@ -11,8 +11,10 @@ export function SignUpPage() {
   const { data: user, isPending } = useCurrentUser();
   const navigate = useNavigate();
   const queryClient = useQueryClient();
+  const nameRef = useRef<HTMLInputElement>(null);
   const emailRef = useRef<HTMLInputElement>(null);
   const passwordRef = useRef<HTMLInputElement>(null);
+  const [nameError, setNameError] = useState("");
   const [emailError, setEmailError] = useState("");
   const [passwordError, setPasswordError] = useState("");
   const [formError, setFormError] = useState("");
@@ -27,14 +29,20 @@ export function SignUpPage() {
 
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
+    setNameError("");
     setEmailError("");
     setPasswordError("");
     setFormError("");
 
+    const name = (nameRef.current?.value ?? "").trim();
     const email = (emailRef.current?.value ?? "").trim();
     const password = passwordRef.current?.value ?? "";
 
     let hasError = false;
+    if (!name) {
+      setNameError("Enter your name");
+      hasError = true;
+    }
     if (!email) {
       setEmailError("Enter your email");
       hasError = true;
@@ -48,7 +56,9 @@ export function SignUpPage() {
     }
 
     if (hasError) {
-      if (!email) {
+      if (!name) {
+        nameRef.current?.focus();
+      } else if (!email) {
         emailRef.current?.focus();
       } else {
         passwordRef.current?.focus();
@@ -60,7 +70,7 @@ export function SignUpPage() {
     setIsSubmitting(true);
 
     try {
-      const newUser = await signUp({ email, password });
+      const newUser = await signUp({ account_type: "general", name, email, password });
       queryClient.setQueryData(["me"], newUser);
       if (newUser?.account_type === "home") {
         void navigate("/my-homes", { replace: true });
@@ -95,6 +105,32 @@ export function SignUpPage() {
               {formError}
             </p>
           )}
+          <div className="mb-4">
+            <label
+              htmlFor="name"
+              className="mb-1 block text-sm font-semibold text-ink"
+            >
+              Name
+            </label>
+            <input
+              id="name"
+              type="text"
+              autoComplete="name"
+              ref={nameRef}
+              aria-describedby={nameError ? "name-error" : undefined}
+              aria-invalid={nameError ? true : undefined}
+              className="block w-full rounded-lg border border-line px-3 py-2 text-sm text-ink focus:border-focus focus:outline-none focus:ring-2 focus:ring-focus/30"
+            />
+            {nameError && (
+              <p
+                id="name-error"
+                role="alert"
+                className="mt-1 text-sm text-danger"
+              >
+                {nameError}
+              </p>
+            )}
+          </div>
           <div className="mb-4">
             <label
               htmlFor="email"
