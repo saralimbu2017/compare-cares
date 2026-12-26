@@ -1,8 +1,8 @@
 import { type FormEvent, useRef, useState } from "react";
-import { Navigate, useLocation, useNavigate } from "react-router";
+import { Navigate, useLocation } from "react-router";
 import { useQueryClient } from "@tanstack/react-query";
 import { ApiError, logIn } from "../../api/client";
-import { Button } from "../../components/button";
+import { Button, LinkButton } from "../../components/button";
 import { SiteFooter } from "../../components/site-footer/SiteFooter";
 import { SiteHeader } from "../../components/site-header/SiteHeader";
 import { safeNext } from "../../features/auth/safeNext";
@@ -10,7 +10,6 @@ import { useCurrentUser } from "../../features/auth/useCurrentUser";
 
 export function LoginPage() {
   const { data: user, isPending } = useCurrentUser();
-  const navigate = useNavigate();
   const location = useLocation();
   const queryClient = useQueryClient();
   const emailRef = useRef<HTMLInputElement>(null);
@@ -21,18 +20,14 @@ export function LoginPage() {
   const [formError, setFormError] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  if (!isPending && user) {
-    if (user.account_type === "home") {
-      return <Navigate to="/my-homes" replace />;
-    }
-    if (user.account_type === "admin") {
-      return <Navigate to="/admin/homes" replace />;
-    }
-    return <Navigate to="/" replace />;
-  }
-
   const params = new URLSearchParams(location.search);
   const next = safeNext(params.get("next"));
+
+  if (!isPending && user) {
+    if (user.account_type === "home") return <Navigate to="/my-homes" replace />;
+    if (user.account_type === "admin") return <Navigate to="/admin/homes" replace />;
+    return <Navigate to={next} replace />;
+  }
 
   async function handleSubmit(e: FormEvent) {
     e.preventDefault();
@@ -66,19 +61,8 @@ export function LoginPage() {
     setIsSubmitting(true);
 
     try {
-      const loggedInUser = await logIn({
-        email,
-        password,
-        account_type: accountType,
-      });
+      const loggedInUser = await logIn({ email, password, account_type: accountType });
       queryClient.setQueryData(["me"], loggedInUser);
-      if (loggedInUser?.account_type === "home") {
-        void navigate("/my-homes", { replace: true });
-      } else if (loggedInUser?.account_type === "admin") {
-        void navigate("/admin/homes", { replace: true });
-      } else {
-        void navigate(next, { replace: true });
-      }
     } catch (err) {
       if (err instanceof ApiError && err.status === 403) {
         setFormError("Your session has expired. Please try again.");
@@ -97,18 +81,8 @@ export function LoginPage() {
       <title>Log in | Compare Cares</title>
       <SiteHeader currentPath="/login" />
       <main id="main" className="mx-auto max-w-[480px] px-4 py-16 lg:px-6">
-        <h1 className="mb-8 font-display text-2xl font-bold text-ink">
-          Log in
-        </h1>
+        <h1 className="mb-8 font-display text-2xl font-bold text-ink">Log in</h1>
         <form onSubmit={(e) => void handleSubmit(e)} noValidate>
-          {formError && (
-            <p
-              role="alert"
-              className="mb-6 rounded-lg bg-danger/10 px-4 py-3 text-sm text-danger"
-            >
-              {formError}
-            </p>
-          )}
           <div className="mb-4">
             <label
               htmlFor="email"
@@ -126,11 +100,7 @@ export function LoginPage() {
               className="block w-full rounded-lg border border-line px-3 py-2 text-sm text-ink focus:border-focus focus:outline-none focus:ring-2 focus:ring-focus/30"
             />
             {emailError && (
-              <p
-                id="email-error"
-                role="alert"
-                className="mt-1 text-sm text-danger"
-              >
+              <p id="email-error" role="alert" className="mt-1 text-sm text-danger">
                 {emailError}
               </p>
             )}
@@ -180,10 +150,24 @@ export function LoginPage() {
               <option value="home">an aged care home</option>
             </select>
           </div>
+          {formError && (
+            <p
+              role="alert"
+              className="mb-6 rounded-lg bg-danger/10 px-4 py-3 text-sm text-danger"
+            >
+              {formError}
+            </p>
+          )}
           <Button type="submit" width="full" disabled={isSubmitting}>
             {isSubmitting ? "Logging in…" : "Log in"}
           </Button>
         </form>
+        <p className="mt-6 text-center text-sm text-muted">
+          New to Compare Cares?{" "}
+          <LinkButton to="/signup" variant="text" size="md">
+            Sign up
+          </LinkButton>
+        </p>
       </main>
       <SiteFooter />
     </>

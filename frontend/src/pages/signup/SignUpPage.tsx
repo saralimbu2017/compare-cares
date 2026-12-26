@@ -1,15 +1,16 @@
 import { type FormEvent, useRef, useState } from "react";
-import { Navigate, useNavigate } from "react-router";
+import { Navigate, useLocation } from "react-router";
 import { useQueryClient } from "@tanstack/react-query";
 import { ApiError, signUp } from "../../api/client";
-import { Button } from "../../components/button";
+import { Button, LinkButton } from "../../components/button";
 import { SiteFooter } from "../../components/site-footer/SiteFooter";
 import { SiteHeader } from "../../components/site-header/SiteHeader";
+import { safeNext } from "../../features/auth/safeNext";
 import { useCurrentUser } from "../../features/auth/useCurrentUser";
 
 export function SignUpPage() {
   const { data: user, isPending } = useCurrentUser();
-  const navigate = useNavigate();
+  const location = useLocation();
   const queryClient = useQueryClient();
   const nameRef = useRef<HTMLInputElement>(null);
   const emailRef = useRef<HTMLInputElement>(null);
@@ -20,11 +21,13 @@ export function SignUpPage() {
   const [formError, setFormError] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
 
+  const params = new URLSearchParams(location.search);
+  const next = safeNext(params.get("next"));
+
   if (!isPending && user) {
-    if (user.account_type === "home") {
-      return <Navigate to="/my-homes" replace />;
-    }
-    return <Navigate to="/" replace />;
+    if (user.account_type === "home") return <Navigate to="/my-homes" replace />;
+    if (user.account_type === "admin") return <Navigate to="/admin/homes" replace />;
+    return <Navigate to={next} replace />;
   }
 
   async function handleSubmit(e: FormEvent) {
@@ -77,13 +80,10 @@ export function SignUpPage() {
         password,
       });
       queryClient.setQueryData(["me"], newUser);
-      if (newUser?.account_type === "home") {
-        void navigate("/my-homes", { replace: true });
-      } else {
-        void navigate("/", { replace: true });
-      }
     } catch (err) {
-      if (err instanceof ApiError) {
+      if (err instanceof ApiError && err.status === 403) {
+        setFormError("Your session has expired. Please try again.");
+      } else if (err instanceof ApiError) {
         setFormError(err.message);
       } else {
         setFormError("Something went wrong. Please try again.");
@@ -98,18 +98,8 @@ export function SignUpPage() {
       <title>Sign up | Compare Cares</title>
       <SiteHeader currentPath="/signup" />
       <main id="main" className="mx-auto max-w-[480px] px-4 py-16 lg:px-6">
-        <h1 className="mb-8 font-display text-2xl font-bold text-ink">
-          Sign up
-        </h1>
+        <h1 className="mb-8 font-display text-2xl font-bold text-ink">Sign up</h1>
         <form onSubmit={(e) => void handleSubmit(e)} noValidate>
-          {formError && (
-            <p
-              role="alert"
-              className="mb-6 rounded-lg bg-danger/10 px-4 py-3 text-sm text-danger"
-            >
-              {formError}
-            </p>
-          )}
           <div className="mb-4">
             <label
               htmlFor="name"
@@ -127,11 +117,7 @@ export function SignUpPage() {
               className="block w-full rounded-lg border border-line px-3 py-2 text-sm text-ink focus:border-focus focus:outline-none focus:ring-2 focus:ring-focus/30"
             />
             {nameError && (
-              <p
-                id="name-error"
-                role="alert"
-                className="mt-1 text-sm text-danger"
-              >
+              <p id="name-error" role="alert" className="mt-1 text-sm text-danger">
                 {nameError}
               </p>
             )}
@@ -191,10 +177,24 @@ export function SignUpPage() {
               </p>
             )}
           </div>
+          {formError && (
+            <p
+              role="alert"
+              className="mb-6 rounded-lg bg-danger/10 px-4 py-3 text-sm text-danger"
+            >
+              {formError}
+            </p>
+          )}
           <Button type="submit" width="full" disabled={isSubmitting}>
             {isSubmitting ? "Signing up…" : "Sign up"}
           </Button>
         </form>
+        <p className="mt-6 text-center text-sm text-muted">
+          Already have an account?{" "}
+          <LinkButton to="/login" variant="text" size="md">
+            Log in
+          </LinkButton>
+        </p>
       </main>
       <SiteFooter />
     </>
