@@ -4,11 +4,11 @@ info:
   version: 1.0.0
   description: >-
     JSON API for the Compare Cares web app. Logging in sets the rack.session
-    cookie. Every POST and DELETE needs an X-CSRF-Token header, with the
+    cookie. Every POST, PATCH and DELETE needs an X-CSRF-Token header, with the
     csrf_token from GET /me or from the last login or sign-up.
 servers:
   - url: /api/v1
-security: [] # no route needs a login yet
+security: []
 
 paths:
   /suburbs:
@@ -60,6 +60,58 @@ paths:
                     items: { $ref: "#/components/schemas/Facility" }
         "400": { $ref: "#/components/responses/Error" }
 
+  /facilities/{id}/reviews:
+    get:
+      operationId: listReviews
+      summary: List all reviews for a facility, newest first
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      responses:
+        "200":
+          description: Reviews, newest first (empty array if none)
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [reviews]
+                properties:
+                  reviews:
+                    type: array
+                    items: { $ref: "#/components/schemas/Review" }
+        "404": { $ref: "#/components/responses/Error" }
+    post:
+      operationId: addReview
+      summary: Add a review for a facility (general users only)
+      parameters:
+        - $ref: "#/components/parameters/CsrfToken"
+        - name: id
+          in: path
+          required: true
+          schema: { type: integer }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [body]
+              properties:
+                body: { type: string, description: 1 to 1000 characters }
+      responses:
+        "201":
+          description: The new review
+          content:
+            application/json:
+              schema: { $ref: "#/components/schemas/Review" }
+        "400": { $ref: "#/components/responses/Error" }
+        "401": { $ref: "#/components/responses/Error" }
+        "403": { $ref: "#/components/responses/Error" }
+        "404": { $ref: "#/components/responses/Error" }
+        "422": { $ref: "#/components/responses/Error" }
+
   /facilities/{id}:
     get:
       operationId: getFacility
@@ -84,18 +136,37 @@ paths:
       responses:
         "200": { $ref: "#/components/responses/Session" }
 
+  /my-homes:
+    get:
+      operationId: listMyHomes
+      summary: List the logged-in user's own homes in any status, newest first
+      responses:
+        "200":
+          description: The user's homes
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [homes]
+                properties:
+                  homes:
+                    type: array
+                    items: { $ref: "#/components/schemas/HomeListing" }
+        "401": { $ref: "#/components/responses/Error" }
+
   /session:
     post:
       operationId: logIn
       summary: Log in. Use the csrf_token in the response from now on.
       parameters:
         - $ref: "#/components/parameters/CsrfToken"
-      requestBody: { $ref: "#/components/requestBodies/Credentials" }
+      requestBody: { $ref: "#/components/requestBodies/LogInDetails" }
       responses:
         "200": { $ref: "#/components/responses/Session" }
         "400": { $ref: "#/components/responses/Error" }
         "401": { $ref: "#/components/responses/Error" }
         "403": { $ref: "#/components/responses/Error" }
+        "422": { $ref: "#/components/responses/Error" }
     delete:
       operationId: logOut
       summary: Log out. Call GET /me afterwards for a new csrf_token.
@@ -112,7 +183,19 @@ paths:
       summary: Create an account and log in. Use the csrf_token in the response from now on.
       parameters:
         - $ref: "#/components/parameters/CsrfToken"
-      requestBody: { $ref: "#/components/requestBodies/Credentials" }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              oneOf:
+                - $ref: "#/components/schemas/GeneralSignUp"
+                - $ref: "#/components/schemas/HomeSignUp"
+              discriminator:
+                propertyName: account_type
+                mapping:
+                  general: "#/components/schemas/GeneralSignUp"
+                  home: "#/components/schemas/HomeSignUp"
       responses:
         "201": { $ref: "#/components/responses/Session" }
         "400": { $ref: "#/components/responses/Error" }
@@ -180,11 +263,11 @@ components:
       schema: { type: string }
 
   requestBodies:
-    Credentials:
+    LogInDetails:
       required: true
       content:
         application/json:
-          schema: { $ref: "#/components/schemas/Credentials" }
+          schema: { $ref: "#/components/schemas/LogInDetails" }
 
   responses:
     Session:
@@ -199,18 +282,52 @@ components:
           schema: { $ref: "#/components/schemas/Error" }
 
   schemas:
-    Credentials:
+    LogInDetails:
       type: object
-      required: [email, password]
+      required: [email, password, account_type]
       properties:
         email: { type: string }
-        password: { type: string, description: At least 8 characters for a new account }
+        password: { type: string }
+        account_type:
+          type: string
+          enum: [general, home]
+    GeneralSignUp:
+      type: object
+      required: [account_type, name, email, password]
+      properties:
+        account_type:
+          type: string
+          enum: [general]
+        name: { type: string }
+        email: { type: string }
+        password: { type: string, description: At least 8 characters }
+    HomeSignUp:
+      type: object
+      required: [account_type, email, password, home]
+      properties:
+        account_type:
+          type: string
+          enum: [home]
+        email: { type: string }
+        password: { type: string, description: At least 8 characters }
+        home:
+          type: object
+          required: [name, suburb, street_address, cost_cents]
+          properties:
+            name: { type: string }
+            suburb: { type: string }
+            street_address: { type: string }
+            cost_cents: { type: integer }
+            services:
+              type: array
+              items: { type: string }
     User:
       type: object
-      required: [id, email, account_type]
+      required: [id, email, name, account_type]
       properties:
         id: { type: integer }
         email: { type: string }
+        name: { type: [string, "null"] }
         account_type:
           type: string
           enum: [general, home, admin]
@@ -256,6 +373,14 @@ components:
               format: date-time
             contact_email:
               type: [string, "null"]
+    Review:
+      type: object
+      required: [id, author_name, body, created_at]
+      properties:
+        id: { type: integer }
+        author_name: { type: string }
+        body: { type: string }
+        created_at: { type: string, format: date-time }
     Error:
       type: object
       required: [error]
@@ -271,9 +396,11 @@ components:
                 - invalid_json
                 - invalid_credentials
                 - invalid_csrf_token
+                - wrong_account_type
                 - not_found
                 - not_logged_in
                 - not_allowed
                 - validation_failed
+                - already_reviewed
                 - server_error
             message: { type: string }
