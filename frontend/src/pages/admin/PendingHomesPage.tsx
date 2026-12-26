@@ -216,7 +216,7 @@ function PendingHomesList({ homes }: { homes: HomeListing[] }) {
 }
 
 function PendingHomesContent(): ReactNode {
-  const { data: homes, isPending, isError } = usePendingHomes();
+  const { data: homes, isPending, isError, refetch } = usePendingHomes();
 
   if (isPending) {
     return (
@@ -228,9 +228,10 @@ function PendingHomesContent(): ReactNode {
 
   if (isError) {
     return (
-      <p className="text-muted">
-        We couldn&apos;t load the list. Please refresh the page.
-      </p>
+      <div>
+        <p className="mb-4 text-muted">We couldn&apos;t load the list.</p>
+        <Button onClick={() => void refetch()}>Try again</Button>
+      </div>
     );
   }
 

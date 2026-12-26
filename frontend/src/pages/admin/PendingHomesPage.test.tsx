@@ -117,6 +117,17 @@ describe("PendingHomesPage", () => {
       ).toBeInTheDocument();
     });
 
+    it("shows a Try again button when the list fails to load", async () => {
+      asAdmin();
+      server.use(
+        http.get("*/api/v1/admin/homes", () => HttpResponse.error()),
+      );
+      renderApp("/admin/homes");
+      expect(
+        await screen.findByRole("button", { name: "Try again" }),
+      ).toBeInTheDocument();
+    });
+
     it("shows 'No homes are waiting.' when the list is empty", async () => {
       asAdmin();
       server.use(

@@ -4,7 +4,7 @@ import { useLogOut } from "../../features/auth/useLogOut";
 
 export function AccountLinks() {
   const { data: user, isPending } = useCurrentUser();
-  const logOut = useLogOut();
+  const { logOut, error } = useLogOut();
 
   if (isPending) {
     return <div className="h-11 w-32 shrink-0" aria-hidden="true" />;
@@ -35,7 +35,14 @@ export function AccountLinks() {
           Approve homes
         </LinkButton>
       )}
-      <span className="text-sm font-semibold text-ink">{user.email}</span>
+      <span className="hidden text-sm font-semibold text-ink lg:inline">
+        {user.email}
+      </span>
+      {error && (
+        <p role="alert" className="text-sm text-danger">
+          {error}
+        </p>
+      )}
       <Button variant="secondary" size="md" onClick={() => void logOut()}>
         Log out
       </Button>
