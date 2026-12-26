@@ -1,15 +1,21 @@
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { MemoryRouter } from "react-router";
 import { describe, expect, it } from "vitest";
 import { SiteHeader } from "./SiteHeader";
 
 describe('SiteHeader with basename "/app/"', () => {
   it('the "How it works" link goes to /app/#how-it-works', () => {
+    const queryClient = new QueryClient({
+      defaultOptions: { queries: { retry: false } },
+    });
     render(
-      <MemoryRouter basename="/app/" initialEntries={["/app/"]}>
-        <SiteHeader currentPath="/" />
-      </MemoryRouter>,
+      <QueryClientProvider client={queryClient}>
+        <MemoryRouter basename="/app/" initialEntries={["/app/"]}>
+          <SiteHeader currentPath="/" />
+        </MemoryRouter>
+      </QueryClientProvider>,
     );
 
     expect(screen.getByRole("link", { name: /how it works/i })).toHaveAttribute(
@@ -20,11 +26,16 @@ describe('SiteHeader with basename "/app/"', () => {
 });
 
 function renderHeader(currentPath = "/") {
+  const queryClient = new QueryClient({
+    defaultOptions: { queries: { retry: false } },
+  });
   return render(
-    <MemoryRouter>
-      <SiteHeader currentPath={currentPath} />
-      <main id="main">content</main>
-    </MemoryRouter>,
+    <QueryClientProvider client={queryClient}>
+      <MemoryRouter>
+        <SiteHeader currentPath={currentPath} />
+        <main id="main">content</main>
+      </MemoryRouter>
+    </QueryClientProvider>,
   );
 }
 
@@ -65,22 +76,6 @@ describe("SiteHeader", () => {
       expect(screen.getByRole("link", { name: /contact us/i })).toHaveAttribute(
         "href",
         "/contact",
-      );
-    });
-
-    it("renders a 'Log in' link to /login", () => {
-      renderHeader("/");
-      expect(screen.getByRole("link", { name: /log in/i })).toHaveAttribute(
-        "href",
-        "/login",
-      );
-    });
-
-    it("renders a 'Sign up' link to /signup", () => {
-      renderHeader("/");
-      expect(screen.getByRole("link", { name: /sign up/i })).toHaveAttribute(
-        "href",
-        "/signup",
       );
     });
   });

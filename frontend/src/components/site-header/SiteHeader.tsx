@@ -1,5 +1,5 @@
 import { Link } from "react-router";
-import { LinkButton } from "../button";
+import { AccountLinks } from "./AccountLinks";
 
 interface SiteHeaderProps {
   currentPath: string;
@@ -74,14 +74,7 @@ export function SiteHeader({ currentPath }: SiteHeaderProps) {
           </ul>
         </nav>
 
-        <div className="flex shrink-0 items-center gap-1 sm:gap-2">
-          <LinkButton href="/login" variant="text" size="md">
-            Log in
-          </LinkButton>
-          <LinkButton href="/signup" variant="primary" size="md">
-            Sign up
-          </LinkButton>
-        </div>
+        <AccountLinks />
       </div>
     </header>
   );
