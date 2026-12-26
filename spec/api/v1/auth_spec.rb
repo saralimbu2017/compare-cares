@@ -23,7 +23,7 @@ RSpec.describe "Login API" do
 
     it "logs in, and returns the user without the password digest" do
       api_post "/api/v1/session", email: " SARA@example.com ", password: "password123",
-               account_type: "general"
+                                  account_type: "general"
 
       expect(last_response.status).to eq(200)
       expect(json_body["user"]).to eq("id" => user.id, "email" => "sara@example.com",
@@ -32,7 +32,7 @@ RSpec.describe "Login API" do
 
     it "also logs in to the old pages" do
       api_post "/api/v1/session", email: user.email, password: "password123",
-               account_type: "general"
+                                  account_type: "general"
       get "/services"
 
       expect(last_response.status).to eq(200)
@@ -59,14 +59,14 @@ RSpec.describe "Login API" do
     it "replaces the CSRF token, so one from before login stops working" do
       old_token = fetch_csrf_token
       api_post "/api/v1/session", email: user.email, password: "password123",
-               account_type: "general"
+                                  account_type: "general"
       new_token = json_body["csrf_token"]
 
       delete "/api/v1/session", {}, "HTTP_X_CSRF_TOKEN" => new_token
       expect(last_response.status).to eq(204)
 
       api_post "/api/v1/session", email: user.email, password: "password123",
-               account_type: "general"
+                                  account_type: "general"
       delete "/api/v1/session", {}, "HTTP_X_CSRF_TOKEN" => old_token
       expect(last_response.status).to eq(403)
     end
@@ -88,7 +88,7 @@ RSpec.describe "Login API" do
   describe "POST /api/v1/users" do
     it "creates the account and logs in" do
       api_post "/api/v1/users", account_type: "general", name: "New User",
-               email: "new@example.com", password: "password123"
+                                email: "new@example.com", password: "password123"
       expect(last_response.status).to eq(201)
 
       get "/api/v1/me"
@@ -98,7 +98,7 @@ RSpec.describe "Login API" do
 
     it "returns 422 with a readable message when the details are invalid" do
       api_post "/api/v1/users", account_type: "general", name: "New User",
-               email: "bad-email", password: "short"
+                                email: "bad-email", password: "short"
 
       expect(last_response.status).to eq(422)
       expect(json_body["error"]).to include("code" => "validation_failed", "message" => include("Email is invalid"))

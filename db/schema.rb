@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_12_25_000001) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_26_033958) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -52,6 +52,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_12_25_000001) do
     t.datetime "created_at", null: false
     t.datetime "updated_at", null: false
     t.string "account_type", limit: 20, default: "general", null: false
+    t.string "name", limit: 100
     t.index ["email"], name: "index_users_on_email", unique: true
     t.check_constraint "account_type::text = ANY (ARRAY['general'::text, 'home'::text, 'admin'::text])", name: "users_account_type_known"
   end

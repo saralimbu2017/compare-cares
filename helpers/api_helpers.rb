@@ -29,9 +29,11 @@ module ApiHelpers
     render_error("not_allowed", "Admins only", status: 403) unless current_user.admin?
   end
 
-  # Who is logged in, and the token to send with the next POST or DELETE.
+  # Who is logged in, and the token to send with the next POST, PATCH or DELETE.
   def session_body
     user = current_user
-    { user: user && { id: user.id, email: user.email }, csrf_token: csrf_token }
+    { user: user && { id: user.id, email: user.email, name: user.name,
+                      account_type: user.account_type },
+      csrf_token: csrf_token }
   end
 end

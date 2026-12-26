@@ -72,6 +72,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/my-homes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List the logged-in user's own homes in any status, newest first */
+        get: operations["listMyHomes"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/session": {
         parameters: {
             query?: never;
@@ -145,14 +162,46 @@ export interface paths {
 export type webhooks = Record<string, never>;
 export interface components {
     schemas: {
-        Credentials: {
+        LogInDetails: {
             email: string;
-            /** @description At least 8 characters for a new account */
             password: string;
+            /** @enum {string} */
+            account_type: "general" | "home";
+        };
+        GeneralSignUp: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            account_type: "general";
+            name: string;
+            email: string;
+            /** @description At least 8 characters */
+            password: string;
+        };
+        HomeSignUp: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            account_type: "home";
+            email: string;
+            /** @description At least 8 characters */
+            password: string;
+            home: {
+                name: string;
+                suburb: string;
+                street_address: string;
+                cost_cents: number;
+                services?: string[];
+            };
         };
         User: {
             id: number;
             email: string;
+            name: string | null;
+            /** @enum {string} */
+            account_type: "general" | "home" | "admin";
         };
         Session: {
             user: components["schemas"]["User"] | null;
@@ -182,7 +231,7 @@ export interface components {
         Error: {
             error: {
                 /** @enum {string} */
-                code: "missing_parameter" | "invalid_json" | "invalid_credentials" | "invalid_csrf_token" | "not_found" | "not_logged_in" | "not_allowed" | "validation_failed" | "server_error";
+                code: "missing_parameter" | "invalid_json" | "invalid_credentials" | "invalid_csrf_token" | "wrong_account_type" | "not_found" | "not_logged_in" | "not_allowed" | "validation_failed" | "server_error";
                 message: string;
             };
         };
@@ -211,9 +260,9 @@ export interface components {
         CsrfToken: string;
     };
     requestBodies: {
-        Credentials: {
+        LogInDetails: {
             content: {
-                "application/json": components["schemas"]["Credentials"];
+                "application/json": components["schemas"]["LogInDetails"];
             };
         };
     };
@@ -314,6 +363,29 @@ export interface operations {
             200: components["responses"]["Session"];
         };
     };
+    listMyHomes: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The user's homes */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        homes: components["schemas"]["HomeListing"][];
+                    };
+                };
+            };
+            401: components["responses"]["Error"];
+        };
+    };
     logIn: {
         parameters: {
             query?: never;
@@ -323,12 +395,13 @@ export interface operations {
             path?: never;
             cookie?: never;
         };
-        requestBody: components["requestBodies"]["Credentials"];
+        requestBody: components["requestBodies"]["LogInDetails"];
         responses: {
             200: components["responses"]["Session"];
             400: components["responses"]["Error"];
             401: components["responses"]["Error"];
             403: components["responses"]["Error"];
+            422: components["responses"]["Error"];
         };
     };
     logOut: {
@@ -361,7 +434,11 @@ export interface operations {
             path?: never;
             cookie?: never;
         };
-        requestBody: components["requestBodies"]["Credentials"];
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GeneralSignUp"] | components["schemas"]["HomeSignUp"];
+            };
+        };
         responses: {
             201: components["responses"]["Session"];
             400: components["responses"]["Error"];

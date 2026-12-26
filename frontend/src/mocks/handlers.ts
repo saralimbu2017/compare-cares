@@ -60,7 +60,12 @@ export const northMelbourneHomes: Facility[] = [
   },
 ];
 
-export const sara: User = { id: 1, email: "sara@example.com" };
+export const sara: User = {
+  id: 1,
+  email: "sara@example.com",
+  name: "Sara",
+  account_type: "general",
+};
 
 export const lotusListing: HomeListing = {
   ...lotus,
@@ -108,4 +113,5 @@ export const handlers = [
       status: "approved",
     }),
   ),
+  http.get("*/api/v1/my-homes", () => HttpResponse.json({ homes: [] })),
 ];

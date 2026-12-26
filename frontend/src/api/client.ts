@@ -3,7 +3,9 @@ import type { components } from "./schema";
 export type Facility = components["schemas"]["Facility"];
 export type HomeListing = components["schemas"]["HomeListing"];
 export type User = components["schemas"]["User"];
-export type Credentials = components["schemas"]["Credentials"];
+export type Credentials = components["schemas"]["LogInDetails"];
+export type GeneralSignUp = components["schemas"]["GeneralSignUp"];
+export type HomeSignUp = components["schemas"]["HomeSignUp"];
 type Session = components["schemas"]["Session"];
 type ErrorBody = components["schemas"]["Error"];
 type ErrorCode = ErrorBody["error"]["code"] | "unknown";
@@ -89,9 +91,16 @@ export async function logIn(credentials: Credentials): Promise<User | null> {
   return ((await response.json()) as Session).user;
 }
 
-export async function signUp(credentials: Credentials): Promise<User | null> {
-  const response = await send("POST", "/users", credentials);
+export async function signUp(
+  details: GeneralSignUp | HomeSignUp,
+): Promise<User | null> {
+  const response = await send("POST", "/users", details);
   return ((await response.json()) as Session).user;
+}
+
+export async function listMyHomes(): Promise<HomeListing[]> {
+  const body = await getJson<{ homes: HomeListing[] }>("/my-homes");
+  return body.homes;
 }
 
 export async function logOut(): Promise<void> {

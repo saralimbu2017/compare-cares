@@ -9,8 +9,8 @@ It's built with Ruby, Sinatra and PostgreSQL, and uses ActiveRecord as its ORM.
 - **Search by suburb.** For example, "North Melbourne", case-insensitive.
 - **Side-by-side comparison** of selected facilities, plus a cost and rating chart.
 - **Facility details** with a Google Map, using the Geocoding API.
-- **Accounts.** Sign up, log in and log out. Passwords are hashed with bcrypt (`has_secure_password`).
-- **Adding facilities.** Logged-in users can add a facility and tick the services it offers. Its rating is the number of services.
+- **Accounts.** Sign up as a **general user** or as an **aged care home**. Log in and log out. Passwords are hashed with bcrypt (`has_secure_password`).
+- **Adding facilities.** Logged-in home accounts can add a facility and tick the services it offers. Its rating is the number of services.
 
 ## Tech stack
 
@@ -30,8 +30,10 @@ It's built with Ruby, Sinatra and PostgreSQL, and uses ActiveRecord as its ORM.
 users ──< aged_cares >──< aged_care_services >── services
 ```
 
-- A **user** can add many **aged cares**. Seeded facilities have no owner.
+- A **user** (general or home account) can own many **aged cares**. Seeded facilities have no owner.
+- Users have an `account_type` column (`general`, `home` or `admin`, default `general`).
 - **Aged cares** and **services** are many-to-many, linked through `aged_care_services`.
+- Homes have a `status` column (`pending`, `approved` or `rejected`, default `pending`); only approved homes appear in search.
 - The schema is built by migrations in [`db/migrate`](db/migrate); [`db/schema.rb`](db/schema.rb) is the current result. Sample facilities are in [`db/seeds.rb`](db/seeds.rb).
 - The database enforces the rules too: required columns are `NOT NULL`, every reference has a foreign key, emails are unique, costs can't be negative, and suburb search uses an index on `LOWER(location)`.
 
@@ -115,9 +117,10 @@ The JSON API lives at `/api/v1` and is described in [`docs/openapi.yaml`](docs/o
 | `GET /api/v1/facilities?suburb=North%20Melbourne` | All facilities in that suburb, ordered by name |
 | `GET /api/v1/facilities/:id` | One facility |
 | `GET /api/v1/me` | The logged-in user (or `null`) and a CSRF token |
-| `POST /api/v1/session` | Logs in |
+| `GET /api/v1/my-homes` | The logged-in user's own homes in any status (login required) |
+| `POST /api/v1/session` | Logs in (requires `account_type`) |
 | `DELETE /api/v1/session` | Logs out |
-| `POST /api/v1/users` | Creates an account and logs in |
+| `POST /api/v1/users` | Creates a general or home account and logs in |
 | `GET /api/v1/admin/homes` | Lists homes waiting for approval (admins only) |
 | `PATCH /api/v1/admin/homes/:id` | Approves or rejects a home (admins only) |
 

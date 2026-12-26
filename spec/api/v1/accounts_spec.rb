@@ -4,7 +4,7 @@ RSpec.describe "Account types" do
   describe "POST /api/v1/users - general account" do
     it "creates the account and logs in" do
       api_post "/api/v1/users", account_type: "general", name: "Ann",
-               email: "ann@example.com", password: "password123"
+                                email: "ann@example.com", password: "password123"
       expect(last_response.status).to eq(201)
       user = json_body["user"]
       expect(user["email"]).to eq("ann@example.com")
@@ -17,7 +17,7 @@ RSpec.describe "Account types" do
 
     it "requires a name" do
       api_post "/api/v1/users", account_type: "general", email: "ann@example.com",
-               password: "password123"
+                                password: "password123"
       expect(last_response.status).to eq(422)
       expect(json_body.dig("error", "code")).to eq("validation_failed")
       expect(json_body.dig("error", "message")).to include("Name")
@@ -26,7 +26,7 @@ RSpec.describe "Account types" do
 
     it "gives 422 for an email over 200 characters" do
       api_post "/api/v1/users", account_type: "general", name: "Ann",
-               email: ("a" * 189) + "@example.com", password: "password123"
+                                email: "#{'a' * 189}@example.com", password: "password123"
       expect(last_response.status).to eq(422)
       expect(User.count).to eq(0)
     end
@@ -34,7 +34,7 @@ RSpec.describe "Account types" do
     it "gives 422 for a duplicate email and saves nothing" do
       create_user(email: "ann@example.com")
       api_post "/api/v1/users", account_type: "general", name: "Ann",
-               email: "ann@example.com", password: "password123"
+                                email: "ann@example.com", password: "password123"
       expect(last_response.status).to eq(422)
       expect(json_body.dig("error", "message")).to include("Email has already been taken")
       expect(User.count).to eq(1)
@@ -42,21 +42,21 @@ RSpec.describe "Account types" do
 
     it "ignores extra fields like status" do
       api_post "/api/v1/users", account_type: "general", name: "Ann",
-               email: "ann@example.com", password: "password123", status: "admin"
+                                email: "ann@example.com", password: "password123", status: "admin"
       expect(last_response.status).to eq(201)
       expect(User.last.account_type).to eq("general")
     end
 
     it "gives 422 when signing up as admin" do
       api_post "/api/v1/users", account_type: "admin", name: "Ann",
-               email: "ann@example.com", password: "password123"
+                                email: "ann@example.com", password: "password123"
       expect(last_response.status).to eq(422)
       expect(User.count).to eq(0)
     end
 
     it "gives 422 when account type is missing" do
       api_post "/api/v1/users", name: "Ann", email: "ann@example.com",
-               password: "password123"
+                                password: "password123"
       expect(last_response.status).to eq(422)
       expect(User.count).to eq(0)
     end
@@ -65,12 +65,12 @@ RSpec.describe "Account types" do
   describe "POST /api/v1/users - home account" do
     let(:home_attrs) do
       { name: "Sunrise", suburb: "North Melbourne", street_address: "1 Test St",
-        cost_cents: 35_000_000, services: ["Food", "Gym"] }
+        cost_cents: 35_000_000, services: %w[Food Gym] }
     end
 
     it "creates the account and a pending home logged in as that user" do
       api_post "/api/v1/users", account_type: "home", email: "owner@example.com",
-               password: "password123", home: home_attrs
+                                password: "password123", home: home_attrs
       expect(last_response.status).to eq(201)
       expect(User.count).to eq(1)
       expect(User.last.account_type).to eq("home")
@@ -83,7 +83,7 @@ RSpec.describe "Account types" do
 
     it "shows the home in GET /my-homes but not in GET /facilities" do
       api_post "/api/v1/users", account_type: "home", email: "owner@example.com",
-               password: "password123", home: home_attrs
+                                password: "password123", home: home_attrs
 
       get "/api/v1/my-homes"
       expect(last_response.status).to eq(200)
@@ -96,7 +96,7 @@ RSpec.describe "Account types" do
 
     it "saves nothing when home details are invalid" do
       api_post "/api/v1/users", account_type: "home", email: "owner@example.com",
-               password: "password123", home: home_attrs.merge(name: "")
+                                password: "password123", home: home_attrs.merge(name: "")
       expect(last_response.status).to eq(422)
       expect(User.count).to eq(0)
       expect(AgedCare.count).to eq(0)
@@ -105,7 +105,7 @@ RSpec.describe "Account types" do
     it "saves nothing when the email is already taken" do
       create_user(email: "owner@example.com")
       api_post "/api/v1/users", account_type: "home", email: "owner@example.com",
-               password: "password123", home: home_attrs
+                                password: "password123", home: home_attrs
       expect(last_response.status).to eq(422)
       expect(json_body.dig("error", "message")).to include("Email has already been taken")
       expect(AgedCare.count).to eq(0)
@@ -113,7 +113,7 @@ RSpec.describe "Account types" do
 
     it "reports problems from both the account and the home in one reply" do
       api_post "/api/v1/users", account_type: "home", email: "bad",
-               password: "short", home: home_attrs.merge(name: "")
+                                password: "short", home: home_attrs.merge(name: "")
       expect(last_response.status).to eq(422)
       message = json_body.dig("error", "message")
       expect(message).to include("Email")
@@ -123,15 +123,15 @@ RSpec.describe "Account types" do
 
     it "requires street address" do
       api_post "/api/v1/users", account_type: "home", email: "owner@example.com",
-               password: "password123", home: home_attrs.except(:street_address)
+                                password: "password123", home: home_attrs.except(:street_address)
       expect(last_response.status).to eq(422)
       expect(User.count).to eq(0)
     end
 
     it "ignores extra fields like status or rating" do
       api_post "/api/v1/users", account_type: "home", email: "owner@example.com",
-               password: "password123",
-               home: home_attrs.merge(status: "approved", rating: 99, user_id: 999)
+                                password: "password123",
+                                home: home_attrs.merge(status: "approved", rating: 99, user_id: 999)
       expect(last_response.status).to eq(201)
       expect(AgedCare.last.status).to eq("pending")
       expect(AgedCare.last.rating).to eq(2)
@@ -139,21 +139,21 @@ RSpec.describe "Account types" do
 
     it "gives 422 when home is a string" do
       api_post "/api/v1/users", account_type: "home", email: "owner@example.com",
-               password: "password123", home: "not a hash"
+                                password: "password123", home: "not a hash"
       expect(last_response.status).to eq(422)
       expect(User.count).to eq(0)
     end
 
     it "gives 422 when home is missing" do
       api_post "/api/v1/users", account_type: "home", email: "owner@example.com",
-               password: "password123"
+                                password: "password123"
       expect(last_response.status).to eq(422)
       expect(User.count).to eq(0)
     end
 
     it "gives 422 when services is not an array" do
       api_post "/api/v1/users", account_type: "home", email: "owner@example.com",
-               password: "password123", home: home_attrs.merge(services: "Food, Gym")
+                                password: "password123", home: home_attrs.merge(services: "Food, Gym")
       expect(last_response.status).to eq(422)
       expect(json_body.dig("error", "message")).to include("Services include one we don't know")
       expect(User.count).to eq(0)
@@ -161,16 +161,16 @@ RSpec.describe "Account types" do
 
     it "gives 422 for an unknown service name" do
       api_post "/api/v1/users", account_type: "home", email: "owner@example.com",
-               password: "password123",
-               home: home_attrs.merge(services: ["Food", "Unknowable"])
+                                password: "password123",
+                                home: home_attrs.merge(services: %w[Food Unknowable])
       expect(last_response.status).to eq(422)
       expect(json_body.dig("error", "message")).to include("Services include one we don't know")
     end
 
     it "deduplicates repeated service names" do
       api_post "/api/v1/users", account_type: "home", email: "owner@example.com",
-               password: "password123",
-               home: home_attrs.merge(services: ["Food", "Food", "Gym"])
+                                password: "password123",
+                                home: home_attrs.merge(services: %w[Food Food Gym])
       expect(last_response.status).to eq(201)
       expect(AgedCare.last.services.count).to eq(2)
       expect(AgedCare.last.rating).to eq(2)
@@ -199,7 +199,7 @@ RSpec.describe "Account types" do
     it "shows homes newest first" do
       owner = create_user(account_type: "home")
       older = create_aged_care(name: "Older", user: owner)
-      newer = create_aged_care(name: "Newer", user: owner)
+      create_aged_care(name: "Newer", user: owner)
       older.update_column(:created_at, Time.now - 3600)
 
       log_in(owner)
@@ -218,7 +218,7 @@ RSpec.describe "Account types" do
     it "gives 422 for the wrong account type with the right password, and does not log in" do
       create_user(email: "owner@example.com", account_type: "home")
       api_post "/api/v1/session", email: "owner@example.com", password: "password123",
-               account_type: "general"
+                                  account_type: "general"
 
       expect(last_response.status).to eq(422)
       expect(json_body.dig("error", "code")).to eq("wrong_account_type")
@@ -230,7 +230,7 @@ RSpec.describe "Account types" do
     it "gives 401 for the wrong account type with the wrong password" do
       create_user(email: "owner@example.com", account_type: "home")
       api_post "/api/v1/session", email: "owner@example.com", password: "wrong",
-               account_type: "general"
+                                  account_type: "general"
 
       expect(last_response.status).to eq(401)
       expect(json_body.dig("error", "code")).to eq("invalid_credentials")
@@ -241,7 +241,7 @@ RSpec.describe "Account types" do
 
       %w[general home].each do |type|
         api_post "/api/v1/session", email: "admin@example.com", password: "password123",
-                 account_type: type
+                                    account_type: type
         expect(last_response.status).to eq(200), "expected 200 for account_type=#{type}"
       end
     end
@@ -264,8 +264,8 @@ RSpec.describe "Account types" do
   describe "admin home approval" do
     it "can still approve an older home that costs more than $100 million" do
       admin = create_user(email: "admin@example.com", account_type: "admin")
-      home = create_aged_care(name: "Expensive Home", status: "pending",
-                              cost_cents: 10_000_000_001)
+      home = create_aged_care(name: "Expensive Home", status: "pending")
+      home.update_column(:cost_cents, 10_000_000_001) # simulate a row from before the limit
       log_in(admin)
 
       api_patch "/api/v1/admin/homes/#{home.id}", status: "approved"
