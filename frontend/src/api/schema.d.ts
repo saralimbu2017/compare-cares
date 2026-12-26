@@ -38,6 +38,24 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/facilities/{id}/reviews": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** List all reviews for a facility, newest first */
+        get: operations["listReviews"];
+        put?: never;
+        /** Add a review for a facility (general users only) */
+        post: operations["addReview"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/facilities/{id}": {
         parameters: {
             query?: never;
@@ -228,10 +246,17 @@ export interface components {
             submitted_at: string;
             contact_email: string | null;
         };
+        Review: {
+            id: number;
+            author_name: string;
+            body: string;
+            /** Format: date-time */
+            created_at: string;
+        };
         Error: {
             error: {
                 /** @enum {string} */
-                code: "missing_parameter" | "invalid_json" | "invalid_credentials" | "invalid_csrf_token" | "wrong_account_type" | "not_found" | "not_logged_in" | "not_allowed" | "validation_failed" | "server_error";
+                code: "missing_parameter" | "invalid_json" | "invalid_credentials" | "invalid_csrf_token" | "wrong_account_type" | "not_found" | "not_logged_in" | "not_allowed" | "validation_failed" | "already_reviewed" | "server_error";
                 message: string;
             };
         };
@@ -326,6 +351,67 @@ export interface operations {
                 };
             };
             400: components["responses"]["Error"];
+        };
+    };
+    listReviews: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Reviews, newest first (empty array if none) */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        reviews: components["schemas"]["Review"][];
+                    };
+                };
+            };
+            404: components["responses"]["Error"];
+        };
+    };
+    addReview: {
+        parameters: {
+            query?: never;
+            header: {
+                "X-CSRF-Token": components["parameters"]["CsrfToken"];
+            };
+            path: {
+                id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    /** @description 1 to 1000 characters */
+                    body: string;
+                };
+            };
+        };
+        responses: {
+            /** @description The new review */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Review"];
+                };
+            };
+            400: components["responses"]["Error"];
+            401: components["responses"]["Error"];
+            403: components["responses"]["Error"];
+            404: components["responses"]["Error"];
+            422: components["responses"]["Error"];
         };
     };
     getFacility: {

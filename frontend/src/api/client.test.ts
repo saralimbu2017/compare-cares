@@ -1,12 +1,14 @@
 import { http, HttpResponse } from "msw";
 import { describe, expect, it } from "vitest";
-import { lotus, sara } from "../mocks/handlers";
+import { fakeReview, lotus, sara } from "../mocks/handlers";
 import { server } from "../mocks/server";
 import {
+  addReview,
   getCurrentUser,
   getFacility,
   listFacilities,
   listMyHomes,
+  listReviews,
   logIn,
   logOut,
   searchSuburbs,
@@ -129,7 +131,28 @@ describe("logging in and out", () => {
   it("returns an empty list from listMyHomes", async () => {
     expect(await listMyHomes()).toEqual([]);
   });
+});
 
+describe("reviews", () => {
+  it("returns an empty list of reviews for a facility", async () => {
+    expect(await listReviews(lotus.id)).toEqual([]);
+  });
+
+  it("sends the review body and returns the new review", async () => {
+    let sentBody: unknown;
+    server.use(
+      http.post("*/api/v1/facilities/:id/reviews", async ({ request }) => {
+        sentBody = await request.json();
+        return HttpResponse.json(fakeReview, { status: 201 });
+      }),
+    );
+
+    expect(await addReview(lotus.id, "Great place")).toEqual(fakeReview);
+    expect(sentBody).toEqual({ body: "Great place" });
+  });
+});
+
+describe("logging out", () => {
   it("sends the CSRF token when logging out", async () => {
     let token: string | null = null;
     server.use(

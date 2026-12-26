@@ -38,7 +38,7 @@ RSpec.describe "reviews" do
     end
 
     it "shows 'Compare Cares user' for a reviewer with no name" do
-      home    = create_aged_care
+      home = create_aged_care
       nameless = create_user(email: "anon@example.com")
       Review.create!(aged_care: home, user: nameless, body: "Great place")
 

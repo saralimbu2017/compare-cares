@@ -66,18 +66,20 @@ RSpec.describe "Database schema" do
     user = create_user
     home = create_aged_care
     now  = Time.now
-    Review.insert_all!([{ aged_care_id: home.id, user_id: user.id, body: "Great", created_at: now, updated_at: now }])
-    expect {
-      Review.insert_all!([{ aged_care_id: home.id, user_id: user.id, body: "Also great", created_at: now, updated_at: now }])
-    }.to raise_error(ActiveRecord::RecordNotUnique)
+    row  = { aged_care_id: home.id, user_id: user.id, created_at: now, updated_at: now }
+    Review.insert_all!([row.merge(body: "Great")])
+    expect do
+      Review.insert_all!([row.merge(body: "Also great")])
+    end.to raise_error(ActiveRecord::RecordNotUnique)
   end
 
   it "rejects a review with an empty body" do
     user = create_user
     home = create_aged_care
     now  = Time.now
-    expect {
-      Review.insert_all!([{ aged_care_id: home.id, user_id: user.id, body: "", created_at: now, updated_at: now }])
-    }.to raise_error(ActiveRecord::StatementInvalid, /reviews_body_length/)
+    row  = { aged_care_id: home.id, user_id: user.id, body: "", created_at: now, updated_at: now }
+    expect do
+      Review.insert_all!([row])
+    end.to raise_error(ActiveRecord::StatementInvalid, /reviews_body_length/)
   end
 end

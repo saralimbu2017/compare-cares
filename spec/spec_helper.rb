@@ -84,7 +84,7 @@ RSpec.configure do |config|
   # Each test starts with empty tables (services are kept).
   config.before do
     ActiveRecord::Base.connection.execute(
-      "TRUNCATE aged_care_services, aged_cares, users RESTART IDENTITY CASCADE"
+      "TRUNCATE aged_care_services, aged_cares, reviews, users RESTART IDENTITY CASCADE"
     )
   end
 
