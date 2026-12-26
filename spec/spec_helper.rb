@@ -31,7 +31,7 @@ module AppHelpers
   end
 
   def create_user(email: "sara@example.com", password: "password123", **attrs)
-    User.create!(email: email, password: password, **attrs)
+    User.create!(email: email, password_digest: BCrypt::Password.create(password), **attrs)
   end
 
   def log_in(user, password: "password123")
