@@ -25,8 +25,10 @@ export function SignUpPage() {
   const next = safeNext(params.get("next"));
 
   if (!isPending && user) {
-    if (user.account_type === "home") return <Navigate to="/my-homes" replace />;
-    if (user.account_type === "admin") return <Navigate to="/admin/homes" replace />;
+    if (user.account_type === "home")
+      return <Navigate to="/my-homes" replace />;
+    if (user.account_type === "admin")
+      return <Navigate to="/admin/homes" replace />;
     return <Navigate to={next} replace />;
   }
 
@@ -98,7 +100,9 @@ export function SignUpPage() {
       <title>Sign up | Compare Cares</title>
       <SiteHeader currentPath="/signup" />
       <main id="main" className="mx-auto max-w-[480px] px-4 py-16 lg:px-6">
-        <h1 className="mb-8 font-display text-2xl font-bold text-ink">Sign up</h1>
+        <h1 className="mb-8 font-display text-2xl font-bold text-ink">
+          Sign up
+        </h1>
         <form onSubmit={(e) => void handleSubmit(e)} noValidate>
           <div className="mb-4">
             <label
@@ -117,7 +121,11 @@ export function SignUpPage() {
               className="block w-full rounded-lg border border-line px-3 py-2 text-sm text-ink focus:border-focus focus:outline-none focus:ring-2 focus:ring-focus/30"
             />
             {nameError && (
-              <p id="name-error" role="alert" className="mt-1 text-sm text-danger">
+              <p
+                id="name-error"
+                role="alert"
+                className="mt-1 text-sm text-danger"
+              >
                 {nameError}
               </p>
             )}

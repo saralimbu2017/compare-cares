@@ -119,9 +119,7 @@ describe("PendingHomesPage", () => {
 
     it("shows a Try again button when the list fails to load", async () => {
       asAdmin();
-      server.use(
-        http.get("*/api/v1/admin/homes", () => HttpResponse.error()),
-      );
+      server.use(http.get("*/api/v1/admin/homes", () => HttpResponse.error()));
       renderApp("/admin/homes");
       expect(
         await screen.findByRole("button", { name: "Try again" }),

@@ -24,8 +24,10 @@ export function LoginPage() {
   const next = safeNext(params.get("next"));
 
   if (!isPending && user) {
-    if (user.account_type === "home") return <Navigate to="/my-homes" replace />;
-    if (user.account_type === "admin") return <Navigate to="/admin/homes" replace />;
+    if (user.account_type === "home")
+      return <Navigate to="/my-homes" replace />;
+    if (user.account_type === "admin")
+      return <Navigate to="/admin/homes" replace />;
     return <Navigate to={next} replace />;
   }
 
@@ -61,7 +63,11 @@ export function LoginPage() {
     setIsSubmitting(true);
 
     try {
-      const loggedInUser = await logIn({ email, password, account_type: accountType });
+      const loggedInUser = await logIn({
+        email,
+        password,
+        account_type: accountType,
+      });
       queryClient.setQueryData(["me"], loggedInUser);
     } catch (err) {
       if (err instanceof ApiError && err.status === 403) {
@@ -81,7 +87,9 @@ export function LoginPage() {
       <title>Log in | Compare Cares</title>
       <SiteHeader currentPath="/login" />
       <main id="main" className="mx-auto max-w-[480px] px-4 py-16 lg:px-6">
-        <h1 className="mb-8 font-display text-2xl font-bold text-ink">Log in</h1>
+        <h1 className="mb-8 font-display text-2xl font-bold text-ink">
+          Log in
+        </h1>
         <form onSubmit={(e) => void handleSubmit(e)} noValidate>
           <div className="mb-4">
             <label
@@ -100,7 +108,11 @@ export function LoginPage() {
               className="block w-full rounded-lg border border-line px-3 py-2 text-sm text-ink focus:border-focus focus:outline-none focus:ring-2 focus:ring-focus/30"
             />
             {emailError && (
-              <p id="email-error" role="alert" className="mt-1 text-sm text-danger">
+              <p
+                id="email-error"
+                role="alert"
+                className="mt-1 text-sm text-danger"
+              >
                 {emailError}
               </p>
             )}
