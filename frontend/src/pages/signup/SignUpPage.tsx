@@ -5,6 +5,9 @@ import { ApiError, signUp } from "../../api/client";
 import { Button, LinkButton } from "../../components/button";
 import { SiteFooter } from "../../components/site-footer/SiteFooter";
 import { SiteHeader } from "../../components/site-header/SiteHeader";
+import { PasswordField } from "../../features/auth/PasswordField";
+import { TextField } from "../../features/auth/TextField";
+import { authErrorMessage } from "../../features/auth/authErrorMessage";
 import { safeNext } from "../../features/auth/safeNext";
 import { useCurrentUser } from "../../features/auth/useCurrentUser";
 
@@ -104,95 +107,31 @@ export function SignUpPage() {
           Sign up
         </h1>
         <form onSubmit={(e) => void handleSubmit(e)} noValidate>
-          <div className="mb-4">
-            <label
-              htmlFor="name"
-              className="mb-1 block text-sm font-semibold text-ink"
-            >
-              Name
-            </label>
-            <input
-              id="name"
-              type="text"
-              autoComplete="name"
-              ref={nameRef}
-              aria-describedby={nameError ? "name-error" : undefined}
-              aria-invalid={nameError ? true : undefined}
-              className="block w-full rounded-lg border border-line px-3 py-2 text-sm text-ink focus:border-focus focus:outline-none focus:ring-2 focus:ring-focus/30"
-            />
-            {nameError && (
-              <p
-                id="name-error"
-                role="alert"
-                className="mt-1 text-sm text-danger"
-              >
-                {nameError}
-              </p>
-            )}
-          </div>
-          <div className="mb-4">
-            <label
-              htmlFor="email"
-              className="mb-1 block text-sm font-semibold text-ink"
-            >
-              Email
-            </label>
-            <input
-              id="email"
-              type="email"
-              autoComplete="email"
-              ref={emailRef}
-              aria-describedby={emailError ? "email-error" : undefined}
-              aria-invalid={emailError ? true : undefined}
-              className="block w-full rounded-lg border border-line px-3 py-2 text-sm text-ink focus:border-focus focus:outline-none focus:ring-2 focus:ring-focus/30"
-            />
-            {emailError && (
-              <p
-                id="email-error"
-                role="alert"
-                className="mt-1 text-sm text-danger"
-              >
-                {emailError}
-              </p>
-            )}
-          </div>
-          <div className="mb-6">
-            <label
-              htmlFor="password"
-              className="mb-1 block text-sm font-semibold text-ink"
-            >
-              Password
-              <span className="ml-1 font-normal text-muted">
-                (at least 8 characters)
-              </span>
-            </label>
-            <input
-              id="password"
-              type="password"
-              autoComplete="new-password"
-              ref={passwordRef}
-              aria-describedby={passwordError ? "password-error" : undefined}
-              aria-invalid={passwordError ? true : undefined}
-              className="block w-full rounded-lg border border-line px-3 py-2 text-sm text-ink focus:border-focus focus:outline-none focus:ring-2 focus:ring-focus/30"
-            />
-            {passwordError && (
-              <p
-                id="password-error"
-                role="alert"
-                className="mt-1 text-sm text-danger"
-              >
-                {passwordError}
-              </p>
-            )}
-          </div>
-          {formError && (
-            <p
-              role="alert"
-              className="mb-6 rounded-lg bg-danger/10 px-4 py-3 text-sm text-danger"
-            >
-              {formError}
-            </p>
-          )}
+          <TextField
+            id="name"
+            label="Name"
+            type="text"
+            autoComplete="name"
+            inputRef={nameRef}
+            error={nameError}
+          />
+          <TextField
+            id="email"
+            label="Email"
+            type="email"
+            autoComplete="email"
+            inputRef={emailRef}
+            error={emailError}
+          />
+          <PasswordField
+            id="password"
+            label="Password"
+            hint="at least 8 characters"
+            autoComplete="new-password"
+            inputRef={passwordRef}
+            error={passwordError}
+          />
+          {authErrorMessage(formError)}
           <Button type="submit" width="full" disabled={isSubmitting}>
             {isSubmitting ? "Signing up…" : "Sign up"}
           </Button>

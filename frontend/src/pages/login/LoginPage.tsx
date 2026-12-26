@@ -5,6 +5,9 @@ import { ApiError, logIn } from "../../api/client";
 import { Button, LinkButton } from "../../components/button";
 import { SiteFooter } from "../../components/site-footer/SiteFooter";
 import { SiteHeader } from "../../components/site-header/SiteHeader";
+import { AccountTypeChoice } from "../../features/auth/AccountTypeChoice";
+import { TextField } from "../../features/auth/TextField";
+import { authErrorMessage } from "../../features/auth/authErrorMessage";
 import { safeNext } from "../../features/auth/safeNext";
 import { useCurrentUser } from "../../features/auth/useCurrentUser";
 
@@ -24,10 +27,8 @@ export function LoginPage() {
   const next = safeNext(params.get("next"));
 
   if (!isPending && user) {
-    if (user.account_type === "home")
-      return <Navigate to="/my-homes" replace />;
-    if (user.account_type === "admin")
-      return <Navigate to="/admin/homes" replace />;
+    if (user.account_type === "home") return <Navigate to="/my-homes" replace />;
+    if (user.account_type === "admin") return <Navigate to="/admin/homes" replace />;
     return <Navigate to={next} replace />;
   }
 
@@ -63,11 +64,7 @@ export function LoginPage() {
     setIsSubmitting(true);
 
     try {
-      const loggedInUser = await logIn({
-        email,
-        password,
-        account_type: accountType,
-      });
+      const loggedInUser = await logIn({ email, password, account_type: accountType });
       queryClient.setQueryData(["me"], loggedInUser);
     } catch (err) {
       if (err instanceof ApiError && err.status === 403) {
@@ -87,89 +84,26 @@ export function LoginPage() {
       <title>Log in | Compare Cares</title>
       <SiteHeader currentPath="/login" />
       <main id="main" className="mx-auto max-w-[480px] px-4 py-16 lg:px-6">
-        <h1 className="mb-8 font-display text-2xl font-bold text-ink">
-          Log in
-        </h1>
+        <h1 className="mb-8 font-display text-2xl font-bold text-ink">Log in</h1>
         <form onSubmit={(e) => void handleSubmit(e)} noValidate>
-          <div className="mb-4">
-            <label
-              htmlFor="email"
-              className="mb-1 block text-sm font-semibold text-ink"
-            >
-              Email
-            </label>
-            <input
-              id="email"
-              type="email"
-              autoComplete="email"
-              ref={emailRef}
-              aria-describedby={emailError ? "email-error" : undefined}
-              aria-invalid={emailError ? true : undefined}
-              className="block w-full rounded-lg border border-line px-3 py-2 text-sm text-ink focus:border-focus focus:outline-none focus:ring-2 focus:ring-focus/30"
-            />
-            {emailError && (
-              <p
-                id="email-error"
-                role="alert"
-                className="mt-1 text-sm text-danger"
-              >
-                {emailError}
-              </p>
-            )}
-          </div>
-          <div className="mb-4">
-            <label
-              htmlFor="password"
-              className="mb-1 block text-sm font-semibold text-ink"
-            >
-              Password
-            </label>
-            <input
-              id="password"
-              type="password"
-              autoComplete="current-password"
-              ref={passwordRef}
-              aria-describedby={passwordError ? "password-error" : undefined}
-              aria-invalid={passwordError ? true : undefined}
-              className="block w-full rounded-lg border border-line px-3 py-2 text-sm text-ink focus:border-focus focus:outline-none focus:ring-2 focus:ring-focus/30"
-            />
-            {passwordError && (
-              <p
-                id="password-error"
-                role="alert"
-                className="mt-1 text-sm text-danger"
-              >
-                {passwordError}
-              </p>
-            )}
-          </div>
-          <div className="mb-6">
-            <label
-              htmlFor="account-type"
-              className="mb-1 block text-sm font-semibold text-ink"
-            >
-              I am
-            </label>
-            <select
-              id="account-type"
-              value={accountType}
-              onChange={(e) =>
-                setAccountType(e.target.value as "general" | "home")
-              }
-              className="block w-full rounded-lg border border-line px-3 py-2 text-sm text-ink focus:border-focus focus:outline-none focus:ring-2 focus:ring-focus/30"
-            >
-              <option value="general">a general user</option>
-              <option value="home">an aged care home</option>
-            </select>
-          </div>
-          {formError && (
-            <p
-              role="alert"
-              className="mb-6 rounded-lg bg-danger/10 px-4 py-3 text-sm text-danger"
-            >
-              {formError}
-            </p>
-          )}
+          <TextField
+            id="email"
+            label="Email"
+            type="email"
+            autoComplete="email"
+            inputRef={emailRef}
+            error={emailError}
+          />
+          <TextField
+            id="password"
+            label="Password"
+            type="password"
+            autoComplete="current-password"
+            inputRef={passwordRef}
+            error={passwordError}
+          />
+          <AccountTypeChoice value={accountType} onChange={setAccountType} />
+          {authErrorMessage(formError)}
           <Button type="submit" width="full" disabled={isSubmitting}>
             {isSubmitting ? "Logging in…" : "Log in"}
           </Button>

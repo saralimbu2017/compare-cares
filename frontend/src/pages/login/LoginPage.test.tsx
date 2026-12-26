@@ -196,6 +196,16 @@ describe("LoginPage", () => {
     );
   });
 
+  it("shows account type radio buttons for a family or carer and an aged care home", async () => {
+    renderApp("/login");
+    expect(
+      await screen.findByRole("radio", { name: "A family or carer" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("radio", { name: "An aged care home" }),
+    ).toBeInTheDocument();
+  });
+
   it("shows a link to sign up", () => {
     renderApp("/login");
     expect(
