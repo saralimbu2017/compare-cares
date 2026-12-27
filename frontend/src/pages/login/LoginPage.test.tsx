@@ -224,6 +224,27 @@ describe("LoginPage", () => {
     ).toBeInTheDocument();
   });
 
+  it("the sign-up link carries ?next= forward when present", async () => {
+    renderApp(
+      "/login?next=%2Fresults%3Fsuburb%3DNorth%2BMelbourne%26facility%3D1",
+    );
+    const link = within(await screen.findByRole("main")).getByRole("link", {
+      name: "Sign up",
+    });
+    expect(link).toHaveAttribute(
+      "href",
+      "/signup?next=%2Fresults%3Fsuburb%3DNorth%2BMelbourne%26facility%3D1",
+    );
+  });
+
+  it("the sign-up link has no ?next= param when login has none", async () => {
+    renderApp("/login");
+    const link = within(await screen.findByRole("main")).getByRole("link", {
+      name: "Sign up",
+    });
+    expect(link).toHaveAttribute("href", "/signup");
+  });
+
   it("redirects an already-logged-in home user to My home", async () => {
     server.use(
       http.get("*/api/v1/me", () =>

@@ -27,7 +27,8 @@ export function LoginPage() {
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const params = new URLSearchParams(location.search);
-  const next = safeNext(params.get("next"));
+  const rawNext = params.get("next");
+  const next = safeNext(rawNext);
 
   if (!isPending && user) {
     if (user.account_type === "home")
@@ -124,7 +125,15 @@ export function LoginPage() {
         </form>
         <p className="mt-6 text-center text-sm text-muted">
           New to Compare Cares?{" "}
-          <LinkButton to="/signup" variant="text" size="md">
+          <LinkButton
+            to={
+              rawNext
+                ? `/signup?next=${encodeURIComponent(rawNext)}`
+                : "/signup"
+            }
+            variant="text"
+            size="md"
+          >
             Sign up
           </LinkButton>
         </p>

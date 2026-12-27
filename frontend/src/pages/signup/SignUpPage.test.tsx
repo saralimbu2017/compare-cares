@@ -180,6 +180,27 @@ describe("SignUpPage", () => {
     ).toBeInTheDocument();
   });
 
+  it("the log-in link carries ?next= forward when present", async () => {
+    renderApp(
+      "/signup?next=%2Fresults%3Fsuburb%3DNorth%2BMelbourne%26facility%3D1",
+    );
+    const link = within(await screen.findByRole("main")).getByRole("link", {
+      name: "Log in",
+    });
+    expect(link).toHaveAttribute(
+      "href",
+      "/login?next=%2Fresults%3Fsuburb%3DNorth%2BMelbourne%26facility%3D1",
+    );
+  });
+
+  it("the log-in link has no ?next= param when sign-up has none", async () => {
+    renderApp("/signup");
+    const link = within(await screen.findByRole("main")).getByRole("link", {
+      name: "Log in",
+    });
+    expect(link).toHaveAttribute("href", "/login");
+  });
+
   it("signs up a general user and follows the ?next= param", async () => {
     const user = userEvent.setup();
     renderApp("/signup?next=%2F");

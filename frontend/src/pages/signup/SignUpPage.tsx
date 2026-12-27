@@ -27,7 +27,8 @@ export function SignUpPage() {
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const params = new URLSearchParams(location.search);
-  const next = safeNext(params.get("next"));
+  const rawNext = params.get("next");
+  const next = safeNext(rawNext);
 
   if (!isPending && user) {
     if (user.account_type === "home")
@@ -144,7 +145,15 @@ export function SignUpPage() {
         </form>
         <p className="mt-6 text-center text-sm text-muted">
           Already have an account?{" "}
-          <LinkButton to="/login" variant="text" size="md">
+          <LinkButton
+            to={
+              rawNext
+                ? `/login?next=${encodeURIComponent(rawNext)}`
+                : "/login"
+            }
+            variant="text"
+            size="md"
+          >
             Log in
           </LinkButton>
         </p>
