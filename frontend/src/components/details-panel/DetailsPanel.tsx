@@ -210,20 +210,6 @@ export function DetailsPanel({
                 </div>
                 {children && <div className="mt-6">{children}</div>}
               </div>
-              <div className="shrink-0 border-t border-line p-4">
-                <div className="flex items-center gap-3">
-                  <CompareToggle
-                    facilityName={facility.name}
-                    isSelected={isSelected}
-                    isFull={isCompareFull}
-                    onToggle={onToggleCompare}
-                    width="full"
-                  />
-                  <Button variant="outline" onClick={onClose}>
-                    Close
-                  </Button>
-                </div>
-              </div>
             </>
           )}
         </Dialog>
