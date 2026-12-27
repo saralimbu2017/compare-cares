@@ -4,6 +4,7 @@ interface TextFieldProps {
   id: string;
   label: string;
   type?: "text" | "email" | "password";
+  inputMode?: React.InputHTMLAttributes<HTMLInputElement>["inputMode"];
   hint?: string;
   autoComplete?: string;
   inputRef: React.RefObject<HTMLInputElement | null>;
@@ -14,6 +15,7 @@ export function TextField({
   id,
   label,
   type = "text",
+  inputMode,
   hint,
   autoComplete,
   inputRef,
@@ -36,6 +38,7 @@ export function TextField({
       <input
         id={id}
         type={type}
+        inputMode={inputMode}
         autoComplete={autoComplete}
         ref={inputRef}
         aria-describedby={describedBy}
