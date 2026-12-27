@@ -14,9 +14,6 @@ function makeProps(overrides?: Partial<Props>): Props {
   return {
     facility: lotus,
     areaAverage,
-    isSelected: false,
-    isCompareFull: false,
-    onToggleCompare: vi.fn(),
     onClose: vi.fn(),
     ...overrides,
   };
