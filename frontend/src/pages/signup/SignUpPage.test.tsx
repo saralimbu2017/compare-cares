@@ -45,6 +45,18 @@ describe("SignUpPage", () => {
     expect(document.activeElement).toBe(screen.getByLabelText(/password/i));
   });
 
+  it("shows an email format error and focuses the email field when email looks wrong", async () => {
+    const user = userEvent.setup();
+    renderApp("/signup");
+    await user.type(await screen.findByLabelText("Name"), "Sara");
+    await user.type(screen.getByLabelText("Email"), "notanemail");
+    await user.click(screen.getByRole("button", { name: "Sign up" }));
+    expect(
+      screen.getByText("Enter an email like name@example.com"),
+    ).toBeInTheDocument();
+    expect(document.activeElement).toBe(screen.getByLabelText("Email"));
+  });
+
   it("shows an error when the password is too short", async () => {
     const user = userEvent.setup();
     renderApp("/signup");
@@ -105,7 +117,7 @@ describe("SignUpPage", () => {
     );
     renderApp("/signup");
     await user.type(await screen.findByLabelText("Name"), "Sara");
-    await user.type(screen.getByLabelText("Email"), "bad-email");
+    await user.type(screen.getByLabelText("Email"), "bad@email.invalid");
     await user.type(screen.getByLabelText(/password/i), "password123");
     await user.click(screen.getByRole("button", { name: "Sign up" }));
     expect(await screen.findByText("Email is invalid")).toBeInTheDocument();

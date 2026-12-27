@@ -34,6 +34,17 @@ describe("LoginPage", () => {
     expect(document.activeElement).toBe(screen.getByLabelText("Password"));
   });
 
+  it("shows an email format error and focuses the email field when email looks wrong", async () => {
+    const user = userEvent.setup();
+    renderApp("/login");
+    await user.type(await screen.findByLabelText("Email"), "notanemail");
+    await user.click(screen.getByRole("button", { name: "Log in" }));
+    expect(
+      screen.getByText("Enter an email like name@example.com"),
+    ).toBeInTheDocument();
+    expect(document.activeElement).toBe(screen.getByLabelText("Email"));
+  });
+
   it("disables the submit button while the request is in flight", async () => {
     const user = userEvent.setup();
     server.use(http.post("*/api/v1/session", () => new Promise(() => {})));
