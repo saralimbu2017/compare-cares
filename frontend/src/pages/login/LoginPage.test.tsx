@@ -227,4 +227,15 @@ describe("LoginPage", () => {
       await screen.findByRole("heading", { name: "My home" }),
     ).toBeInTheDocument();
   });
+
+  it("toggles password visibility with the show/hide button", async () => {
+    const user = userEvent.setup();
+    renderApp("/login");
+    const input = await screen.findByLabelText("Password");
+    expect(input).toHaveAttribute("type", "password");
+    await user.click(screen.getByRole("button", { name: "Show password" }));
+    expect(input).toHaveAttribute("type", "text");
+    await user.click(screen.getByRole("button", { name: "Hide password" }));
+    expect(input).toHaveAttribute("type", "password");
+  });
 });

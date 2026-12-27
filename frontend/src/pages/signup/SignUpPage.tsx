@@ -126,7 +126,7 @@ export function SignUpPage() {
           <PasswordField
             id="password"
             label="Password"
-            hint="at least 8 characters"
+            hint="At least 8 characters"
             autoComplete="new-password"
             inputRef={passwordRef}
             error={passwordError}

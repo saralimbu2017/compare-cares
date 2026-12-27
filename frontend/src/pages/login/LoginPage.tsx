@@ -6,6 +6,7 @@ import { Button, LinkButton } from "../../components/button";
 import { SiteFooter } from "../../components/site-footer/SiteFooter";
 import { SiteHeader } from "../../components/site-header/SiteHeader";
 import { AccountTypeChoice } from "../../features/auth/AccountTypeChoice";
+import { PasswordField } from "../../features/auth/PasswordField";
 import { TextField } from "../../features/auth/TextField";
 import { authErrorMessage } from "../../features/auth/authErrorMessage";
 import { safeNext } from "../../features/auth/safeNext";
@@ -102,10 +103,9 @@ export function LoginPage() {
             inputRef={emailRef}
             error={emailError}
           />
-          <TextField
+          <PasswordField
             id="password"
             label="Password"
-            type="password"
             autoComplete="current-password"
             inputRef={passwordRef}
             error={passwordError}

@@ -269,4 +269,15 @@ describe("SignUpPage", () => {
       ),
     );
   });
+
+  it("toggles password visibility with the show/hide button", async () => {
+    const user = userEvent.setup();
+    renderApp("/signup");
+    const input = await screen.findByLabelText(/password/i);
+    expect(input).toHaveAttribute("type", "password");
+    await user.click(screen.getByRole("button", { name: "Show password" }));
+    expect(input).toHaveAttribute("type", "text");
+    await user.click(screen.getByRole("button", { name: "Hide password" }));
+    expect(input).toHaveAttribute("type", "password");
+  });
 });
