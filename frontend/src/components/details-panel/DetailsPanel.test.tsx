@@ -14,9 +14,6 @@ function makeProps(overrides?: Partial<Props>): Props {
   return {
     facility: lotus,
     areaAverage,
-    isSelected: false,
-    isCompareFull: false,
-    onToggleCompare: vi.fn(),
     onClose: vi.fn(),
     ...overrides,
   };
@@ -33,14 +30,6 @@ describe("DetailsPanel", () => {
     expect(
       screen.getByRole("dialog", { name: lotus.name }),
     ).toBeInTheDocument();
-  });
-
-  it("calls onClose when the close button is clicked", async () => {
-    const user = userEvent.setup();
-    const onClose = vi.fn();
-    render(<DetailsPanel {...makeProps({ onClose })} />);
-    await user.click(screen.getByRole("button", { name: "Close" }));
-    expect(onClose).toHaveBeenCalledOnce();
   });
 
   it("calls onClose when the 'Close details' icon button is clicked", async () => {

@@ -95,9 +95,6 @@ function DetailsPanelPreview() {
       <DetailsPanel
         facility={facility}
         areaAverage={previewAreaAverage}
-        isSelected={false}
-        isCompareFull={false}
-        onToggleCompare={() => console.log("toggle compare")}
         onClose={() => setFacility(null)}
       />
     </Section>

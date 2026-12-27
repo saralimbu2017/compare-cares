@@ -153,11 +153,6 @@ export function ResultsPage() {
     <DetailsPanel
       facility={openFacility}
       areaAverage={avg}
-      isSelected={facilityId !== null && compareIds.includes(facilityId)}
-      isCompareFull={isCompareFull}
-      onToggleCompare={() => {
-        if (facilityId !== null) toggleCompare(facilityId);
-      }}
       onClose={closePanel}
     >
       {facilityId !== null && (

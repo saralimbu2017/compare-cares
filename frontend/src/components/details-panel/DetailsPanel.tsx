@@ -2,7 +2,7 @@ import { type ReactNode, useEffect, useInsertionEffect, useRef } from "react";
 import { Dialog, Heading, Modal, ModalOverlay } from "react-aria-components";
 import type { Facility } from "../../api/client";
 import { formatMoney } from "../../lib/formatMoney";
-import { Button, CompareToggle, IconButton } from "../button";
+import { IconButton } from "../button";
 import { FacilityAddress } from "../facility-card/FacilityAddress";
 import { FacilityPhoto } from "../facility-card/FacilityPhoto";
 import { CloseIcon } from "../icons";
@@ -17,9 +17,6 @@ interface AreaAverage {
 interface DetailsPanelProps {
   facility: Facility | null;
   areaAverage: AreaAverage;
-  isSelected: boolean;
-  isCompareFull: boolean;
-  onToggleCompare: () => void;
   onClose: () => void;
   children?: ReactNode;
 }
@@ -33,9 +30,6 @@ function comparison(value: number, average: number, suburb: string): string {
 export function DetailsPanel({
   facility,
   areaAverage,
-  isSelected,
-  isCompareFull,
-  onToggleCompare,
   onClose,
   children,
 }: DetailsPanelProps) {
@@ -209,20 +203,6 @@ export function DetailsPanel({
                   </div>
                 </div>
                 {children && <div className="mt-6">{children}</div>}
-              </div>
-              <div className="shrink-0 border-t border-line p-4">
-                <div className="flex items-center gap-3">
-                  <CompareToggle
-                    facilityName={facility.name}
-                    isSelected={isSelected}
-                    isFull={isCompareFull}
-                    onToggle={onToggleCompare}
-                    width="full"
-                  />
-                  <Button variant="outline" onClick={onClose}>
-                    Close
-                  </Button>
-                </div>
               </div>
             </>
           )}
