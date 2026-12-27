@@ -504,7 +504,9 @@ describe("SignUpPage", () => {
     await user.click(await screen.findByRole("button", { name: "Sign up" }));
     expect(screen.getByText("Enter the name of the home")).toBeInTheDocument();
     expect(screen.getByText("Enter the address")).toBeInTheDocument();
-    expect(screen.getByText("Choose a suburb", { selector: "p" })).toBeInTheDocument();
+    expect(
+      screen.getByText("Choose a suburb", { selector: "p" }),
+    ).toBeInTheDocument();
     expect(
       screen.getByText("Enter a dollar amount, for example 484500"),
     ).toBeInTheDocument();
