@@ -34,6 +34,17 @@ describe("LoginPage", () => {
     expect(document.activeElement).toBe(screen.getByLabelText("Password"));
   });
 
+  it("shows an email format error and focuses the email field when email looks wrong", async () => {
+    const user = userEvent.setup();
+    renderApp("/login");
+    await user.type(await screen.findByLabelText("Email"), "notanemail");
+    await user.click(screen.getByRole("button", { name: "Log in" }));
+    expect(
+      screen.getByText("Enter an email like name@example.com"),
+    ).toBeInTheDocument();
+    expect(document.activeElement).toBe(screen.getByLabelText("Email"));
+  });
+
   it("disables the submit button while the request is in flight", async () => {
     const user = userEvent.setup();
     server.use(http.post("*/api/v1/session", () => new Promise(() => {})));
@@ -221,6 +232,27 @@ describe("LoginPage", () => {
     ).toBeInTheDocument();
   });
 
+  it("the sign-up link carries ?next= forward when present", async () => {
+    renderApp(
+      "/login?next=%2Fresults%3Fsuburb%3DNorth%2BMelbourne%26facility%3D1",
+    );
+    const link = within(await screen.findByRole("main")).getByRole("link", {
+      name: "Sign up",
+    });
+    expect(link).toHaveAttribute(
+      "href",
+      "/signup?next=%2Fresults%3Fsuburb%3DNorth%2BMelbourne%26facility%3D1",
+    );
+  });
+
+  it("the sign-up link has no ?next= param when login has none", async () => {
+    renderApp("/login");
+    const link = within(await screen.findByRole("main")).getByRole("link", {
+      name: "Sign up",
+    });
+    expect(link).toHaveAttribute("href", "/signup");
+  });
+
   it("redirects an already-logged-in home user to My home", async () => {
     server.use(
       http.get("*/api/v1/me", () =>
@@ -234,5 +266,16 @@ describe("LoginPage", () => {
     expect(
       await screen.findByRole("heading", { name: "My home" }),
     ).toBeInTheDocument();
+  });
+
+  it("toggles password visibility with the show/hide button", async () => {
+    const user = userEvent.setup();
+    renderApp("/login");
+    const input = await screen.findByLabelText("Password");
+    expect(input).toHaveAttribute("type", "password");
+    await user.click(screen.getByRole("button", { name: "Show password" }));
+    expect(input).toHaveAttribute("type", "text");
+    await user.click(screen.getByRole("button", { name: "Hide password" }));
+    expect(input).toHaveAttribute("type", "password");
   });
 });

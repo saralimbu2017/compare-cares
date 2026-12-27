@@ -1,7 +1,7 @@
 import { type FormEvent, useRef, useState } from "react";
 import { Navigate, useLocation } from "react-router";
 import { useQueryClient } from "@tanstack/react-query";
-import { ApiError, signUp } from "../../api/client";
+import { signUp } from "../../api/client";
 import { Button, LinkButton } from "../../components/button";
 import { SiteFooter } from "../../components/site-footer/SiteFooter";
 import { SiteHeader } from "../../components/site-header/SiteHeader";
@@ -10,6 +10,8 @@ import { TextField } from "../../features/auth/TextField";
 import { authErrorMessage } from "../../features/auth/authErrorMessage";
 import { safeNext } from "../../features/auth/safeNext";
 import { useCurrentUser } from "../../features/auth/useCurrentUser";
+
+const EMAIL_RE = /\S+@\S+\.\S+/;
 
 export function SignUpPage() {
   const { data: user, isPending } = useCurrentUser();
@@ -25,7 +27,8 @@ export function SignUpPage() {
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const params = new URLSearchParams(location.search);
-  const next = safeNext(params.get("next"));
+  const rawNext = params.get("next");
+  const next = safeNext(rawNext);
 
   if (!isPending && user) {
     if (user.account_type === "home")
@@ -54,6 +57,9 @@ export function SignUpPage() {
     if (!email) {
       setEmailError("Enter your email");
       hasError = true;
+    } else if (!EMAIL_RE.test(email)) {
+      setEmailError("Enter an email like name@example.com");
+      hasError = true;
     }
     if (!password) {
       setPasswordError("Enter your password");
@@ -66,7 +72,7 @@ export function SignUpPage() {
     if (hasError) {
       if (!name) {
         nameRef.current?.focus();
-      } else if (!email) {
+      } else if (!email || !EMAIL_RE.test(email)) {
         emailRef.current?.focus();
       } else {
         passwordRef.current?.focus();
@@ -86,13 +92,7 @@ export function SignUpPage() {
       });
       queryClient.setQueryData(["me"], newUser);
     } catch (err) {
-      if (err instanceof ApiError && err.status === 403) {
-        setFormError("Your session has expired. Please try again.");
-      } else if (err instanceof ApiError) {
-        setFormError(err.message);
-      } else {
-        setFormError("Something went wrong. Please try again.");
-      }
+      setFormError(authErrorMessage(err));
     } finally {
       setIsSubmitting(false);
     }
@@ -126,19 +126,32 @@ export function SignUpPage() {
           <PasswordField
             id="password"
             label="Password"
-            hint="at least 8 characters"
+            hint="At least 8 characters"
             autoComplete="new-password"
             inputRef={passwordRef}
             error={passwordError}
           />
-          {authErrorMessage(formError)}
+          {formError && (
+            <p
+              role="alert"
+              className="mb-6 rounded-lg bg-danger/10 px-4 py-3 text-sm text-danger"
+            >
+              {formError}
+            </p>
+          )}
           <Button type="submit" width="full" disabled={isSubmitting}>
             {isSubmitting ? "Signing up…" : "Sign up"}
           </Button>
         </form>
         <p className="mt-6 text-center text-sm text-muted">
           Already have an account?{" "}
-          <LinkButton to="/login" variant="text" size="md">
+          <LinkButton
+            to={
+              rawNext ? `/login?next=${encodeURIComponent(rawNext)}` : "/login"
+            }
+            variant="text"
+            size="md"
+          >
             Log in
           </LinkButton>
         </p>

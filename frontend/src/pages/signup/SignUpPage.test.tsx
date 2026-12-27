@@ -45,6 +45,18 @@ describe("SignUpPage", () => {
     expect(document.activeElement).toBe(screen.getByLabelText(/password/i));
   });
 
+  it("shows an email format error and focuses the email field when email looks wrong", async () => {
+    const user = userEvent.setup();
+    renderApp("/signup");
+    await user.type(await screen.findByLabelText("Name"), "Sara");
+    await user.type(screen.getByLabelText("Email"), "notanemail");
+    await user.click(screen.getByRole("button", { name: "Sign up" }));
+    expect(
+      screen.getByText("Enter an email like name@example.com"),
+    ).toBeInTheDocument();
+    expect(document.activeElement).toBe(screen.getByLabelText("Email"));
+  });
+
   it("shows an error when the password is too short", async () => {
     const user = userEvent.setup();
     renderApp("/signup");
@@ -105,7 +117,7 @@ describe("SignUpPage", () => {
     );
     renderApp("/signup");
     await user.type(await screen.findByLabelText("Name"), "Sara");
-    await user.type(screen.getByLabelText("Email"), "bad-email");
+    await user.type(screen.getByLabelText("Email"), "bad@email.invalid");
     await user.type(screen.getByLabelText(/password/i), "password123");
     await user.click(screen.getByRole("button", { name: "Sign up" }));
     expect(await screen.findByText("Email is invalid")).toBeInTheDocument();
@@ -174,6 +186,27 @@ describe("SignUpPage", () => {
     expect(
       within(screen.getByRole("main")).getByRole("link", { name: "Log in" }),
     ).toBeInTheDocument();
+  });
+
+  it("the log-in link carries ?next= forward when present", async () => {
+    renderApp(
+      "/signup?next=%2Fresults%3Fsuburb%3DNorth%2BMelbourne%26facility%3D1",
+    );
+    const link = within(await screen.findByRole("main")).getByRole("link", {
+      name: "Log in",
+    });
+    expect(link).toHaveAttribute(
+      "href",
+      "/login?next=%2Fresults%3Fsuburb%3DNorth%2BMelbourne%26facility%3D1",
+    );
+  });
+
+  it("the log-in link has no ?next= param when sign-up has none", async () => {
+    renderApp("/signup");
+    const link = within(await screen.findByRole("main")).getByRole("link", {
+      name: "Log in",
+    });
+    expect(link).toHaveAttribute("href", "/login");
   });
 
   it("signs up a general user and follows the ?next= param", async () => {
@@ -276,5 +309,16 @@ describe("SignUpPage", () => {
         "Compare Cares | Find aged care homes in Melbourne",
       ),
     );
+  });
+
+  it("toggles password visibility with the show/hide button", async () => {
+    const user = userEvent.setup();
+    renderApp("/signup");
+    const input = await screen.findByLabelText(/password/i);
+    expect(input).toHaveAttribute("type", "password");
+    await user.click(screen.getByRole("button", { name: "Show password" }));
+    expect(input).toHaveAttribute("type", "text");
+    await user.click(screen.getByRole("button", { name: "Hide password" }));
+    expect(input).toHaveAttribute("type", "password");
   });
 });
