@@ -131,15 +131,13 @@ describe("ReviewSection", () => {
   });
 
   describe("form visibility by user type", () => {
-    it("shows the write-a-review form with the user's email for a general user", async () => {
+    it("shows the write-a-review form with the fallback name for a general user with no name", async () => {
       asGeneralUser();
       renderReviewSection();
       expect(
         await screen.findByLabelText("Write a review"),
       ).toBeInTheDocument();
-      expect(
-        screen.getByText(/sara@example\.com.*will be shown/),
-      ).toBeInTheDocument();
+      expect(screen.getByText(/Compare Cares user/)).toBeInTheDocument();
       expect(
         screen.getByRole("button", { name: "Post review" }),
       ).toBeInTheDocument();
@@ -330,7 +328,7 @@ describe("ReviewSection", () => {
       );
     });
 
-    it("shows the session-expired alert on a 403", async () => {
+    it("shows the session-expired message without a link on a 403 csrf token error", async () => {
       asGeneralUser();
       server.use(
         http.post("*/api/v1/facilities/1/reviews", () =>
@@ -353,8 +351,41 @@ describe("ReviewSection", () => {
       );
       await user.click(screen.getByRole("button", { name: "Post review" }));
       expect(
-        await screen.findByRole("link", { name: "Log in again" }),
+        await screen.findByText("Your session has expired. Please try again."),
       ).toBeInTheDocument();
+      expect(
+        screen.queryByRole("link", { name: "Log in again" }),
+      ).not.toBeInTheDocument();
+    });
+
+    it("shows the API message on a non-csrf 403", async () => {
+      asGeneralUser();
+      server.use(
+        http.post("*/api/v1/facilities/1/reviews", () =>
+          HttpResponse.json(
+            {
+              error: {
+                code: "forbidden",
+                message: "You cannot review a home you own",
+              },
+            },
+            { status: 403 },
+          ),
+        ),
+      );
+      const user = userEvent.setup();
+      renderReviewSection();
+      await user.type(
+        await screen.findByLabelText("Write a review"),
+        "My review",
+      );
+      await user.click(screen.getByRole("button", { name: "Post review" }));
+      expect(
+        await screen.findByText("You cannot review a home you own"),
+      ).toBeInTheDocument();
+      expect(
+        screen.queryByRole("link", { name: "Log in again" }),
+      ).not.toBeInTheDocument();
     });
   });
 });
