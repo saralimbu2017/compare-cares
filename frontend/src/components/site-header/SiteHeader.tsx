@@ -33,7 +33,7 @@ export function SiteHeader({ currentPath }: SiteHeaderProps) {
               <path d="M10 17c-.3 0-7-4.6-7-9.5a4.5 4.5 0 0 1 7-3.7A4.5 4.5 0 0 1 17 7.5C17 12.4 10.3 17 10 17z" />
             </svg>
           </span>
-          Compare Cares
+          <span className="sr-only sm:not-sr-only">Compare Cares</span>
         </Link>
 
         <nav aria-label="Main">

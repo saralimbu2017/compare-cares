@@ -17,7 +17,7 @@ export function useLogOut() {
       queryClient.removeQueries({ queryKey: ["my-homes"] });
       queryClient.removeQueries({ queryKey: ["pending-homes"] });
     } catch {
-      setError("Something went wrong. Please try again.");
+      setError("We couldn't log you out. Please try again.");
     }
   }
 

@@ -24,7 +24,7 @@ export function AccountLinks() {
   }
 
   return (
-    <div className="flex shrink-0 items-center gap-2">
+    <div className="relative flex shrink-0 items-center gap-2">
       {user.account_type === "home" && (
         <LinkButton to="/my-homes" variant="text" size="md">
           My home
@@ -38,14 +38,17 @@ export function AccountLinks() {
       <span className="hidden text-sm font-semibold text-ink lg:inline">
         {user.email}
       </span>
-      {error && (
-        <p role="alert" className="text-sm text-danger">
-          {error}
-        </p>
-      )}
       <Button variant="secondary" size="md" onClick={() => void logOut()}>
         Log out
       </Button>
+      {error && (
+        <p
+          role="alert"
+          className="absolute right-0 top-full z-10 mt-1 w-max max-w-[calc(100vw-2rem)] rounded-lg border border-danger bg-white px-4 py-2 text-sm text-danger"
+        >
+          {error}
+        </p>
+      )}
     </div>
   );
 }
