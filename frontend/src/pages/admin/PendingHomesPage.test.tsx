@@ -313,4 +313,35 @@ describe("PendingHomesPage", () => {
       ).not.toBeDisabled();
     });
   });
+
+  describe("navigation after decision", () => {
+    it("does not list an approved home when navigating away and back", async () => {
+      asAdmin();
+      const user = userEvent.setup();
+      renderApp("/admin/homes");
+      await user.click(
+        await screen.findByRole("button", {
+          name: "Approve Lotus Retirement Home",
+        }),
+      );
+      await screen.findByText(
+        "Lotus Retirement Home is approved. Families can now see it.",
+      );
+
+      await user.click(screen.getByRole("link", { name: "Home" }));
+      await screen.findByRole("heading", {
+        name: /Find the right aged care home/i,
+      });
+
+      server.use(
+        http.get("*/api/v1/admin/homes", () =>
+          HttpResponse.json({ homes: [] }),
+        ),
+      );
+      await user.click(screen.getByRole("link", { name: "Approve homes" }));
+      expect(
+        await screen.findByText("No homes are waiting."),
+      ).toBeInTheDocument();
+    });
+  });
 });

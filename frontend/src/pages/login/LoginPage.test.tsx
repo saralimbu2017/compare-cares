@@ -159,6 +159,14 @@ describe("LoginPage", () => {
     renderApp("/login");
     await user.type(await screen.findByLabelText("Email"), "home@example.com");
     await user.type(screen.getByLabelText("Password"), "password123");
+    server.use(
+      http.get("*/api/v1/me", () =>
+        HttpResponse.json({
+          user: { id: 2, email: "home@example.com", account_type: "home" },
+          csrf_token: "new-tok",
+        }),
+      ),
+    );
     await user.click(screen.getByRole("button", { name: "Log in" }));
     expect(
       await screen.findByRole("heading", { name: "My home" }),

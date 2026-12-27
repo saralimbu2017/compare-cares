@@ -104,7 +104,7 @@ describe("AccountLinks", () => {
     await screen.findByRole("button", { name: "Log out" });
     await user.click(screen.getByRole("button", { name: "Log out" }));
     expect(
-      await screen.findByText("Something went wrong. Please try again."),
+      await screen.findByText("We couldn't log you out. Please try again."),
     ).toBeInTheDocument();
   });
 

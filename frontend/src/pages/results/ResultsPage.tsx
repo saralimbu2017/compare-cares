@@ -5,6 +5,7 @@ import type { Facility } from "../../api/client";
 import { ApiError, getFacility } from "../../api/client";
 import { areaAverage } from "../../features/results/areaAverage";
 import { useFacilities } from "../../features/results/useFacilities";
+import { MAX_COMPARE } from "../../features/compare/constants";
 import { useCompareSelection } from "../../features/compare/useCompareSelection";
 import { useDetailsPanel } from "../../features/results/useDetailsPanel";
 import { useIsDesktop } from "../../lib/useIsDesktop";
@@ -197,7 +198,7 @@ export function ResultsPage() {
             <aside className="w-80 shrink-0">
               <div className="sticky top-4">
                 <h2 className="mb-3 font-display text-base font-bold text-ink">
-                  Compare homes
+                  Compare facilities ({compareIds.length}/{MAX_COMPARE})
                 </h2>
                 <ComparePanel
                   facilities={compareFacilities}
@@ -246,7 +247,7 @@ export function ResultsPage() {
           }
           comparePanel={
             <div className="px-4">
-              <h2 className="sr-only">Compare homes</h2>
+              <h2 className="sr-only">Compare facilities</h2>
               <ComparePanel
                 facilities={compareFacilities}
                 onRemove={(id) => toggleCompare(id)}

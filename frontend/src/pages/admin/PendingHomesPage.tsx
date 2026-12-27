@@ -71,7 +71,7 @@ function HomeCard({ home, onDecided }: HomeCardProps) {
         Sent {formatDate(home.submitted_at)}
       </p>
       {!inSuburbs && (
-        <p className="mb-3 rounded-lg bg-notice px-3 py-2 text-sm text-notice-ink">
+        <p className="mb-3 rounded-lg border border-notice-line bg-notice px-3 py-2 text-sm text-notice-ink">
           This suburb isn&apos;t in the search list yet, so families won&apos;t
           find this home.
         </p>

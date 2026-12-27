@@ -167,6 +167,14 @@ describe("SignUpPage", () => {
     await user.type(await screen.findByLabelText("Name"), "Home User");
     await user.type(screen.getByLabelText("Email"), "home@example.com");
     await user.type(screen.getByLabelText(/password/i), "password123");
+    server.use(
+      http.get("*/api/v1/me", () =>
+        HttpResponse.json({
+          user: { id: 2, email: "home@example.com", account_type: "home" },
+          csrf_token: "new-tok",
+        }),
+      ),
+    );
     await user.click(screen.getByRole("button", { name: "Sign up" }));
     expect(
       await screen.findByRole("heading", { name: "My home" }),
