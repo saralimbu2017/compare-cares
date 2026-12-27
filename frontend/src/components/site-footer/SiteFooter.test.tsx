@@ -11,21 +11,21 @@ describe("SiteFooter", () => {
     ).toBeInTheDocument();
   });
 
-  it("has an About link to /about", () => {
+  it("shows About as text, not a link", () => {
     render(<SiteFooter />);
 
-    expect(screen.getByRole("link", { name: /about/i })).toHaveAttribute(
-      "href",
-      "/about",
-    );
+    expect(screen.getByText("About")).toBeInTheDocument();
+    expect(
+      screen.queryByRole("link", { name: /about/i }),
+    ).not.toBeInTheDocument();
   });
 
-  it("has a Contact link to /contact", () => {
+  it("shows Contact as text, not a link", () => {
     render(<SiteFooter />);
 
-    expect(screen.getByRole("link", { name: /contact/i })).toHaveAttribute(
-      "href",
-      "/contact",
-    );
+    expect(screen.getByText("Contact")).toBeInTheDocument();
+    expect(
+      screen.queryByRole("link", { name: /contact/i }),
+    ).not.toBeInTheDocument();
   });
 });

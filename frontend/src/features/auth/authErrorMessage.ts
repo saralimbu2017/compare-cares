@@ -5,7 +5,8 @@ export function authErrorMessage(err: unknown): string {
   if (err instanceof ApiError) {
     if (err.status === 403)
       return "Your session has expired. Please try again.";
-    return err.message;
+    if (err.status === 401 || err.status === 422) return err.message;
+    return "Something went wrong. Please try again.";
   }
   return "Something went wrong. Please try again.";
 }

@@ -133,6 +133,25 @@ describe("LoginPage", () => {
     ).toBeInTheDocument();
   });
 
+  it("shows a generic message on a 500", async () => {
+    const user = userEvent.setup();
+    server.use(
+      http.post("*/api/v1/session", () =>
+        HttpResponse.json(
+          { error: { code: "unknown", message: "Internal server error" } },
+          { status: 500 },
+        ),
+      ),
+    );
+    renderApp("/login");
+    await user.type(await screen.findByLabelText("Email"), "sara@example.com");
+    await user.type(screen.getByLabelText("Password"), "password123");
+    await user.click(screen.getByRole("button", { name: "Log in" }));
+    expect(
+      await screen.findByText("Something went wrong. Please try again."),
+    ).toBeInTheDocument();
+  });
+
   it("logs in a general user and follows the ?next= param", async () => {
     const user = userEvent.setup();
     renderApp("/login?next=%2F");
@@ -215,13 +234,13 @@ describe("LoginPage", () => {
     );
   });
 
-  it("shows account type radio buttons for a family or carer and an aged care home", async () => {
+  it("shows account type radio buttons for a general user and a home user", async () => {
     renderApp("/login");
     expect(
-      await screen.findByRole("radio", { name: "A family or carer" }),
+      await screen.findByRole("radio", { name: "General user" }),
     ).toBeInTheDocument();
     expect(
-      screen.getByRole("radio", { name: "An aged care home" }),
+      screen.getByRole("radio", { name: "Home user" }),
     ).toBeInTheDocument();
   });
 

@@ -136,6 +136,26 @@ describe("SignUpPage", () => {
     ).toBeInTheDocument();
   });
 
+  it("shows a generic message on a 500", async () => {
+    const user = userEvent.setup();
+    server.use(
+      http.post("*/api/v1/users", () =>
+        HttpResponse.json(
+          { error: { code: "unknown", message: "Internal server error" } },
+          { status: 500 },
+        ),
+      ),
+    );
+    renderApp("/signup");
+    await user.type(await screen.findByLabelText("Name"), "Sara");
+    await user.type(screen.getByLabelText("Email"), "sara@example.com");
+    await user.type(screen.getByLabelText(/password/i), "password123");
+    await user.click(screen.getByRole("button", { name: "Sign up" }));
+    expect(
+      await screen.findByText("Something went wrong. Please try again."),
+    ).toBeInTheDocument();
+  });
+
   it("signs up a general user and goes to the home page", async () => {
     const user = userEvent.setup();
     renderApp("/signup");

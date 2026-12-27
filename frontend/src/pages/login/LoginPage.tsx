@@ -95,6 +95,14 @@ export function LoginPage() {
           Log in
         </h1>
         <form onSubmit={(e) => void handleSubmit(e)} noValidate>
+          <AccountTypeChoice
+            value={accountType}
+            onChange={setAccountType}
+            descriptions={{
+              general: "I find and compare homes",
+              home: "I manage an aged care home",
+            }}
+          />
           <TextField
             id="email"
             label="Email"
@@ -110,7 +118,6 @@ export function LoginPage() {
             inputRef={passwordRef}
             error={passwordError}
           />
-          <AccountTypeChoice value={accountType} onChange={setAccountType} />
           {formError && (
             <p
               role="alert"

@@ -63,20 +63,20 @@ describe("SiteHeader", () => {
       ).toHaveAttribute("href", "/#how-it-works");
     });
 
-    it("renders an 'About' link to /about", () => {
+    it("shows 'About' as text, not a link", () => {
       renderHeader("/");
-      expect(screen.getByRole("link", { name: /about/i })).toHaveAttribute(
-        "href",
-        "/about",
-      );
+      expect(screen.getByText("About")).toBeInTheDocument();
+      expect(
+        screen.queryByRole("link", { name: /about/i }),
+      ).not.toBeInTheDocument();
     });
 
-    it("renders a 'Contact us' link to /contact", () => {
+    it("shows 'Contact us' as text, not a link", () => {
       renderHeader("/");
-      expect(screen.getByRole("link", { name: /contact us/i })).toHaveAttribute(
-        "href",
-        "/contact",
-      );
+      expect(screen.getByText("Contact us")).toBeInTheDocument();
+      expect(
+        screen.queryByRole("link", { name: /contact us/i }),
+      ).not.toBeInTheDocument();
     });
   });
 

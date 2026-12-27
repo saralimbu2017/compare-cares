@@ -46,7 +46,7 @@ export function PasswordField({
         <button
           type="button"
           onClick={() => setVisible((v) => !v)}
-          className="absolute inset-y-0 right-0 flex min-h-11 items-center px-3 text-sm text-action"
+          className="absolute inset-y-0 right-0 flex min-h-11 items-center px-3 text-sm text-navy"
         >
           <span className="sr-only">{visible ? "Hide" : "Show"} password</span>
           <span aria-hidden="true">{visible ? "Hide" : "Show"}</span>

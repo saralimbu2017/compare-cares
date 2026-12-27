@@ -1,4 +1,5 @@
 import { Link } from "react-router";
+import { useCurrentUser } from "../../features/auth/useCurrentUser";
 import { AccountLinks } from "./AccountLinks";
 
 interface SiteHeaderProps {
@@ -6,6 +7,7 @@ interface SiteHeaderProps {
 }
 
 export function SiteHeader({ currentPath }: SiteHeaderProps) {
+  const { data: user } = useCurrentUser();
   return (
     <header className="border-b border-line bg-white">
       <a
@@ -33,7 +35,9 @@ export function SiteHeader({ currentPath }: SiteHeaderProps) {
               <path d="M10 17c-.3 0-7-4.6-7-9.5a4.5 4.5 0 0 1 7-3.7A4.5 4.5 0 0 1 17 7.5C17 12.4 10.3 17 10 17z" />
             </svg>
           </span>
-          <span className="sr-only sm:not-sr-only">Compare Cares</span>
+          <span className={user ? "sr-only sm:not-sr-only" : undefined}>
+            Compare Cares
+          </span>
         </Link>
 
         <nav aria-label="Main">
@@ -56,20 +60,14 @@ export function SiteHeader({ currentPath }: SiteHeaderProps) {
               </Link>
             </li>
             <li>
-              <a
-                href="/about"
-                className="flex min-h-11 items-center rounded-md px-3 text-navy hover:text-navy-dark"
-              >
+              <span className="flex min-h-11 cursor-default items-center rounded-md px-3 text-muted">
                 About
-              </a>
+              </span>
             </li>
             <li>
-              <a
-                href="/contact"
-                className="flex min-h-11 items-center rounded-md px-3 text-navy hover:text-navy-dark"
-              >
+              <span className="flex min-h-11 cursor-default items-center rounded-md px-3 text-muted">
                 Contact us
-              </a>
+              </span>
             </li>
           </ul>
         </nav>
