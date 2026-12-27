@@ -60,6 +60,14 @@ RSpec.describe "Account types" do
       expect(last_response.status).to eq(422)
       expect(User.count).to eq(0)
     end
+
+    it "returns 422 with validation_failed for a name containing a NUL character" do
+      api_post "/api/v1/users", account_type: "general", name: "Ann#{0.chr}Smith",
+                                email: "ann@example.com", password: "password123"
+      expect(last_response.status).to eq(422)
+      expect(json_body.dig("error", "code")).to eq("validation_failed")
+      expect(User.count).to eq(0)
+    end
   end
 
   describe "POST /api/v1/users - home account" do
@@ -174,6 +182,15 @@ RSpec.describe "Account types" do
       expect(last_response.status).to eq(201)
       expect(AgedCare.last.services.count).to eq(2)
       expect(AgedCare.last.rating).to eq(2)
+    end
+
+    it "returns 422 with validation_failed for a home name containing a NUL character" do
+      api_post "/api/v1/users", account_type: "home", email: "owner@example.com",
+                                password: "password123",
+                                home: home_attrs.merge(name: "Sunrise#{0.chr}Care")
+      expect(last_response.status).to eq(422)
+      expect(json_body.dig("error", "code")).to eq("validation_failed")
+      expect(User.count).to eq(0)
     end
   end
 
