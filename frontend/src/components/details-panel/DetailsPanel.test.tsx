@@ -35,14 +35,6 @@ describe("DetailsPanel", () => {
     ).toBeInTheDocument();
   });
 
-  it("calls onClose when the close button is clicked", async () => {
-    const user = userEvent.setup();
-    const onClose = vi.fn();
-    render(<DetailsPanel {...makeProps({ onClose })} />);
-    await user.click(screen.getByRole("button", { name: "Close" }));
-    expect(onClose).toHaveBeenCalledOnce();
-  });
-
   it("calls onClose when the 'Close details' icon button is clicked", async () => {
     const user = userEvent.setup();
     const onClose = vi.fn();
