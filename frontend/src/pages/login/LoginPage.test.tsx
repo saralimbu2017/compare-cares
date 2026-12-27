@@ -188,7 +188,7 @@ describe("LoginPage", () => {
     );
     await user.click(screen.getByRole("button", { name: "Log in" }));
     expect(
-      await screen.findByRole("heading", { name: "My home Approval" }),
+      await screen.findByRole("heading", { name: "My home approval" }),
     ).toBeInTheDocument();
   });
 
@@ -283,7 +283,7 @@ describe("LoginPage", () => {
     );
     renderApp("/login");
     expect(
-      await screen.findByRole("heading", { name: "My home Approval" }),
+      await screen.findByRole("heading", { name: "My home approval" }),
     ).toBeInTheDocument();
   });
 
