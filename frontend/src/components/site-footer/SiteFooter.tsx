@@ -9,20 +9,14 @@ export function SiteFooter() {
         <nav aria-label="Footer">
           <ul className="flex gap-6">
             <li>
-              <a
-                href="/about"
-                className="flex min-h-11 items-center text-base text-muted underline hover:text-ink"
-              >
+              <span className="flex min-h-11 cursor-default items-center text-base text-muted">
                 About
-              </a>
+              </span>
             </li>
             <li>
-              <a
-                href="/contact"
-                className="flex min-h-11 items-center text-base text-muted underline hover:text-ink"
-              >
+              <span className="flex min-h-11 cursor-default items-center text-base text-muted">
                 Contact
-              </a>
+              </span>
             </li>
           </ul>
         </nav>
