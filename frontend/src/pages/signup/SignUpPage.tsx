@@ -147,9 +147,7 @@ export function SignUpPage() {
           Already have an account?{" "}
           <LinkButton
             to={
-              rawNext
-                ? `/login?next=${encodeURIComponent(rawNext)}`
-                : "/login"
+              rawNext ? `/login?next=${encodeURIComponent(rawNext)}` : "/login"
             }
             variant="text"
             size="md"
