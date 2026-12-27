@@ -26,7 +26,7 @@ export function MyHomesPage() {
       <SiteHeader currentPath="/my-homes" />
       <main id="main" className="mx-auto max-w-[1200px] px-4 py-12 lg:px-6">
         <h1 className="mb-8 font-display text-2xl font-bold text-ink">
-          My home
+          My home Approval
         </h1>
         {homes && homes.length > 0 ? (
           <ul className="flex flex-col gap-4">
