@@ -56,6 +56,13 @@ RSpec.describe "Login API" do
       end
     end
 
+    it "returns 422 with validation_failed for an email containing a NUL character" do
+      api_post "/api/v1/session", email: "sara#{0.chr}@example.com", password: "password123",
+                                  account_type: "general"
+      expect(last_response.status).to eq(422)
+      expect(json_body.dig("error", "code")).to eq("validation_failed")
+    end
+
     it "replaces the CSRF token, so one from before login stops working" do
       old_token = fetch_csrf_token
       api_post "/api/v1/session", email: user.email, password: "password123",
