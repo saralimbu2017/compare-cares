@@ -22,15 +22,15 @@ describe("MyHomesPage", () => {
   it("sets the page title", async () => {
     renderAsHomeUser();
     expect(
-      await screen.findByRole("heading", { name: "My home" }),
+      await screen.findByRole("heading", { name: "My home approval" }),
     ).toBeInTheDocument();
     expect(document.title).toBe("My home | Compare Cares");
   });
 
-  it("shows the My home heading", async () => {
+  it("shows the My home approval heading", async () => {
     renderAsHomeUser();
     expect(
-      await screen.findByRole("heading", { name: "My home" }),
+      await screen.findByRole("heading", { name: "My home approval" }),
     ).toBeInTheDocument();
   });
 
@@ -132,7 +132,7 @@ describe("MyHomesPage", () => {
 
     // Redirected to /my-homes; owner1's homes must not appear
     expect(
-      await screen.findByRole("heading", { name: "My home" }),
+      await screen.findByRole("heading", { name: "My home approval" }),
     ).toBeInTheDocument();
     expect(screen.queryByText("Lotus Retirement Home")).not.toBeInTheDocument();
   });

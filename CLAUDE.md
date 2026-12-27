@@ -52,7 +52,7 @@ $env:RACK_ENV="test"; bundle exec rake db:migrate; Remove-Item Env:RACK_ENV
 1. Start from an up-to-date `master` with a clean `git status`, on a new branch such as `feat/…` or `fix/…`.
 2. For anything bigger than a small fix, show a short plan and wait for my OK.
 3. Write the failing test first, and check that it fails for the right reason. Then write the code.
-4. Before saying you're done, run RSpec, RuboCop, and the frontend format, lint, typecheck, tests and build. Run the OpenAPI lint too if the API description changed.
+4. Before every push, and before saying you're done, run RSpec, RuboCop, and the frontend format:check, lint, typecheck, tests and build. Remove imports, props and tests that your change leaves unused. Show me the results. Run the OpenAPI lint too if the API description changed.
 5. **Stop there. Don't push or open a pull request unless I ask.**
 
 - Start commit messages with `feat`, `fix`, `test`, `refactor`, `docs`, `style`, `build`, `ci` or `chore`. Write them for someone new to the repo, with no step or part numbers.

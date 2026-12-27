@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { SERVICES } from "../../lib/services";
 import { groupServices } from "./serviceGroups";
 
 describe("groupServices", () => {
@@ -41,19 +42,7 @@ describe("groupServices", () => {
   });
 
   it("gives every service in Service::NAMES a group other than Other", () => {
-    const allServices = [
-      "Food",
-      "Room",
-      "Physio Therapy",
-      "Gym",
-      "Housekeeping",
-      "Movie Theatre",
-      "Swimming Pool",
-      "Outings",
-      "Bowling",
-      "Library and Internet",
-    ];
-    const result = groupServices(allServices);
+    const result = groupServices([...SERVICES]);
     expect(result.has("Other")).toBe(false);
   });
 });
