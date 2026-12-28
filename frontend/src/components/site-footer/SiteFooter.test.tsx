@@ -28,4 +28,22 @@ describe("SiteFooter", () => {
       screen.queryByRole("link", { name: /contact/i }),
     ).not.toBeInTheDocument();
   });
+
+  it("shows Privacy as text, not a link", () => {
+    render(<SiteFooter />);
+
+    expect(screen.getByText("Privacy")).toBeInTheDocument();
+    expect(
+      screen.queryByRole("link", { name: /privacy/i }),
+    ).not.toBeInTheDocument();
+  });
+
+  it("shows Terms as text, not a link", () => {
+    render(<SiteFooter />);
+
+    expect(screen.getByText("Terms")).toBeInTheDocument();
+    expect(
+      screen.queryByRole("link", { name: /terms/i }),
+    ).not.toBeInTheDocument();
+  });
 });
