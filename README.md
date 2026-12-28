@@ -1,14 +1,13 @@
 # Compare Cares
 
-Compare Cares is a web app that helps families compare aged care facilities. You search by suburb, pick a few facilities, and see their cost, rating and services side by side, with a chart and a map.
+Compare Cares is a web app that helps families compare aged care facilities. You search by suburb, pick a few facilities, and see their cost, rating and services side by side.
 
 It's built with Ruby, Sinatra and PostgreSQL, and uses ActiveRecord as its ORM.
 
 ## Features
 
 - **Search by suburb.** For example, "North Melbourne", case-insensitive.
-- **Side-by-side comparison** of selected facilities, plus a cost and rating chart.
-- **Facility details** with a Google Map, using the Geocoding API.
+- **Side-by-side comparison** of selected facilities.
 - **Accounts.** Sign up as a **general user** or as an **aged care home**. Log in and log out. Passwords are hashed with bcrypt (`has_secure_password`).
 - **Adding facilities.** Logged-in home accounts can add a facility and tick the services it offers. Its rating is the number of services.
 - **Reviews.** General users can leave one review per approved facility they don't own. The reviewer's name is shown, or "Compare Cares user" if they have no name.
@@ -21,7 +20,7 @@ It's built with Ruby, Sinatra and PostgreSQL, and uses ActiveRecord as its ORM.
 | Web | Sinatra 4, Puma, Rack 3 |
 | Data | PostgreSQL, ActiveRecord 8 |
 | Frontend (SPA) | React 19, TypeScript, Vite, Tailwind CSS v4, React Router v8, TanStack Query |
-| Testing (backend) | RSpec, Rack::Test, WebMock |
+| Testing (backend) | RSpec, Rack::Test |
 | Testing (frontend) | Vitest, Testing Library, MSW |
 | CI | GitHub Actions (runs the test suite against PostgreSQL on every push)
 
@@ -69,7 +68,6 @@ cp .env.example .env        # Windows PowerShell: Copy-Item .env.example .env
 | `PGPASSWORD` | Yes, if your PostgreSQL user has a password | Database password |
 | `PGUSER`, `PGHOST`, `PGPORT` | No | Default to `postgres`, `127.0.0.1`, `5432` |
 | `SESSION_SECRET` | Recommended | 64+ character secret, so logins survive restarts |
-| `GOOGLE_MAPS_API_KEY` | No | Shows maps on the details page. Without it, the page shows "Map unavailable" |
 | `DATABASE_URL` | No | Full connection URL, used in production instead of the `PG*` variables
 
 ### 3. Create the database

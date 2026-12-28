@@ -3,7 +3,7 @@ require "securerandom"
 # Session settings shared by every Sinatra app in this project.
 module SessionSettings
   # Used in development and test when SESSION_SECRET isn't set. It's a constant
-  # so both apps get the same one. It changes on every restart.
+  # so it stays the same across registrations. It changes on every restart.
   FALLBACK_SECRET = SecureRandom.hex(64)
 
   def self.registered(app)
