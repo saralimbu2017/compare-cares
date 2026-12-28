@@ -3,8 +3,7 @@
 Helps Australian families find and compare aged care homes. Many visitors are older, so controls must be easy to see, tap and use with a keyboard.
 
 - **API:** Ruby 3.4, modular Sinatra 4, ActiveRecord 8, PostgreSQL. Served at `/api/v1`.
-- **React app:** React 19, strict TypeScript, Vite, Tailwind CSS v4, React Router, TanStack Query, React Aria. In `frontend/`, served at `/app`.
-- **Old site:** ERB pages in `views/` and `routes/*.rb`, served at `/`. They will be removed once React replaces them. Keep them working, but don't add features to them.
+- **React app:** React 19, strict TypeScript, Vite, Tailwind CSS v4, React Router, TanStack Query, React Aria. In `frontend/`, served at `/`.
 
 ## Where things go
 
@@ -24,8 +23,8 @@ Helps Australian families find and compare aged care homes. Many visitors are ol
 The developer uses Windows and PowerShell. Run Ruby commands from the repo root and npm commands from `frontend/`.
 
 ```powershell
-bundle exec rackup            # API and old site, http://localhost:9292
-npm run dev                   # React app, http://localhost:5173/app/ (needs rackup running)
+bundle exec rackup            # API and built React app, http://localhost:9292
+npm run dev                   # React app, http://localhost:5173 (needs rackup running)
 
 bundle exec rspec             # one file: bundle exec rspec spec/api/v1/reviews_spec.rb
 bundle exec rubocop
@@ -75,7 +74,7 @@ $env:RACK_ENV="test"; bundle exec rake db:migrate; Remove-Item Env:RACK_ENV
 
 - Use Tailwind classes with the colour names in `frontend/src/index.css`. No hex values, inline styles or new CSS files.
 - Use `Button` and `LinkButton`. Controls are at least 44 px tall. Keep the focus ring from `index.css`.
-- Links within the React app use the router (`to`). A plain `href` opens the old site.
+- Links within the app use the router (`to`).
 - Compare picks and the open details panel live in the URL, so results can be refreshed and shared.
 - In tests, find elements by role and accessible name. No snapshots, test IDs or checks on Tailwind classes. Page tests use `renderApp`.
 - Tests can't see layout, so list what I should check in the browser at 390 px and 1280 px.

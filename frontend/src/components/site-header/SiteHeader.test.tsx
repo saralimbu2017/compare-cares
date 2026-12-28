@@ -5,26 +5,6 @@ import { MemoryRouter } from "react-router";
 import { describe, expect, it } from "vitest";
 import { SiteHeader } from "./SiteHeader";
 
-describe('SiteHeader with basename "/app/"', () => {
-  it('the "How it works" link goes to /app/#how-it-works', () => {
-    const queryClient = new QueryClient({
-      defaultOptions: { queries: { retry: false } },
-    });
-    render(
-      <QueryClientProvider client={queryClient}>
-        <MemoryRouter basename="/app/" initialEntries={["/app/"]}>
-          <SiteHeader currentPath="/" />
-        </MemoryRouter>
-      </QueryClientProvider>,
-    );
-
-    expect(screen.getByRole("link", { name: /how it works/i })).toHaveAttribute(
-      "href",
-      "/app/#how-it-works",
-    );
-  });
-});
-
 function renderHeader(currentPath = "/") {
   const queryClient = new QueryClient({
     defaultOptions: { queries: { retry: false } },

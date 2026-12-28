@@ -1,6 +1,6 @@
 # Compare Cares — Frontend
 
-React + TypeScript frontend for the Compare Cares application, and served by the Sinatra backend at `/app/`.
+React + TypeScript frontend for the Compare Cares application, and served by the Sinatra backend at `/`.
 
 ## Stack
 
@@ -8,7 +8,7 @@ React + TypeScript frontend for the Compare Cares application, and served by the
 | -------------------------------------------- | ------------------------------------------- |
 | [Vite](https://vite.dev)                     | Build tool and dev server                   |
 | [React 19](https://react.dev)                | UI framework                                |
-| [React Router v8](https://reactrouter.com)   | Client-side routing (basename `/app`)       |
+| [React Router v8](https://reactrouter.com)   | Client-side routing                         |
 | [TanStack Query](https://tanstack.com/query) | Server state / data fetching                |
 | [Tailwind CSS v4](https://tailwindcss.com)   | Styling                                     |
 | TypeScript                                   | Type safety across the app and API boundary |
@@ -30,7 +30,7 @@ npm install
 npm run dev
 ```
 
-The app is available at `http://localhost:5173/app/`. API calls are proxied to `http://localhost:9292`.
+The app is available at `http://localhost:5173`. API calls are proxied to `http://localhost:9292`.
 
 ## API client
 
@@ -54,7 +54,7 @@ TypeScript types (`src/api/schema.d.ts`) are generated from `docs/openapi.yaml`,
 npm run build
 ```
 
-Output goes to `frontend/dist/`. The Sinatra app reads `frontend/dist/index.html` and serves it at `/app/` and any nested path (e.g. `/app/results`), so React Router can handle client-side navigation.
+Output goes to `frontend/dist/`. The Sinatra app reads `frontend/dist/index.html` and serves it at `/` and any nested path (e.g. `/results`), so React Router can handle client-side navigation.
 
 ## Linting and formatting
 
