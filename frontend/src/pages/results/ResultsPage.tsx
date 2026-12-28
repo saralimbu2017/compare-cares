@@ -5,7 +5,10 @@ import type { Facility } from "../../api/client";
 import { ApiError, getFacility } from "../../api/client";
 import { areaAverage } from "../../features/results/areaAverage";
 import { useFacilities } from "../../features/results/useFacilities";
-import { parseSortKey, sortFacilities } from "../../features/results/sortFacilities";
+import {
+  parseSortKey,
+  sortFacilities,
+} from "../../features/results/sortFacilities";
 import { MAX_COMPARE } from "../../features/compare/constants";
 import { useCompareSelection } from "../../features/compare/useCompareSelection";
 import { useDetailsPanel } from "../../features/results/useDetailsPanel";
@@ -280,10 +283,7 @@ export function ResultsPage() {
                 <h2 className="mb-1 font-display text-base font-bold text-ink">
                   Compare facilities ({compareIds.length}/{MAX_COMPARE})
                 </h2>
-                <p
-                  role="status"
-                  className="mb-3 text-sm text-muted"
-                >
+                <p role="status" className="mb-3 text-sm text-muted">
                   {compareHint}
                 </p>
                 <ComparePanel

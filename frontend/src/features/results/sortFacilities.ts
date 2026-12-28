@@ -7,7 +7,10 @@ export function parseSortKey(value: string | null): SortKey {
   return "rating";
 }
 
-export function sortFacilities(facilities: Facility[], sort: SortKey): Facility[] {
+export function sortFacilities(
+  facilities: Facility[],
+  sort: SortKey,
+): Facility[] {
   return [...facilities].sort((a, b) => {
     if (sort === "rating") {
       if (b.rating !== a.rating) return b.rating - a.rating;

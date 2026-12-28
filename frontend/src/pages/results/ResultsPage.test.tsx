@@ -447,7 +447,9 @@ describe("ResultsPage", () => {
         await waitForDesktopCards();
         await user.selectOptions(screen.getByLabelText(/sort by/i), "cost");
         expect(
-          screen.getByRole("button", { name: /added to compare autumn grove/i }),
+          screen.getByRole("button", {
+            name: /added to compare autumn grove/i,
+          }),
         ).toBeInTheDocument();
         expect(
           screen.getByRole("button", {
