@@ -1,4 +1,4 @@
-import { screen, waitFor } from "@testing-library/react";
+import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { http, HttpResponse } from "msw";
 import { beforeEach, describe, expect, it, vi } from "vitest";
@@ -359,6 +359,229 @@ describe("ResultsPage", () => {
         ).toBeInTheDocument(),
       );
       expect(screen.getByText(/at least 2 homes/i)).toBeInTheDocument();
+    });
+  });
+
+  describe("sort and facility count", () => {
+    describe("desktop layout", () => {
+      beforeEach(() => {
+        mockMatchMedia(true);
+        server.use(
+          http.get("*/api/v1/facilities", () =>
+            HttpResponse.json({ facilities: northMelbourneHomes }),
+          ),
+        );
+      });
+
+      async function waitForDesktopCards() {
+        await waitFor(() =>
+          expect(
+            screen.getByRole("article", { name: "The Elms" }),
+          ).toBeInTheDocument(),
+        );
+      }
+
+      it("shows facilities in highest-rated order by default", async () => {
+        renderApp("/results?suburb=North+Melbourne");
+        await waitForDesktopCards();
+        const articles = screen.getAllByRole("article");
+        expect(articles[0]).toHaveAccessibleName(/the elms/i);
+        expect(articles[3]).toHaveAccessibleName(/magnolia court/i);
+      });
+
+      it("shows the facility count", async () => {
+        renderApp("/results?suburb=North+Melbourne");
+        await waitForDesktopCards();
+        expect(screen.getByText(/4 facilities found/i)).toBeInTheDocument();
+      });
+
+      it("shows '1 facility found' for a single result", async () => {
+        server.use(
+          http.get("*/api/v1/facilities", () =>
+            HttpResponse.json({ facilities: [northMelbourneHomes[0]] }),
+          ),
+        );
+        renderApp("/results?suburb=North+Melbourne");
+        await waitFor(() =>
+          expect(
+            screen.getByRole("article", { name: "Autumn Grove" }),
+          ).toBeInTheDocument(),
+        );
+        expect(screen.getByText(/1 facility found/i)).toBeInTheDocument();
+      });
+
+      it("shows a Sort by select", async () => {
+        renderApp("/results?suburb=North+Melbourne");
+        await waitForDesktopCards();
+        expect(screen.getByLabelText(/sort by/i)).toBeInTheDocument();
+      });
+
+      it("reorders cards and reflects the change when 'Lowest cost' is selected", async () => {
+        const user = userEvent.setup();
+        renderApp("/results?suburb=North+Melbourne");
+        await waitForDesktopCards();
+        await user.selectOptions(screen.getByLabelText(/sort by/i), "cost");
+        const articles = screen.getAllByRole("article");
+        expect(articles[0]).toHaveAccessibleName(/magnolia court/i);
+        expect(screen.getByLabelText(/sort by/i)).toHaveValue("cost");
+      });
+
+      it("sorts by services when ?sort=services is in the URL", async () => {
+        renderApp("/results?suburb=North+Melbourne&sort=services");
+        await waitForDesktopCards();
+        const articles = screen.getAllByRole("article");
+        expect(articles[0]).toHaveAccessibleName(/the elms/i);
+        expect(articles[1]).toHaveAccessibleName(/riverside gardens/i);
+      });
+
+      it("treats an unknown sort value as the default (highest rated)", async () => {
+        renderApp("/results?suburb=North+Melbourne&sort=unknown");
+        await waitForDesktopCards();
+        const articles = screen.getAllByRole("article");
+        expect(articles[0]).toHaveAccessibleName(/the elms/i);
+      });
+
+      it("keeps compare picks when the sort changes", async () => {
+        const user = userEvent.setup();
+        renderApp("/results?suburb=North+Melbourne&compare=2,3");
+        await waitForDesktopCards();
+        await user.selectOptions(screen.getByLabelText(/sort by/i), "cost");
+        expect(
+          screen.getByRole("button", {
+            name: /added to compare autumn grove/i,
+          }),
+        ).toBeInTheDocument();
+        expect(
+          screen.getByRole("button", {
+            name: /added to compare riverside gardens/i,
+          }),
+        ).toBeInTheDocument();
+      });
+    });
+
+    describe("phone layout", () => {
+      beforeEach(() => {
+        server.use(
+          http.get("*/api/v1/facilities", () =>
+            HttpResponse.json({ facilities: northMelbourneHomes }),
+          ),
+        );
+      });
+
+      async function waitForPhoneCards() {
+        await waitFor(() =>
+          expect(
+            screen.getByRole("article", { name: "The Elms" }),
+          ).toBeInTheDocument(),
+        );
+      }
+
+      it("shows the homes count", async () => {
+        renderApp("/results?suburb=North+Melbourne");
+        await waitForPhoneCards();
+        expect(screen.getByText(/4 homes found/i)).toBeInTheDocument();
+      });
+
+      it("shows '1 home found' for a single result", async () => {
+        server.use(
+          http.get("*/api/v1/facilities", () =>
+            HttpResponse.json({ facilities: [northMelbourneHomes[0]] }),
+          ),
+        );
+        renderApp("/results?suburb=North+Melbourne");
+        await waitFor(() =>
+          expect(
+            screen.getByRole("article", { name: "Autumn Grove" }),
+          ).toBeInTheDocument(),
+        );
+        expect(screen.getByText(/1 home found/i)).toBeInTheDocument();
+      });
+
+      it("shows a Sort by select", async () => {
+        renderApp("/results?suburb=North+Melbourne");
+        await waitForPhoneCards();
+        expect(screen.getByLabelText(/sort by/i)).toBeInTheDocument();
+      });
+    });
+  });
+
+  describe("breadcrumb (desktop only)", () => {
+    beforeEach(() => {
+      mockMatchMedia(true);
+      server.use(
+        http.get("*/api/v1/facilities", () =>
+          HttpResponse.json({ facilities: northMelbourneHomes }),
+        ),
+      );
+    });
+
+    async function waitForDesktopCards() {
+      await waitFor(() =>
+        expect(
+          screen.getByRole("article", { name: "The Elms" }),
+        ).toBeInTheDocument(),
+      );
+    }
+
+    it("shows a 'Home' breadcrumb link to '/'", async () => {
+      renderApp("/results?suburb=North+Melbourne");
+      await waitForDesktopCards();
+      const nav = screen.getByRole("navigation", { name: /breadcrumb/i });
+      expect(within(nav).getByRole("link", { name: "Home" })).toHaveAttribute(
+        "href",
+        "/",
+      );
+    });
+
+    it("shows 'Search results' with aria-current='page' in the breadcrumb", async () => {
+      renderApp("/results?suburb=North+Melbourne");
+      await waitForDesktopCards();
+      const nav = screen.getByRole("navigation", { name: /breadcrumb/i });
+      expect(within(nav).getByText("Search results")).toHaveAttribute(
+        "aria-current",
+        "page",
+      );
+    });
+
+    it("shows a 'Change suburb' link to '/'", async () => {
+      renderApp("/results?suburb=North+Melbourne");
+      await waitForDesktopCards();
+      expect(
+        screen.getByRole("link", { name: /change suburb/i }),
+      ).toHaveAttribute("href", "/");
+    });
+  });
+
+  describe("compare panel hint (desktop only)", () => {
+    beforeEach(() => {
+      mockMatchMedia(true);
+      server.use(
+        http.get("*/api/v1/facilities", () =>
+          HttpResponse.json({ facilities: northMelbourneHomes }),
+        ),
+      );
+    });
+
+    async function waitForDesktopCards() {
+      await waitFor(() =>
+        expect(
+          screen.getByRole("article", { name: "The Elms" }),
+        ).toBeInTheDocument(),
+      );
+    }
+
+    it("shows 'Add up to 3 homes to compare' with fewer than 3 picks", async () => {
+      renderApp("/results?suburb=North+Melbourne&compare=2,3");
+      await waitForDesktopCards();
+      expect(screen.getByRole("status")).toHaveTextContent(
+        /add up to 3 homes to compare/i,
+      );
+    });
+
+    it("shows the limit message when 3 homes are picked", async () => {
+      renderApp("/results?suburb=North+Melbourne&compare=2,3,4");
+      await waitForDesktopCards();
+      expect(screen.getByRole("status")).toHaveTextContent(/limit reached/i);
     });
   });
 });

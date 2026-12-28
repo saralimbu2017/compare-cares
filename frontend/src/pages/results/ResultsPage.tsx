@@ -1,10 +1,14 @@
 import { useState } from "react";
-import { Navigate, useSearchParams } from "react-router";
+import { Link, Navigate, useSearchParams } from "react-router";
 import { useQuery } from "@tanstack/react-query";
 import type { Facility } from "../../api/client";
 import { ApiError, getFacility } from "../../api/client";
 import { areaAverage } from "../../features/results/areaAverage";
 import { useFacilities } from "../../features/results/useFacilities";
+import {
+  parseSortKey,
+  sortFacilities,
+} from "../../features/results/sortFacilities";
 import { MAX_COMPARE } from "../../features/compare/constants";
 import { useCompareSelection } from "../../features/compare/useCompareSelection";
 import { useDetailsPanel } from "../../features/results/useDetailsPanel";
@@ -23,10 +27,28 @@ import { ErrorShell } from "./ErrorShell";
 import { PhoneResultsHeader } from "./PhoneResultsHeader";
 import { NotFoundPage } from "../not-found/NotFoundPage";
 
+const ChevronDown = () => (
+  <svg
+    aria-hidden="true"
+    width="16"
+    height="16"
+    viewBox="0 0 16 16"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="2"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-muted"
+  >
+    <path d="M4 6l4 4 4-4" />
+  </svg>
+);
+
 export function ResultsPage() {
-  const [params] = useSearchParams();
+  const [params, setParams] = useSearchParams();
   const suburb = params.get("suburb") || null;
   const rawFacilityId = Number(params.get("facility")) || null;
+  const sortKey = parseSortKey(params.get("sort"));
   const isDesktop = useIsDesktop();
   const [tab, setTab] = useState<"facilities" | "compare">("facilities");
 
@@ -46,6 +68,18 @@ export function ResultsPage() {
     toggle: toggleCompare,
   } = useCompareSelection(facilityIds);
   const { facilityId, open: openPanel, close: closePanel } = useDetailsPanel();
+
+  function handleSortChange(e: React.ChangeEvent<HTMLSelectElement>) {
+    const val = e.target.value;
+    setParams(
+      (p) => {
+        if (val === "rating") p.delete("sort");
+        else p.set("sort", val);
+        return p;
+      },
+      { replace: true },
+    );
+  }
 
   if (suburb === null) {
     if (rawFacilityId === null) {
@@ -143,11 +177,19 @@ export function ResultsPage() {
     );
   }
 
+  const count = facilities.length;
+  const facilityLabel = count === 1 ? "facility" : "facilities";
+  const homeLabel = count === 1 ? "home" : "homes";
   const avg = areaAverage(facilities);
   const openFacility = facilities.find((f) => f.id === facilityId) ?? null;
   const compareFacilities = compareIds
     .map((id) => facilities.find((f) => f.id === id))
     .filter((f): f is Facility => f !== undefined);
+  const sortedFacilities = sortFacilities(facilities, sortKey);
+  const compareHint =
+    compareIds.length >= MAX_COMPARE
+      ? `Limit reached: compare up to ${MAX_COMPARE} homes at a time.`
+      : `Add up to ${MAX_COMPARE} homes to compare.`;
 
   const panel = (
     <DetailsPanel
@@ -167,9 +209,55 @@ export function ResultsPage() {
         <title>{`Aged care homes in ${displaySuburb} | Compare Cares`}</title>
         <SiteHeader currentPath="/results" />
         <main id="main" className="mx-auto max-w-[1200px] px-4 py-6 lg:px-6">
-          <h1 className="mb-6 font-display text-2xl font-bold text-ink">
-            Aged care homes in {displaySuburb}
-          </h1>
+          <nav aria-label="Breadcrumb" className="mb-4">
+            <ol className="flex items-center gap-2 text-sm text-muted">
+              <li>
+                <Link to="/" className="underline hover:text-ink">
+                  Home
+                </Link>
+              </li>
+              <li aria-hidden="true">/</li>
+              <li>
+                <span aria-current="page" className="text-ink">
+                  Search results
+                </span>
+              </li>
+            </ol>
+          </nav>
+          <div className="mb-6 flex items-start justify-between gap-4">
+            <div>
+              <h1 className="font-display text-2xl font-bold text-ink">
+                Aged care homes in {displaySuburb}
+              </h1>
+              <p className="mt-1 text-sm text-muted">
+                {count} {facilityLabel} found ·{" "}
+                <Link to="/" className="underline hover:text-ink">
+                  Change suburb
+                </Link>
+              </p>
+            </div>
+            <div className="flex shrink-0 items-center gap-2">
+              <label
+                htmlFor="sort-by"
+                className="text-sm font-semibold text-ink"
+              >
+                Sort by
+              </label>
+              <div className="relative">
+                <select
+                  id="sort-by"
+                  value={sortKey}
+                  onChange={handleSortChange}
+                  className="h-13 cursor-pointer appearance-none rounded-lg border border-field bg-white px-3 pr-10 text-base text-ink"
+                >
+                  <option value="rating">Highest rated</option>
+                  <option value="cost">Lowest cost</option>
+                  <option value="services">Most services</option>
+                </select>
+                <ChevronDown />
+              </div>
+            </div>
+          </div>
           <div className="flex gap-8">
             <div className="min-w-0 flex-1">
               <h2 className="sr-only">Facilities</h2>
@@ -177,7 +265,7 @@ export function ResultsPage() {
                 className="grid grid-cols-1 gap-4 lg:grid-cols-2"
                 aria-label="Facilities"
               >
-                {facilities.map((f) => (
+                {sortedFacilities.map((f) => (
                   <li key={f.id}>
                     <FacilityCard
                       facility={f}
@@ -191,10 +279,13 @@ export function ResultsPage() {
               </ul>
             </div>
             <aside className="w-80 shrink-0">
-              <div className="sticky top-4">
-                <h2 className="mb-3 font-display text-base font-bold text-ink">
+              <div className="sticky top-4 rounded-xl border border-line bg-white p-4">
+                <h2 className="mb-1 font-display text-base font-bold text-ink">
                   Compare facilities ({compareIds.length}/{MAX_COMPARE})
                 </h2>
+                <p role="status" className="mb-3 text-sm text-muted">
+                  {compareHint}
+                </p>
                 <ComparePanel
                   facilities={compareFacilities}
                   onRemove={(id) => toggleCompare(id)}
@@ -221,12 +312,38 @@ export function ResultsPage() {
           header={<PhoneResultsHeader suburb={displaySuburb} />}
           facilitiesPanel={
             <>
+              <div className="flex items-center justify-between px-4 py-3">
+                <span className="text-sm text-muted">
+                  {count} {homeLabel} found
+                </span>
+                <div className="flex items-center gap-2">
+                  <label
+                    htmlFor="sort-by"
+                    className="text-sm font-semibold text-ink"
+                  >
+                    Sort by
+                  </label>
+                  <div className="relative">
+                    <select
+                      id="sort-by"
+                      value={sortKey}
+                      onChange={handleSortChange}
+                      className="h-13 cursor-pointer appearance-none rounded-lg border border-field bg-white px-3 pr-10 text-base text-ink"
+                    >
+                      <option value="rating">Highest rated</option>
+                      <option value="cost">Lowest cost</option>
+                      <option value="services">Most services</option>
+                    </select>
+                    <ChevronDown />
+                  </div>
+                </div>
+              </div>
               <h2 className="sr-only">Facilities</h2>
               <ul
                 className="[&_button]:scroll-mt-48 space-y-3 px-4"
                 aria-label="Facilities"
               >
-                {facilities.map((f) => (
+                {sortedFacilities.map((f) => (
                   <li key={f.id}>
                     <FacilityCard
                       facility={f}
@@ -241,7 +358,7 @@ export function ResultsPage() {
             </>
           }
           comparePanel={
-            <div className="px-4">
+            <div className="mx-4 rounded-xl border border-line bg-white p-4">
               <h2 className="sr-only">Compare facilities</h2>
               <ComparePanel
                 facilities={compareFacilities}

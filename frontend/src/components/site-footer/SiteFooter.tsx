@@ -7,7 +7,7 @@ export function SiteFooter() {
           © {year} Compare Cares · Melbourne, Australia
         </p>
         <nav aria-label="Footer">
-          <ul className="flex gap-6">
+          <ul className="flex flex-wrap gap-6">
             <li>
               <span className="flex min-h-11 cursor-default items-center text-base text-muted">
                 About
@@ -16,6 +16,16 @@ export function SiteFooter() {
             <li>
               <span className="flex min-h-11 cursor-default items-center text-base text-muted">
                 Contact
+              </span>
+            </li>
+            <li>
+              <span className="flex min-h-11 cursor-default items-center text-base text-muted">
+                Privacy
+              </span>
+            </li>
+            <li>
+              <span className="flex min-h-11 cursor-default items-center text-base text-muted">
+                Terms
               </span>
             </li>
           </ul>
