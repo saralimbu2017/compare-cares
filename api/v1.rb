@@ -1,4 +1,5 @@
 require "sinatra/base"
+require "sinatra/activerecord"
 require "json"
 require_relative "../config/session_settings"
 require_relative "../helpers/auth_helpers"
@@ -10,6 +11,7 @@ require_relative "../routes/api/reviews"
 
 module Api
   class V1 < Sinatra::Base
+    register Sinatra::ActiveRecordExtension
     register SessionSettings
     helpers AuthHelpers, ApiHelpers
 

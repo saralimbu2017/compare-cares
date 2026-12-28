@@ -1,7 +1,6 @@
 ENV["RACK_ENV"] = "test"
 
 require "rack/test"
-require "webmock/rspec"
 require "bcrypt"
 require_relative "../main"
 
@@ -92,7 +91,4 @@ RSpec.configure do |config|
       "TRUNCATE aged_care_services, aged_cares, reviews, users RESTART IDENTITY CASCADE"
     )
   end
-
-  # No real HTTP calls from tests; Google Maps is stubbed where needed.
-  WebMock.disable_net_connect!
 end

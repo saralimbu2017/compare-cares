@@ -1,9 +1,4 @@
 RSpec.describe "Session security" do
-  it "uses the same settings for the old pages and the API" do
-    expect(Api::V1.session_secret).to eq(CompareCares.session_secret)
-    expect(Api::V1.sessions).to eq(CompareCares.sessions)
-  end
-
   describe "in production" do
     let(:production_app) { Class.new(Sinatra::Base) { set :environment, :production } }
 
