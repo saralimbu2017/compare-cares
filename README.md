@@ -1,6 +1,11 @@
 # Compare Cares
 
 [![CI](https://github.com/saralimbu2017/compare-cares/actions/workflows/ci.yml/badge.svg?branch=master)](https://github.com/saralimbu2017/compare-cares/actions/workflows/ci.yml)
+[![TypeScript 6](https://img.shields.io/badge/TypeScript-6-3178C6?logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
+[![React 19](https://img.shields.io/badge/React-19-61DAFB?logo=react&logoColor=black)](https://react.dev/)
+[![Ruby 3.4](https://img.shields.io/badge/Ruby-3.4-CC342D?logo=ruby&logoColor=white)](https://www.ruby-lang.org/)
+[![Sinatra 4](https://img.shields.io/badge/Sinatra-4-000000?logo=rubysinatra&logoColor=white)](https://sinatrarb.com/)
+[![Built with Claude Code](https://img.shields.io/badge/Built%20with-Claude%20Code-D97757?logo=claude&logoColor=white)](https://claude.com/product/claude-code)
 
 Compare Cares helps Australian families find and compare aged care homes. Choose a suburb, pick up to three homes, and see their cost, rating and services side by side.
 
@@ -10,8 +15,8 @@ It has a React and TypeScript front end, a JSON API built with Ruby and Sinatra,
 
 ## Features
 
-- **Search by suburb.** Type a suburb name to find approved homes there.
-- **Sort results** by rating, monthly cost, or number of services.
+- **Search by suburb.** Choose a suburb to see the approved homes there.
+- **Sort results** by rating, cost or number of services.
 - **Compare up to three homes.** See their cost, rating and services side by side. The comparison is part of the URL, so the page can be shared or refreshed without losing your picks.
 - **Details panel.** Open any home to see its full details and reviews. The open home is also in the URL.
 - **Reviews.** General users can leave one review per home they don't own. If a reviewer has no name, the app shows "Compare Cares user".
