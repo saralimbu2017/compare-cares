@@ -236,10 +236,10 @@ export function ResultsPage() {
                 </Link>
               </p>
             </div>
-            <div className="shrink-0">
+            <div className="flex shrink-0 items-center gap-2">
               <label
                 htmlFor="sort-by"
-                className="mb-1 block text-sm font-semibold text-ink"
+                className="text-sm font-semibold text-ink"
               >
                 Sort by
               </label>
@@ -316,10 +316,10 @@ export function ResultsPage() {
                 <span className="text-sm text-muted">
                   {count} {homeLabel} found
                 </span>
-                <div>
+                <div className="flex items-center gap-2">
                   <label
                     htmlFor="sort-by"
-                    className="mb-1 block text-sm font-semibold text-ink"
+                    className="text-sm font-semibold text-ink"
                   >
                     Sort by
                   </label>
