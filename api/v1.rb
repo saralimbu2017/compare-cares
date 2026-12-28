@@ -4,10 +4,11 @@ require "json"
 require_relative "../config/session_settings"
 require_relative "../helpers/auth_helpers"
 require_relative "../helpers/api_helpers"
-require_relative "../serializers/facility_serializer"
 require_relative "../routes/api/accounts"
 require_relative "../routes/api/admin"
+require_relative "../routes/api/facilities"
 require_relative "../routes/api/reviews"
+require_relative "../routes/api/suburbs"
 
 module Api
   class V1 < Sinatra::Base
@@ -35,38 +36,9 @@ module Api
 
     register Api::Accounts
     register Api::Admin
+    register Api::Facilities
     register Api::Reviews
-
-    get "/facilities" do
-      suburb = params[:suburb].to_s.strip
-      render_error("missing_parameter", "suburb is required", status: 400) if suburb.empty?
-
-      facilities = AgedCare.approved
-                           .includes(:services)
-                           .where("LOWER(location) = LOWER(?)", suburb)
-                           .order(:name, :id)
-      render_json(facilities: facilities.map { |f| FacilitySerializer.call(f) })
-    end
-
-    get "/facilities/:id", mustermann_opts: { capture: { id: /\d+/ } } do
-      facility = AgedCare.approved.includes(:services).find_by(id: params[:id])
-      render_error("not_found", "Not found", status: 404) unless facility
-      render_json(FacilitySerializer.call(facility))
-    end
-
-    get "/suburbs" do
-      q = params[:q].to_s.strip
-      render_json(suburbs: []) if q.empty?
-
-      suburbs = AgedCare.approved
-                        .select('MIN(location COLLATE "C") AS location')
-                        .group("LOWER(location)")
-                        .where("location ILIKE ?", "%#{AgedCare.sanitize_sql_like(q)}%")
-                        .order(Arel.sql('LOWER(location) COLLATE "C"'))
-                        .limit(6)
-                        .map(&:location)
-      render_json(suburbs: suburbs)
-    end
+    register Api::Suburbs
 
     not_found do
       content_type :json
