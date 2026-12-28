@@ -279,7 +279,7 @@ export function ResultsPage() {
               </ul>
             </div>
             <aside className="w-80 shrink-0">
-              <div className="sticky top-4">
+              <div className="sticky top-4 rounded-xl border border-line bg-white p-4">
                 <h2 className="mb-1 font-display text-base font-bold text-ink">
                   Compare facilities ({compareIds.length}/{MAX_COMPARE})
                 </h2>
@@ -358,7 +358,7 @@ export function ResultsPage() {
             </>
           }
           comparePanel={
-            <div className="px-4">
+            <div className="mx-4 rounded-xl border border-line bg-white p-4">
               <h2 className="sr-only">Compare facilities</h2>
               <ComparePanel
                 facilities={compareFacilities}
