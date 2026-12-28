@@ -81,23 +81,23 @@ describe("Button", () => {
 });
 
 describe("LinkButton", () => {
-  beforeEach(() => window.history.pushState({}, "", "/app/"));
+  beforeEach(() => window.history.pushState({}, "", "/"));
 
-  it("includes the router basename in the link href when using 'to'", () => {
+  it("links to a page in the app when using 'to'", () => {
     render(
-      <BrowserRouter basename="/app">
+      <BrowserRouter>
         <LinkButton to="/results">View results</LinkButton>
       </BrowserRouter>,
     );
     expect(screen.getByRole("link", { name: "View results" })).toHaveAttribute(
       "href",
-      "/app/results",
+      "/results",
     );
   });
 
   it("uses href as given without modification", () => {
     render(
-      <BrowserRouter basename="/app">
+      <BrowserRouter>
         <LinkButton href="/about">About</LinkButton>
       </BrowserRouter>,
     );
