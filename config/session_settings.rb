@@ -1,7 +1,6 @@
 require "securerandom"
 
-# One set of session settings for every Sinatra app in this project, so the
-# old pages and the API read and write the same login cookie.
+# Session settings shared by every Sinatra app in this project.
 module SessionSettings
   # Used in development and test when SESSION_SECRET isn't set. It's a constant
   # so both apps get the same one. It changes on every restart.

@@ -1,7 +1,6 @@
 ENV["RACK_ENV"] = "test"
 
 require "rack/test"
-require "webmock/rspec"
 require "bcrypt"
 require_relative "../main"
 
@@ -93,6 +92,4 @@ RSpec.configure do |config|
     )
   end
 
-  # No real HTTP calls from tests; Google Maps is stubbed where needed.
-  WebMock.disable_net_connect!
 end

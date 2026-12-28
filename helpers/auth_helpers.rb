@@ -1,4 +1,4 @@
-# Login helpers shared by the old pages and the API.
+# Login helpers shared across API modules.
 module AuthHelpers
   def current_user
     User.find_by(id: session[:user_id])
