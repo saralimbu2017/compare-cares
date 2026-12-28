@@ -91,5 +91,4 @@ RSpec.configure do |config|
       "TRUNCATE aged_care_services, aged_cares, reviews, users RESTART IDENTITY CASCADE"
     )
   end
-
 end
