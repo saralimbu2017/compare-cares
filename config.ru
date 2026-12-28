@@ -6,5 +6,3 @@ map("/") do
   use Rack::Static, urls: ["/assets", "/favicon.svg"], root: "frontend/dist"
   run ->(_env) { [200, { "content-type" => "text/html" }, [File.read("frontend/dist/index.html")]] }
 end
-
-run CompareCares

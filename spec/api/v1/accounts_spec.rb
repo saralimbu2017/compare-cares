@@ -264,20 +264,6 @@ RSpec.describe "Account types" do
     end
   end
 
-  describe "old pages" do
-    it "can still sign up without name or account type" do
-      post "/signup", user_email: "old@example.com", user_password: "password123"
-      expect(last_response.status).to eq(302)
-      expect(User.find_by(email: "old@example.com")).not_to be_nil
-    end
-
-    it "can still log in" do
-      create_user(email: "old@example.com")
-      post "/session", user_email: "old@example.com", user_password: "password123"
-      expect(last_response.status).to eq(302)
-    end
-  end
-
   describe "admin home approval" do
     it "can still approve an older home that costs more than $100 million" do
       admin = create_user(email: "admin@example.com", account_type: "admin")
