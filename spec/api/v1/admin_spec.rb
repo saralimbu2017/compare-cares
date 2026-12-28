@@ -26,67 +26,6 @@ RSpec.describe "Home approval" do
     end
   end
 
-  describe "pending homes are hidden from the old page routes" do
-    let!(:pending_home) { create_aged_care(name: "Invisible Home", location: "North Melbourne", status: "pending") }
-
-    it "is absent from POST /listings" do
-      post "/listings", location: "North Melbourne"
-      expect(last_response.body).not_to include("Invisible Home")
-    end
-
-    it "is absent from the GET /compare dropdown" do
-      get "/compare"
-      expect(last_response.body).not_to include("Invisible Home")
-    end
-
-    it "is excluded from POST /compare results" do
-      post "/compare", ids_selected: pending_home.id.to_s
-      expect(last_response.body).not_to include("Invisible Home")
-    end
-
-    it "is absent from the GET /compares dropdown" do
-      get "/compares"
-      expect(last_response.body).not_to include("Invisible Home")
-    end
-
-    it "is excluded from POST /compares results" do
-      post "/compares", ids_selected: pending_home.id.to_s
-      expect(last_response.body).not_to include("Invisible Home")
-    end
-
-    it "returns 404 from GET /details/:id" do
-      get "/details/#{pending_home.id}"
-      expect(last_response.status).to eq(404)
-    end
-  end
-
-  describe "GET /services/:id" do
-    let!(:owner) { create_user(email: "owner@example.com") }
-    let!(:pending_home) { create_aged_care(name: "My Pending Home", status: "pending", user: owner) }
-
-    it "shows the owner their own pending home" do
-      log_in(owner)
-      get "/services/#{pending_home.id}"
-      expect(last_response.status).to eq(200)
-    end
-
-    it "gives 404 to another logged-in user" do
-      log_in(create_user(email: "other@example.com"))
-      get "/services/#{pending_home.id}"
-      expect(last_response.status).to eq(404)
-    end
-  end
-
-  describe "POST /services" do
-    it "marks a new home as pending" do
-      user = create_user
-      log_in(user)
-      post "/services", name: "New Home", location: "North Melbourne", cost: "1000.00"
-      expect(last_response.status).to eq(302)
-      expect(AgedCare.last.status).to eq("pending")
-    end
-  end
-
   # --- Admin API ----------------------------------------------------------
 
   describe "GET /api/v1/admin/homes" do

@@ -36,7 +36,12 @@ module AppHelpers
   end
 
   def log_in(user, password: "password123")
-    post "/session", user_email: user.email, user_password: password
+    get "/api/v1/me"
+    csrf = JSON.parse(last_response.body).fetch("csrf_token")
+    post "/api/v1/session",
+         JSON.generate({ email: user.email, password: password, account_type: user.account_type }),
+         "CONTENT_TYPE" => "application/json",
+         "HTTP_X_CSRF_TOKEN" => csrf
   end
 
   def create_aged_care(name: "Lillies Aged Care", location: "North Melbourne", cost_cents: 10_000_000,

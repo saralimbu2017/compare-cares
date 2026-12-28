@@ -8,7 +8,7 @@ RSpec.describe "Login API" do
       expect(last_response["cache-control"]).to include("no-store")
     end
 
-    it "knows someone who logged in on the old pages" do
+    it "returns the logged-in user" do
       user = create_user
       log_in(user)
       get "/api/v1/me"
@@ -28,14 +28,6 @@ RSpec.describe "Login API" do
       expect(last_response.status).to eq(200)
       expect(json_body["user"]).to eq("id" => user.id, "email" => "sara@example.com",
                                       "name" => nil, "account_type" => "general")
-    end
-
-    it "also logs in to the old pages" do
-      api_post "/api/v1/session", email: user.email, password: "password123",
-                                  account_type: "general"
-      get "/services"
-
-      expect(last_response.status).to eq(200)
     end
 
     it "gives the same 401 for a wrong password and an unknown email" do
