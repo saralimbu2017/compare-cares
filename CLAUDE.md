@@ -23,20 +23,11 @@ Helps Australian families find and compare aged care homes. Many visitors are ol
 The developer uses Windows and PowerShell. Run Ruby commands from the repo root and npm commands from `frontend/`.
 
 ```powershell
-bundle exec rackup            # API and built React app, http://localhost:9292
+bundle exec rackup            # API and the last React build, http://localhost:9292
 npm run dev                   # React app, http://localhost:5173 (needs rackup running)
 
-bundle exec rspec             # one file: bundle exec rspec spec/api/v1/reviews_spec.rb
-bundle exec rubocop
-
-npm test                      # one file: npm test -- src/pages/login
-npm run format
-npm run lint
-npm run typecheck
-npm run build
-npm run api:types             # rebuilds src/api/schema.d.ts from docs/openapi.yaml
-
-npx --yes @redocly/cli lint docs/openapi.yaml   # from the repo root
+bundle exec rspec spec/api/v1/reviews_spec.rb   # one backend test file
+npm test -- src/pages/login                     # one frontend test folder
 ```
 
 RSpec uses its own database, so migrate both:
@@ -51,11 +42,10 @@ $env:RACK_ENV="test"; bundle exec rake db:migrate; Remove-Item Env:RACK_ENV
 1. Start from an up-to-date `master` with a clean `git status`, on a new branch such as `feat/…` or `fix/…`.
 2. For anything bigger than a small fix, show a short plan and wait for my OK.
 3. Write the failing test first, and check that it fails for the right reason. Then write the code.
-4. Before every push, and before saying you're done, run RSpec, RuboCop, and the frontend format:check, lint, typecheck, tests and build. Remove imports, props and tests that your change leaves unused. Show me the results. Run the OpenAPI lint too if the API description changed.
+4. Remove imports, props and tests that your change leaves unused. Before every push, and before saying you're done, use the `pre-push-check` skill and show me the results.
 5. **Stop there. Don't push or open a pull request unless I ask.**
 
 - Start commit messages with `feat`, `fix`, `test`, `refactor`, `docs`, `style`, `build`, `ci` or `chore`. Write them for someone new to the repo, with no step or part numbers.
-- PR descriptions cover What, Why, How tested, Risks and AI notes.
 - Don't weaken tests, turn off lint rules or loosen types to get a pass. If something seems wrong, stop and ask.
 - Ask before adding a gem or npm package.
 - Update `README.md` when the API, data model or setup changes.
